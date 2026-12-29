@@ -2,6 +2,8 @@
 
 Written from scratch, following the public Turbo Vision model.
 
+Current version: 0.1.  See [CHANGELOG.md](CHANGELOG.md).
+
 New here? Start with the [quick start](docs/QUICKSTART.md); one complete program per widget
 is in `examples/`.
 
