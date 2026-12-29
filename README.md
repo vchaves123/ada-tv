@@ -9,6 +9,18 @@ Written from scratch, following the public Turbo Vision model.
 
 Requires GNAT, gprbuild and a UTF-8 terminal with mouse support (SGR format).
 
+### NetBSD
+
+pkgsrc has GNAT (`gcc14-gnat`) but no gprbuild for NetBSD 11.1, so build with `gnatmake`:
+
+    pkgin install gcc14-gnat
+    export PATH=/usr/pkg/gcc14-gnat/bin:$PATH
+    mkdir -p obj/text bin/text
+    gcc -c -Wall -Wextra -g src/backend/text/terminal.c -o obj/text/terminal.o
+    gnatmake -gnat2012 -gnatW8 -gnatwa -gnata -g -D obj/text -aIsrc -aIsrc/backend/text \
+        -aIdemo demo/demo.adb -o bin/text/demo -largs $PWD/obj/text/terminal.o
+    ./bin/text/demo
+
 ## Keys
 
 F2 new machine, F3 tree, F10 menu, F6 next window, Tab/Shift-Tab change field,
@@ -48,6 +60,8 @@ window resizing, right mouse button, combo box, graphical backend.
 
 ## Tested
 
-Linux (AlmaLinux 9.9, x86_64, GNAT 11.5): builds without warnings; the demo was
-exercised inside tmux, with simulated keyboard and mouse (including wheel and scroll bar
-drag).  Not tested on NetBSD.
+- Linux: AlmaLinux 9.9, x86_64, GNAT 11.5, gprbuild.
+- NetBSD 11.1, amd64, GNAT 14.3, gnatmake.
+
+On both it builds without warnings and the demo was exercised inside tmux, with simulated
+keyboard and mouse (including wheel, scroll bar drag and terminal resize).
