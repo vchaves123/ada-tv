@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<h1>ada-tv API reference</h1>
+<p>A text mode UI library in Ada on the Turbo Vision model.</p>
+<h2>Packages</h2><table><tr><th>Package</th><th>Contents</th></tr>
+<tr><td><a href="app.html">App</a></td><td>TDeskTop and TApplication: screen, event loop and modal dialogs.</td></tr>
+<tr><td><a href="dialogs.html">Dialogs</a></td><td>TDialog and its controls: TStaticText, TButton, TInputLine, TCheckBoxes, TRadioButtons and TListBox.</td></tr>
+<tr><td><a href="drivers.html">Drivers</a></td><td>Contract between the objects and the backend.</td></tr>
+<tr><td><a href="menus.html">Menus</a></td><td>TMenuBar and TStatusLine.</td></tr>
+<tr><td><a href="outline.html">Outline</a></td><td>TOutline: a tree of TNode whose branches open and close.</td></tr>
+<tr><td><a href="views.html">Views</a></td><td>Base of the visual objects: TView, TGroup and TWindow.</td></tr>
+</table><h2>Class hierarchy</h2><ul>
+<li><a href="app.html#TApplication">TApplication</a></li>
+<li><a href="views.html#TView">TView</a><ul>
+<li><a href="dialogs.html#TStaticText">TStaticText</a></li>
+<li><a href="dialogs.html#TButton">TButton</a></li>
+<li><a href="dialogs.html#TInputLine">TInputLine</a></li>
+<li><a href="dialogs.html#TCluster">TCluster</a><ul>
+<li><a href="dialogs.html#TCheckBoxes">TCheckBoxes</a></li>
+<li><a href="dialogs.html#TRadioButtons">TRadioButtons</a></li>
+</ul>
+</li>
+<li><a href="dialogs.html#TListBox">TListBox</a></li>
+<li><a href="menus.html#TMenuBar">TMenuBar</a></li>
+<li><a href="menus.html#TStatusLine">TStatusLine</a></li>
+<li><a href="outline.html#TOutline">TOutline</a></li>
+<li><a href="views.html#TGroup">TGroup</a><ul>
+<li><a href="app.html#TDeskTop">TDeskTop</a></li>
+<li><a href="views.html#TWindow">TWindow</a><ul>
+<li><a href="dialogs.html#TDialog">TDialog</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul><h2>Index</h2><table><tr><th>Name</th><th>Where</th><th>Description</th></tr>
+<tr><td><code><a href="outline.html#AddChild">AddChild</a></code></td><td>Outline.TNode</td><td>Appends a child.</td></tr>
+<tr><td><code><a href="outline.html#AddRoot">AddRoot</a></code></td><td>Outline.TOutline</td><td>Appends a node to the first level.</td></tr>
+<tr><td><code><a href="dialogs.html#Box">Box</a></code></td><td>Dialogs.TCluster</td><td>Text of the mark drawn before the item.</td></tr>
+<tr><td><code><a href="views.html#cmCancel">cmCancel</a></code></td><td>Views</td><td>Cancels a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmClose">cmClose</a></code></td><td>Views</td><td>Closes a window.</td></tr>
+<tr><td><code><a href="views.html#cmOK">cmOK</a></code></td><td>Views</td><td>Accepts a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmQuit">cmQuit</a></code></td><td>Views</td><td>Ends the application.</td></tr>
+<tr><td><code><a href="views.html#cmUser">cmUser</a></code></td><td>Views</td><td>First command free for applications.</td></tr>
+<tr><td><code><a href="views.html#Contains">Contains</a></code></td><td>Views.TView</td><td>True if the point, in the owner's coordinates, is inside the view.</td></tr>
+<tr><td><code><a href="views.html#CStrLen">CStrLen</a></code></td><td>Views</td><td>Width on screen of a string with ~ marks; the marks do not count.</td></tr>
+<tr><td><code><a href="views.html#Delete">Delete</a></code></td><td>Views.TGroup</td><td>Removes a child without destroying it.</td></tr>
+<tr><td><code><a href="views.html#Dispose">Dispose</a></code></td><td>Views.TView</td><td>Calls Done, frees the view and sets V to null.</td></tr>
+<tr><td><code><a href="app.html#Dispose">Dispose</a></code></td><td>App</td><td>Destroys a dialog and its controls and sets D to null.</td></tr>
+<tr><td><code><a href="drivers.html#DoneVideo">DoneVideo</a></code></td><td>Drivers</td><td>Gives the terminal back as it was.</td></tr>
+<tr><td><code><a href="views.html#Done">Done</a></code></td><td>Views.TView</td><td>Releases what the view owns.</td></tr>
+<tr><td><code><a href="views.html#DrawChild">DrawChild</a></code></td><td>Views.TGroup</td><td>Draws one child, clipped to the group.</td></tr>
+<tr><td><code><a href="views.html#DrawScrollBar">DrawScrollBar</a></code></td><td>Views.TPainter</td><td>Vertical scroll bar of lists, in column X.</td></tr>
+<tr><td><code><a href="views.html#Draw">Draw</a></code></td><td>Views.TView</td><td>Draws the view.</td></tr>
+<tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>App.TApplication</td><td>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.</td></tr>
+<tr><td><code><a href="outline.html#Expand">Expand</a></code></td><td>Outline.TNode</td><td>Opens the node, or closes it with Expanded =&gt; False.</td></tr>
+<tr><td><code><a href="views.html#FillRect">FillRect</a></code></td><td>Views.TPainter</td><td>Fills a rectangle with the character Ch.</td></tr>
+<tr><td><code><a href="outline.html#FocusedNode">FocusedNode</a></code></td><td>Outline.TOutline</td><td>Node under the cursor, or null when the outline is empty.</td></tr>
+<tr><td><code><a href="dialogs.html#GetData">GetData</a></code></td><td>Dialogs.TInputLine</td><td>Contents of the input line.</td></tr>
+<tr><td><code><a href="drivers.html#GetEvent">GetEvent</a></code></td><td>Drivers</td><td>Waits for the next event.</td></tr>
+<tr><td><code><a href="outline.html#GetText">GetText</a></code></td><td>Outline.TNode</td><td>Label of the node.</td></tr>
+<tr><td><code><a href="views.html#HandleEvent">HandleEvent</a></code></td><td>Views.TView</td><td>Handles an event.</td></tr>
+<tr><td><code><a href="outline.html#HasChildren">HasChildren</a></code></td><td>Outline.TNode</td><td>True if the node has at least one child.</td></tr>
+<tr><td><code><a href="drivers.html#InitVideo">InitVideo</a></code></td><td>Drivers</td><td>Takes over the terminal: alternate screen, no cursor and mouse reports.</td></tr>
+<tr><td><code><a href="views.html#Insert">Insert</a></code></td><td>Views.TGroup</td><td>Adds a child on top.</td></tr>
+<tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>App.TApplication</td><td>Puts a window on the desktop and gives it the focus.</td></tr>
+<tr><td><code><a href="views.html#IsHotKey">IsHotKey</a></code></td><td>Views</td><td>True if CharCode is the letter marked with ~ in Str, ignoring case.</td></tr>
+<tr><td><code><a href="dialogs.html#IsSelected">IsSelected</a></code></td><td>Dialogs.TListBox</td><td>True if the item of a multiple selection list is marked.</td></tr>
+<tr><td><code><a href="dialogs.html#ItemSets">ItemSets</a></code></td><td>Dialogs</td><td>Set of item indexes.</td></tr>
+<tr><td><code><a href="dialogs.html#Mark">Mark</a></code></td><td>Dialogs.TCluster</td><td>True if the item is marked.</td></tr>
+<tr><td><code><a href="menus.html#MenuItemVectors">MenuItemVectors</a></code></td><td>Menus</td><td>List of menu entries.</td></tr>
+<tr><td><code><a href="dialogs.html#NewButton">NewButton</a></code></td><td>Dialogs.TButton</td><td>Creates a button.</td></tr>
+<tr><td><code><a href="dialogs.html#NewCheckBoxes">NewCheckBoxes</a></code></td><td>Dialogs.TCheckBoxes</td><td>Creates check boxes, all unchecked, one row per string.</td></tr>
+<tr><td><code><a href="dialogs.html#NewDialog">NewDialog</a></code></td><td>Dialogs.TDialog</td><td>Creates a dialog.</td></tr>
+<tr><td><code><a href="dialogs.html#NewInputLine">NewInputLine</a></code></td><td>Dialogs.TInputLine</td><td>Creates an empty input line with Width visible columns.</td></tr>
+<tr><td><code><a href="menus.html#NewItem">NewItem</a></code></td><td>Menus.TMenuBar</td><td>Appends an entry to the last menu created.</td></tr>
+<tr><td><code><a href="dialogs.html#NewListBox">NewListBox</a></code></td><td>Dialogs.TListBox</td><td>Creates a list box.</td></tr>
+<tr><td><code><a href="outline.html#NewNode">NewNode</a></code></td><td>Outline.TNode</td><td>Creates a node without children.</td></tr>
+<tr><td><code><a href="outline.html#NewOutline">NewOutline</a></code></td><td>Outline.TOutline</td><td>Creates an empty outline.</td></tr>
+<tr><td><code><a href="dialogs.html#NewRadioButtons">NewRadioButtons</a></code></td><td>Dialogs.TRadioButtons</td><td>Creates radio buttons with the first one chosen, one row per string.</td></tr>
+<tr><td><code><a href="dialogs.html#NewStaticText">NewStaticText</a></code></td><td>Dialogs.TStaticText</td><td>Creates a text as wide as Text.</td></tr>
+<tr><td><code><a href="menus.html#NewStatusKey">NewStatusKey</a></code></td><td>Menus.TStatusLine</td><td>Appends an entry.</td></tr>
+<tr><td><code><a href="menus.html#NewSubMenu">NewSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Appends a menu to the bar.</td></tr>
+<tr><td><code><a href="views.html#NewWindow">NewWindow</a></code></td><td>Views.TWindow</td><td>Creates a window at X, Y of the desktop.</td></tr>
+<tr><td><code><a href="outline.html#NodeVectors">NodeVectors</a></code></td><td>Outline</td><td>List of nodes.</td></tr>
+<tr><td><code><a href="dialogs.html#PButton">PButton</a></code></td><td>Dialogs</td><td>Reference to a button.</td></tr>
+<tr><td><code><a href="dialogs.html#PCheckBoxes">PCheckBoxes</a></code></td><td>Dialogs</td><td>Reference to check boxes.</td></tr>
+<tr><td><code><a href="app.html#PDeskTop">PDeskTop</a></code></td><td>App</td><td>Reference to a desktop.</td></tr>
+<tr><td><code><a href="dialogs.html#PDialog">PDialog</a></code></td><td>Dialogs</td><td>Reference to a dialog.</td></tr>
+<tr><td><code><a href="dialogs.html#PInputLine">PInputLine</a></code></td><td>Dialogs</td><td>Reference to an input line.</td></tr>
+<tr><td><code><a href="dialogs.html#PListBox">PListBox</a></code></td><td>Dialogs</td><td>Reference to a list box.</td></tr>
+<tr><td><code><a href="outline.html#PNode">PNode</a></code></td><td>Outline</td><td>Reference to a node.</td></tr>
+<tr><td><code><a href="outline.html#POutline">POutline</a></code></td><td>Outline</td><td>Reference to an outline.</td></tr>
+<tr><td><code><a href="dialogs.html#PRadioButtons">PRadioButtons</a></code></td><td>Dialogs</td><td>Reference to radio buttons.</td></tr>
+<tr><td><code><a href="dialogs.html#Press">Press</a></code></td><td>Dialogs.TCluster</td><td>What a click or Space does to the item.</td></tr>
+<tr><td><code><a href="dialogs.html#PStaticText">PStaticText</a></code></td><td>Dialogs</td><td>Reference to a static text.</td></tr>
+<tr><td><code><a href="drivers.html#PutChar">PutChar</a></code></td><td>Drivers</td><td>Puts one character in the screen buffer.</td></tr>
+<tr><td><code><a href="views.html#PView">PView</a></code></td><td>Views</td><td>Reference to a view of any kind.</td></tr>
+<tr><td><code><a href="views.html#PWindow">PWindow</a></code></td><td>Views</td><td>Reference to a window.</td></tr>
+<tr><td><code><a href="app.html#Run">Run</a></code></td><td>App.TApplication</td><td>Takes over the terminal and runs until cmQuit.</td></tr>
+<tr><td><code><a href="drivers.html#ScreenHeight">ScreenHeight</a></code></td><td>Drivers</td><td>Number of rows of the screen.</td></tr>
+<tr><td><code><a href="views.html#ScreenPainter">ScreenPainter</a></code></td><td>Views</td><td>Painter covering the whole screen.</td></tr>
+<tr><td><code><a href="drivers.html#ScreenWidth">ScreenWidth</a></code></td><td>Drivers</td><td>Number of columns of the screen.</td></tr>
+<tr><td><code><a href="views.html#ScrollBarTarget">ScrollBarTarget</a></code></td><td>Views</td><td>New position for a click or drag on row Y of the bar.</td></tr>
+<tr><td><code><a href="views.html#Selectable">Selectable</a></code></td><td>Views.TView</td><td>True if the view can receive the focus.</td></tr>
+<tr><td><code><a href="dialogs.html#Selected">Selected</a></code></td><td>Dialogs.TRadioButtons</td><td>Index of the chosen item, starting at 1.</td></tr>
+<tr><td><code><a href="views.html#SelectNext">SelectNext</a></code></td><td>Views.TGroup</td><td>Moves the focus to the next selectable child (Step = 1) or to the previous one (Step = -1).</td></tr>
+<tr><td><code><a href="dialogs.html#SetData">SetData</a></code></td><td>Dialogs.TInputLine</td><td>Replaces the contents, cut at MaxLen, and puts the cursor at the end.</td></tr>
+<tr><td><code><a href="dialogs.html#SetSelected">SetSelected</a></code></td><td>Dialogs.TListBox</td><td>Marks or unmarks an item.</td></tr>
+<tr><td><code><a href="menus.html#StatusItemVectors">StatusItemVectors</a></code></td><td>Menus</td><td>List of status line entries.</td></tr>
+<tr><td><code><a href="dialogs.html#StringVectors">StringVectors</a></code></td><td>Dialogs</td><td>List of strings: labels of check boxes and radio buttons, items of lists.</td></tr>
+<tr><td><code><a href="menus.html#SubMenuVectors">SubMenuVectors</a></code></td><td>Menus</td><td>List of menus.</td></tr>
+<tr><td><code><a href="app.html#TApplication">TApplication</a></code></td><td>App</td><td>The whole program: desktop, menu bar and status line.</td></tr>
+<tr><td><code><a href="dialogs.html#TButton">TButton</a></code></td><td>Dialogs</td><td>A button that sends a command.</td></tr>
+<tr><td><code><a href="dialogs.html#TCheckBoxes">TCheckBoxes</a></code></td><td>Dialogs</td><td>Independent options, up to 30 items.</td></tr>
+<tr><td><code><a href="dialogs.html#TCluster">TCluster</a></code></td><td>Dialogs</td><td>Base of TCheckBoxes and TRadioButtons: a column of items, one per row.</td></tr>
+<tr><td><code><a href="drivers.html#TColor">TColor</a></code></td><td>Drivers</td><td>The sixteen text mode colors.</td></tr>
+<tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>App</td><td>The area between the menu bar and the status line, where windows live.</td></tr>
+<tr><td><code><a href="dialogs.html#TDialog">TDialog</a></code></td><td>Dialogs</td><td>Window where Enter presses the default button and Esc cancels.</td></tr>
+<tr><td><code><a href="drivers.html#TEventKind">TEventKind</a></code></td><td>Drivers</td><td>Kind of an event.</td></tr>
+<tr><td><code><a href="drivers.html#TEvent">TEvent</a></code></td><td>Drivers</td><td>An input event or a command.</td></tr>
+<tr><td><code><a href="views.html#TGroup">TGroup</a></code></td><td>Views</td><td>A view that contains other views and routes events to them.</td></tr>
+<tr><td><code><a href="dialogs.html#TInputLine">TInputLine</a></code></td><td>Dialogs</td><td>A one line text field.</td></tr>
+<tr><td><code><a href="drivers.html#TKey">TKey</a></code></td><td>Drivers</td><td>Key of an evKeyDown event.</td></tr>
+<tr><td><code><a href="dialogs.html#TListBox">TListBox</a></code></td><td>Dialogs</td><td>A list with a scroll bar.</td></tr>
+<tr><td><code><a href="menus.html#TMenuBar">TMenuBar</a></code></td><td>Menus</td><td>The bar at the top of the screen.</td></tr>
+<tr><td><code><a href="menus.html#TMenuItem">TMenuItem</a></code></td><td>Menus</td><td>An entry of a menu.</td></tr>
+<tr><td><code><a href="outline.html#TNode">TNode</a></code></td><td>Outline</td><td>One entry of the tree.</td></tr>
+<tr><td><code><a href="outline.html#TOutline">TOutline</a></code></td><td>Outline</td><td>The tree view.</td></tr>
+<tr><td><code><a href="views.html#TPainter">TPainter</a></code></td><td>Views</td><td>Where to draw: view origin on screen, clipping and whether it has focus.</td></tr>
+<tr><td><code><a href="dialogs.html#TRadioButtons">TRadioButtons</a></code></td><td>Dialogs</td><td>Options where exactly one is chosen.</td></tr>
+<tr><td><code><a href="dialogs.html#TStaticText">TStaticText</a></code></td><td>Dialogs</td><td>A line of text that cannot be edited or focused.</td></tr>
+<tr><td><code><a href="menus.html#TStatusItem">TStatusItem</a></code></td><td>Menus</td><td>An entry of the status line.</td></tr>
+<tr><td><code><a href="menus.html#TStatusLine">TStatusLine</a></code></td><td>Menus</td><td>The line at the bottom of the screen, with global shortcuts.</td></tr>
+<tr><td><code><a href="menus.html#TSubMenu">TSubMenu</a></code></td><td>Menus</td><td>A menu of the bar and its entries.</td></tr>
+<tr><td><code><a href="views.html#TView">TView</a></code></td><td>Views</td><td>Base of every visual object: a rectangle that draws itself and receives events.</td></tr>
+<tr><td><code><a href="views.html#TWindow">TWindow</a></code></td><td>Views</td><td>A group with a frame, a title and a close box.</td></tr>
+<tr><td><code><a href="drivers.html#UpdateScreen">UpdateScreen</a></code></td><td>Drivers</td><td>Sends to the terminal the cells that changed since the last call.</td></tr>
+<tr><td><code><a href="views.html#ViewVectors">ViewVectors</a></code></td><td>Views</td><td>List of views.</td></tr>
+<tr><td><code><a href="views.html#WheelScroll">WheelScroll</a></code></td><td>Views</td><td>Scrolls Top by one wheel notch, keeping Position visible.</td></tr>
+<tr><td><code><a href="views.html#WriteCStr">WriteCStr</a></code></td><td>Views.TPainter</td><td>Writes &quot;E~x~it&quot;: the part between ~ uses the highlight color.</td></tr>
+<tr><td><code><a href="views.html#WriteStr">WriteStr</a></code></td><td>Views.TPainter</td><td>Writes Str at X, Y of the view, clipped to the painter.</td></tr>
+</table>
+</main></body></html>

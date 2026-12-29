@@ -1,0 +1,12 @@
+--  Builds the API reference generator.
+project Docgen is
+   for Source_Dirs use (".");
+   for Object_Dir use "../obj/tools";
+   for Exec_Dir use "../bin/tools";
+   for Main use ("docgen.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2012", "-gnatwa", "-gnata", "-g");
+   end Compiler;
+end Docgen;

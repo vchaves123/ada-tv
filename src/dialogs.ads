@@ -1,5 +1,9 @@
 --  TDialog and its controls: TStaticText, TButton, TInputLine, TCheckBoxes,
 --  TRadioButtons and TListBox.
+--
+--  Each control has a New... function that creates it at a position relative to
+--  its dialog or window.  Insert it with Views.Insert, which transfers the
+--  ownership.
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Ordered_Sets;
 with Ada.Strings.Wide_Wide_Unbounded; use Ada.Strings.Wide_Wide_Unbounded;
@@ -8,109 +12,203 @@ with Views;   use Views;
 
 package Dialogs is
 
+   --  List of strings: labels of check boxes and radio buttons, items of lists.
    package StringVectors is new Ada.Containers.Indefinite_Vectors
      (Positive, Wide_Wide_String);
 
    --  Window where Enter presses the default button and Esc cancels.
    type TDialog is new TWindow with null record;
+
+   --  Reference to a dialog.
    type PDialog is access all TDialog'Class;
+
+   --  Behaves as a window, then handles Enter and Esc if no control did.
    overriding procedure HandleEvent (D : in out TDialog; E : in out TEvent);
+
+   --  Creates a dialog.  Run it with App.ExecView.
    function NewDialog (X, Y : Integer; Width, Height : Positive;
                        Title : Wide_Wide_String) return PDialog;
 
+   --  A line of text that cannot be edited or focused.
    type TStaticText is new TView with record
-      Text : Unbounded_Wide_Wide_String;
+      Text : Unbounded_Wide_Wide_String;   --  text shown
    end record;
+
+   --  Reference to a static text.
    type PStaticText is access all TStaticText'Class;
+
+   --  Draws the text.
    overriding procedure Draw (V : in out TStaticText; P : TPainter);
+
+   --  Creates a text as wide as Text.
    function NewStaticText (X, Y : Integer; Text : Wide_Wide_String)
      return PStaticText;
 
+   --  A button that sends a command.  It is pressed by a click, by Enter or
+   --  Space when focused, or by Alt and its marked letter.
    type TButton is new TView with record
-      Title     : Unbounded_Wide_Wide_String;
-      Command   : Natural := 0;
+      Title     : Unbounded_Wide_Wide_String;  --  label, with an optional ~ mark
+      Command   : Natural := 0;       --  command sent when pressed
       IsDefault : Boolean := False;   --  pressed by Enter in the dialog
-      Pressed   : Boolean := False;
+      Pressed   : Boolean := False;   --  the mouse is holding it down
    end record;
+
+   --  Reference to a button.
    type PButton is access all TButton'Class;
+
+   --  Draws the button and its shadow; marks it when focused.
    overriding procedure Draw (V : in out TButton; P : TPainter);
+
+   --  Turns a press into an evCommand with the button's command.
    overriding procedure HandleEvent (V : in out TButton; E : in out TEvent);
+
+   --  Always True.
    overriding function Selectable (V : TButton) return Boolean;
+
+   --  Creates a button.  Its width follows the title, with at least 10 columns,
+   --  and it takes 2 rows.
    function NewButton (X, Y : Integer; Title : Wide_Wide_String;
                        Command : Natural; IsDefault : Boolean := False)
      return PButton;
 
+   --  A one line text field.
    type TInputLine is new TView with record
-      Data     : Unbounded_Wide_Wide_String;
-      CurPos   : Natural := 0;
+      Data     : Unbounded_Wide_Wide_String;  --  contents
+      CurPos   : Natural := 0;          --  cursor position, 0 is before the text
       FirstPos : Natural := 0;          --  horizontal scroll
-      MaxLen   : Positive := 255;
-      Password : Boolean := False;
+      MaxLen   : Positive := 255;       --  maximum length of the contents
+      Password : Boolean := False;      --  shows * instead of the characters
    end record;
+
+   --  Reference to an input line.
    type PInputLine is access all TInputLine'Class;
+
+   --  Draws the visible part of the text and the cursor.
    overriding procedure Draw (V : in out TInputLine; P : TPainter);
+
+   --  Edits the text: characters, Backspace, Del, Left, Right, Home, End and
+   --  clicks to place the cursor.
    overriding procedure HandleEvent (V : in out TInputLine; E : in out TEvent);
+
+   --  Always True.
    overriding function Selectable (V : TInputLine) return Boolean;
+
+   --  Creates an empty input line with Width visible columns.
    function NewInputLine (X, Y : Integer; Width : Positive;
                           MaxLen : Positive := 255; Password : Boolean := False)
      return PInputLine;
+
+   --  Contents of the input line.
    function GetData (V : TInputLine'Class) return Wide_Wide_String;
+
+   --  Replaces the contents, cut at MaxLen, and puts the cursor at the end.
    procedure SetData (V : in out TInputLine'Class; Data : Wide_Wide_String);
 
-   --  Base of TCheckBoxes and TRadioButtons.
+   --  Base of TCheckBoxes and TRadioButtons: a column of items, one per row.
    type TCluster is abstract new TView with record
-      Strings : StringVectors.Vector;
+      Strings : StringVectors.Vector;  --  labels, with optional ~ marks
       Sel     : Positive := 1;         --  item under the cursor
       Value   : Natural := 0;          --  bits (boxes) or index (radio)
    end record;
+
+   --  True if the item is marked.
    function Mark (V : TCluster; Item : Positive) return Boolean is abstract;
+
+   --  What a click or Space does to the item.
    procedure Press (V : in out TCluster; Item : Positive) is abstract;
+
+   --  Text of the mark drawn before the item.
    function Box (V : TCluster; Item : Positive) return Wide_Wide_String
      is abstract;
+
+   --  Draws the items; highlights the current one when focused.
    overriding procedure Draw (V : in out TCluster; P : TPainter);
+
+   --  Up and Down move, Space, a click or Alt+letter presses an item.
    overriding procedure HandleEvent (V : in out TCluster; E : in out TEvent);
+
+   --  Always True.
    overriding function Selectable (V : TCluster) return Boolean;
 
-   type TCheckBoxes is new TCluster with null record;   --  up to 30 items
+   --  Independent options, up to 30 items.  Value has one bit per item.
+   type TCheckBoxes is new TCluster with null record;
+
+   --  Reference to check boxes.
    type PCheckBoxes is access all TCheckBoxes'Class;
+
+   --  True if the box is checked.
    overriding function Mark (V : TCheckBoxes; Item : Positive) return Boolean;
+
+   --  Checks or unchecks the box.
    overriding procedure Press (V : in out TCheckBoxes; Item : Positive);
+
+   --  "[X]" or "[ ]".
    overriding function Box (V : TCheckBoxes; Item : Positive)
      return Wide_Wide_String;
+
+   --  Creates check boxes, all unchecked, one row per string.
    function NewCheckBoxes (X, Y : Integer; Width : Positive;
                            Strings : StringVectors.Vector) return PCheckBoxes;
 
+   --  Options where exactly one is chosen.  Value is its index.
    type TRadioButtons is new TCluster with null record;
+
+   --  Reference to radio buttons.
    type PRadioButtons is access all TRadioButtons'Class;
+
+   --  True if the item is the chosen one.
    overriding function Mark (V : TRadioButtons; Item : Positive) return Boolean;
+
+   --  Chooses the item.
    overriding procedure Press (V : in out TRadioButtons; Item : Positive);
+
+   --  "(•)" or "( )".
    overriding function Box (V : TRadioButtons; Item : Positive)
      return Wide_Wide_String;
+
+   --  Creates radio buttons with the first one chosen, one row per string.
    function NewRadioButtons (X, Y : Integer; Width : Positive;
                              Strings : StringVectors.Vector)
      return PRadioButtons;
+
+   --  Index of the chosen item, starting at 1.
    function Selected (V : TRadioButtons'Class) return Positive;
 
+   --  Set of item indexes.
    package ItemSets is new Ada.Containers.Ordered_Sets (Positive);
 
+   --  A list with a scroll bar.  Keys: Up, Down, PgUp, PgDn, Home, End, and
+   --  Space to mark in a multiple selection list.
    type TListBox is new TView with record
-      List     : StringVectors.Vector;
+      List     : StringVectors.Vector;  --  items
       Item     : Positive := 1;        --  item under the cursor
-      TopItem  : Positive := 1;
+      TopItem  : Positive := 1;        --  first item on screen
       Multiple : Boolean := False;     --  Space or click marks several items
       Marks    : ItemSets.Set;         --  marked items, when Multiple
       Dragging : Boolean := False;     --  dragging the scroll bar
    end record;
+
+   --  Reference to a list box.
    type PListBox is access all TListBox'Class;
+
+   --  Draws the visible items and the scroll bar.
    overriding procedure Draw (V : in out TListBox; P : TPainter);
+
+   --  Handles the keys, clicks, the wheel and the scroll bar.
    overriding procedure HandleEvent (V : in out TListBox; E : in out TEvent);
+
+   --  Always True.
    overriding function Selectable (V : TListBox) return Boolean;
+
+   --  Creates a list box.  The last column of Width is the scroll bar.
    function NewListBox (X, Y : Integer; Width, Height : Positive;
                         List : StringVectors.Vector;
                         Multiple : Boolean := False) return PListBox;
-   --  Marked items of a multiple selection list.  Items out of range are
-   --  ignored by SetSelected.
+
+   --  True if the item of a multiple selection list is marked.
    function IsSelected (V : TListBox'Class; Item : Positive) return Boolean;
+
+   --  Marks or unmarks an item.  Items out of range are ignored.
    procedure SetSelected (V : in out TListBox'Class; Item : Positive;
                           Value : Boolean);
 

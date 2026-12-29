@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Views - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<h1>Package Views</h1>
+<p>Base of the visual objects: TView, TGroup and TWindow.</p><p>Every object on screen is a TView.  A TGroup is a view that owns other views, and a TWindow is a framed group.</p>
+<p class="meta">Source: <code>src/views.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="views.html#cmQuit">cmQuit</a></code></td><td>Ends the application.</td></tr>
+<tr><td><code><a href="views.html#cmOK">cmOK</a></code></td><td>Accepts a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmCancel">cmCancel</a></code></td><td>Cancels a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmClose">cmClose</a></code></td><td>Closes a window.</td></tr>
+<tr><td><code><a href="views.html#cmUser">cmUser</a></code></td><td>First command free for applications.</td></tr>
+<tr><td><code><a href="views.html#TPainter">TPainter</a></code></td><td>Where to draw: view origin on screen, clipping and whether it has focus.</td></tr>
+<tr><td><code><a href="views.html#ScreenPainter">ScreenPainter</a></code></td><td>Painter covering the whole screen.</td></tr>
+<tr><td><code><a href="views.html#WriteStr">WriteStr</a></code></td><td>Writes Str at X, Y of the view, clipped to the painter.</td></tr>
+<tr><td><code><a href="views.html#FillRect">FillRect</a></code></td><td>Fills a rectangle with the character Ch.</td></tr>
+<tr><td><code><a href="views.html#WriteCStr">WriteCStr</a></code></td><td>Writes &quot;E~x~it&quot;: the part between ~ uses the highlight color.</td></tr>
+<tr><td><code><a href="views.html#CStrLen">CStrLen</a></code></td><td>Width on screen of a string with ~ marks; the marks do not count.</td></tr>
+<tr><td><code><a href="views.html#IsHotKey">IsHotKey</a></code></td><td>True if CharCode is the letter marked with ~ in Str, ignoring case.</td></tr>
+<tr><td><code><a href="views.html#DrawScrollBar">DrawScrollBar</a></code></td><td>Vertical scroll bar of lists, in column X.</td></tr>
+<tr><td><code><a href="views.html#ScrollBarTarget">ScrollBarTarget</a></code></td><td>New position for a click or drag on row Y of the bar.</td></tr>
+<tr><td><code><a href="views.html#WheelScroll">WheelScroll</a></code></td><td>Scrolls Top by one wheel notch, keeping Position visible.</td></tr>
+<tr><td><code><a href="views.html#TView">TView</a></code></td><td>Base of every visual object: a rectangle that draws itself and receives events.</td></tr>
+<tr><td><code><a href="views.html#PView">PView</a></code></td><td>Reference to a view of any kind.</td></tr>
+<tr><td><code><a href="views.html#Draw">Draw</a></code></td><td>Draws the view.</td></tr>
+<tr><td><code><a href="views.html#HandleEvent">HandleEvent</a></code></td><td>Handles an event.</td></tr>
+<tr><td><code><a href="views.html#Selectable">Selectable</a></code></td><td>True if the view can receive the focus.</td></tr>
+<tr><td><code><a href="views.html#Done">Done</a></code></td><td>Releases what the view owns.</td></tr>
+<tr><td><code><a href="views.html#Contains">Contains</a></code></td><td>True if the point, in the owner's coordinates, is inside the view.</td></tr>
+<tr><td><code><a href="views.html#Dispose">Dispose</a></code></td><td>Calls Done, frees the view and sets V to null.</td></tr>
+<tr><td><code><a href="views.html#ViewVectors">ViewVectors</a></code></td><td>List of views.</td></tr>
+<tr><td><code><a href="views.html#TGroup">TGroup</a></code></td><td>A view that contains other views and routes events to them.</td></tr>
+<tr><td><code><a href="views.html#Insert">Insert</a></code></td><td>Adds a child on top.</td></tr>
+<tr><td><code><a href="views.html#Delete">Delete</a></code></td><td>Removes a child without destroying it.</td></tr>
+<tr><td><code><a href="views.html#SelectNext">SelectNext</a></code></td><td>Moves the focus to the next selectable child (Step = 1) or to the previous one (Step = -1).</td></tr>
+<tr><td><code><a href="views.html#DrawChild">DrawChild</a></code></td><td>Draws one child, clipped to the group.</td></tr>
+<tr><td><code><a href="views.html#TWindow">TWindow</a></code></td><td>A group with a frame, a title and a close box.</td></tr>
+<tr><td><code><a href="views.html#PWindow">PWindow</a></code></td><td>Reference to a window.</td></tr>
+<tr><td><code><a href="views.html#NewWindow">NewWindow</a></code></td><td>Creates a window at X, Y of the desktop.</td></tr>
+</table>
+<h2>Constants</h2>
+<section class="item" id="cmQuit">
+<h4>cmQuit</h4>
+<pre>cmQuit   : constant := 1;</pre>
+<p>Ends the application.  Handled by App.Run.</p>
+</section>
+<section class="item" id="cmOK">
+<h4>cmOK</h4>
+<pre>cmOK     : constant := 2;</pre>
+<p>Accepts a modal dialog.</p>
+</section>
+<section class="item" id="cmCancel">
+<h4>cmCancel</h4>
+<pre>cmCancel : constant := 3;</pre>
+<p>Cancels a modal dialog.</p>
+</section>
+<section class="item" id="cmClose">
+<h4>cmClose</h4>
+<pre>cmClose  : constant := 4;</pre>
+<p>Closes a window.  Sent by its close box.</p>
+</section>
+<section class="item" id="cmUser">
+<h4>cmUser</h4>
+<pre>cmUser   : constant := 100;</pre>
+<p>First command free for applications.</p>
+</section>
+<h2>Simple types and instances</h2>
+<section class="item" id="PView">
+<h4>PView</h4>
+<pre>type <a href="views.html#PView">PView</a> is access all <a href="views.html#TView">TView</a>'Class;</pre>
+<p>Reference to a view of any kind.</p>
+</section>
+<section class="item" id="ViewVectors">
+<h4>ViewVectors</h4>
+<pre>package ViewVectors is new Ada.Containers.Vectors (Positive, <a href="views.html#PView">PView</a>);</pre>
+<p>List of views.</p>
+</section>
+<section class="item" id="PWindow">
+<h4>PWindow</h4>
+<pre>type <a href="views.html#PWindow">PWindow</a> is access all <a href="views.html#TWindow">TWindow</a>'Class;</pre>
+<p>Reference to a window.</p>
+</section>
+<article id="TPainter">
+<h2>TPainter</h2>
+<p>Where to draw: view origin on screen, clipping and whether it has focus.</p>
+<pre>type <a href="views.html#TPainter">TPainter</a> is record
+   X0, Y0                   : Integer := 0;   <span class="c">--  origin of the view</span>
+   Left, Top, Right, Bottom : Integer := 0;   <span class="c">--  Right and Bottom exclusive</span>
+   Focused                  : Boolean := True;  <span class="c">--  the view has the focus</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>X0, Y0</code></td><td><code>Integer := 0</code></td><td>origin of the view</td></tr>
+<tr><td><code>Left, Top, Right, Bottom</code></td><td><code>Integer := 0</code></td><td>Right and Bottom exclusive</td></tr>
+<tr><td><code>Focused</code></td><td><code>Boolean := True</code></td><td>the view has the focus</td></tr>
+</table>
+<h3>Subprograms</h3>
+<section class="item" id="WriteStr">
+<h4>WriteStr</h4>
+<pre>procedure WriteStr (P : <a href="views.html#TPainter">TPainter</a>; X, Y : Integer; Str : Wide_Wide_String;
+                    Fg, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
+<p>Writes Str at X, Y of the view, clipped to the painter.</p>
+</section>
+<section class="item" id="FillRect">
+<h4>FillRect</h4>
+<pre>procedure FillRect (P : <a href="views.html#TPainter">TPainter</a>; X, Y, Width, Height : Integer;
+                    Ch : Wide_Wide_Character; Fg, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
+<p>Fills a rectangle with the character Ch.</p>
+</section>
+<section class="item" id="WriteCStr">
+<h4>WriteCStr</h4>
+<pre>procedure WriteCStr (P : <a href="views.html#TPainter">TPainter</a>; X, Y : Integer; Str : Wide_Wide_String;
+                     Fg, Highlight, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
+<p>Writes &quot;E~x~it&quot;: the part between ~ uses the highlight color.</p>
+</section>
+<section class="item" id="DrawScrollBar">
+<h4>DrawScrollBar</h4>
+<pre>procedure DrawScrollBar (P : <a href="views.html#TPainter">TPainter</a>; X, Height, Position, Count : Integer);</pre>
+<p>Vertical scroll bar of lists, in column X.  Position is from 1 to Count.</p>
+</section>
+</article>
+<article id="TView">
+<h2>TView</h2>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="views.html#TGroup">TGroup</a></p>
+<p>Base of every visual object: a rectangle that draws itself and receives events.</p>
+<pre>type <a href="views.html#TView">TView</a> is tagged record
+   X, Y          : Integer := 0;     <span class="c">--  relative to the owner</span>
+   Width, Height : Natural := 0;     <span class="c">--  size in cells</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>X, Y</code></td><td><code>Integer := 0</code></td><td>relative to the owner</td></tr>
+<tr><td><code>Width, Height</code></td><td><code>Natural := 0</code></td><td>size in cells</td></tr>
+</table>
+<h3>Subprograms</h3>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>procedure Draw (V : in out <a href="views.html#TView">TView</a>; P : <a href="views.html#TPainter">TPainter</a>) is null;</pre>
+<p>Draws the view.  Positions are relative to the view.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>procedure HandleEvent (V : in out <a href="views.html#TView">TView</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>) is null;</pre>
+<p>Handles an event.  Whoever consumes the event sets E.What to evNothing or turns it into an evCommand.</p>
+</section>
+<section class="item" id="Selectable">
+<h4>Selectable</h4>
+<pre>function Selectable (V : <a href="views.html#TView">TView</a>) return Boolean;</pre>
+<p>True if the view can receive the focus.</p>
+</section>
+<section class="item" id="Done">
+<h4>Done</h4>
+<pre>procedure Done (V : in out <a href="views.html#TView">TView</a>) is null;</pre>
+<p>Releases what the view owns.  Called by Dispose.</p>
+</section>
+<section class="item" id="Contains">
+<h4>Contains</h4>
+<pre>function Contains (V : <a href="views.html#TView">TView</a>'Class; X, Y : Integer) return Boolean;</pre>
+<p>True if the point, in the owner's coordinates, is inside the view.</p>
+</section>
+<section class="item" id="Dispose">
+<h4>Dispose</h4>
+<pre>procedure Dispose (V : in out <a href="views.html#PView">PView</a>);</pre>
+<p>Calls Done, frees the view and sets V to null.</p>
+</section>
+</article>
+<article id="TGroup">
+<h2>TGroup</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TGroup</b></p>
+<p class="meta">Direct subclasses: <a href="app.html#TDeskTop">TDeskTop</a>, <a href="views.html#TWindow">TWindow</a></p>
+<p>A view that contains other views and routes events to them.</p>
+<pre>type <a href="views.html#TGroup">TGroup</a> is new <a href="views.html#TView">TView</a> with record
+   Children : ViewVectors.Vector;    <span class="c">--  the last one is on top</span>
+   Current  : <a href="views.html#PView">PView</a>;                 <span class="c">--  focused child</span>
+   Capture  : <a href="views.html#PView">PView</a>;                 <span class="c">--  child receiving the drag</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>Children</code></td><td><code>ViewVectors.Vector</code></td><td>the last one is on top</td></tr>
+<tr><td><code>Current</code></td><td><code><a href="views.html#PView">PView</a></code></td><td>focused child</td></tr>
+<tr><td><code>Capture</code></td><td><code><a href="views.html#PView">PView</a></code></td><td>child receiving the drag</td></tr>
+</table>
+<h3>Subprograms</h3>
+<section class="item" id="Draw-2">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (G : in out <a href="views.html#TGroup">TGroup</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the children, the last one on top.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent-2">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (G : in out <a href="views.html#TGroup">TGroup</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Sends mouse events to the child under the pointer and keys to the focused child.  Tab and Shift-Tab move the focus; Alt+letter is offered to the other children.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Selectable-2">
+<h4>Selectable</h4>
+<pre>overriding function Selectable (G : <a href="views.html#TGroup">TGroup</a>) return Boolean;</pre>
+<p>True if some child can receive the focus.</p>
+<p class="meta">Overrides <a href="views.html#Selectable">Selectable</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Done-2">
+<h4>Done</h4>
+<pre>overriding procedure Done (G : in out <a href="views.html#TGroup">TGroup</a>);</pre>
+<p>Disposes all the children.</p>
+<p class="meta">Overrides <a href="views.html#Done">Done</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Insert">
+<h4>Insert</h4>
+<pre>procedure Insert (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Child : access <a href="views.html#TView">TView</a>'Class);</pre>
+<p>Adds a child on top.  The group becomes the owner of the child.</p>
+</section>
+<section class="item" id="Delete">
+<h4>Delete</h4>
+<pre>procedure Delete (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Child : access <a href="views.html#TView">TView</a>'Class);</pre>
+<p>Removes a child without destroying it.</p>
+</section>
+<section class="item" id="SelectNext">
+<h4>SelectNext</h4>
+<pre>procedure SelectNext (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Step : Integer);</pre>
+<p>Moves the focus to the next selectable child (Step = 1) or to the previous one (Step = -1).</p>
+</section>
+<section class="item" id="DrawChild">
+<h4>DrawChild</h4>
+<pre>procedure DrawChild (G : <a href="views.html#TGroup">TGroup</a>'Class; P : <a href="views.html#TPainter">TPainter</a>; Child : <a href="views.html#PView">PView</a>);</pre>
+<p>Draws one child, clipped to the group.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TWindow">
+<h2>TWindow</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <b>TWindow</b></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TDialog">TDialog</a></p>
+<p>A group with a frame, a title and a close box.  It can be dragged by the title row.</p>
+<pre>type <a href="views.html#TWindow">TWindow</a> is new <a href="views.html#TGroup">TGroup</a> with record
+   Title    : Unbounded_Wide_Wide_String;  <span class="c">--  text on the top frame</span>
+   Dragging : Boolean := False;            <span class="c">--  being dragged</span>
+   Grab_X   : Integer := 0;                <span class="c">--  column where the drag started</span>
+   Grab_Y   : Integer := 0;                <span class="c">--  row where the drag started</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>Title</code></td><td><code>Unbounded_Wide_Wide_String</code></td><td>text on the top frame</td></tr>
+<tr><td><code>Dragging</code></td><td><code>Boolean := False</code></td><td>being dragged</td></tr>
+<tr><td><code>Grab_X</code></td><td><code>Integer := 0</code></td><td>column where the drag started</td></tr>
+<tr><td><code>Grab_Y</code></td><td><code>Integer := 0</code></td><td>row where the drag started</td></tr>
+</table>
+<h3>Constructors</h3>
+<section class="item" id="NewWindow">
+<h4>NewWindow</h4>
+<pre>function NewWindow (X, Y : Integer; Width, Height : Positive;
+                    Title : Wide_Wide_String) return <a href="views.html#PWindow">PWindow</a>;</pre>
+<p>Creates a window at X, Y of the desktop.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw-3">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (W : in out <a href="views.html#TWindow">TWindow</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the frame, the title and the children.</p>
+<p class="meta">Overrides <a href="views.html#Draw-2">Draw</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<section class="item" id="HandleEvent-3">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (W : in out <a href="views.html#TWindow">TWindow</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Handles the close box and the drag, then behaves as a group.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent-2">HandleEvent</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<section class="item" id="Selectable-3">
+<h4>Selectable</h4>
+<pre>overriding function Selectable (W : <a href="views.html#TWindow">TWindow</a>) return Boolean;</pre>
+<p>Always True: a window can have the focus even without controls.</p>
+<p class="meta">Overrides <a href="views.html#Selectable-2">Selectable</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<h2>Other subprograms</h2>
+<section class="item" id="ScreenPainter">
+<h4>ScreenPainter</h4>
+<pre>function ScreenPainter return <a href="views.html#TPainter">TPainter</a>;</pre>
+<p>Painter covering the whole screen.</p>
+</section>
+<section class="item" id="CStrLen">
+<h4>CStrLen</h4>
+<pre>function CStrLen (Str : Wide_Wide_String) return Natural;</pre>
+<p>Width on screen of a string with ~ marks; the marks do not count.</p>
+</section>
+<section class="item" id="IsHotKey">
+<h4>IsHotKey</h4>
+<pre>function IsHotKey (Str : Wide_Wide_String; CharCode : Wide_Wide_Character)
+  return Boolean;</pre>
+<p>True if CharCode is the letter marked with ~ in Str, ignoring case.</p>
+</section>
+<section class="item" id="ScrollBarTarget">
+<h4>ScrollBarTarget</h4>
+<pre>function ScrollBarTarget (Y, Height, Position, Count : Integer)
+  return Integer;</pre>
+<p>New position for a click or drag on row Y of the bar.  The result may be out of range.</p>
+</section>
+<section class="item" id="WheelScroll">
+<h4>WheelScroll</h4>
+<pre>procedure WheelScroll (Wheel, Height, Count : Integer;
+                       Position, Top : in out Positive);</pre>
+<p>Scrolls Top by one wheel notch, keeping Position visible.</p>
+</section>
+</main></body></html>

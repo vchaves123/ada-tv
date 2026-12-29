@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outline - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<h1>Package Outline</h1>
+<p>TOutline: a tree of TNode whose branches open and close.</p>
+<p class="meta">Source: <code>src/outline.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="outline.html#PNode">PNode</a></code></td><td>Reference to a node.</td></tr>
+<tr><td><code><a href="outline.html#NodeVectors">NodeVectors</a></code></td><td>List of nodes.</td></tr>
+<tr><td><code><a href="outline.html#TNode">TNode</a></code></td><td>One entry of the tree.</td></tr>
+<tr><td><code><a href="outline.html#NewNode">NewNode</a></code></td><td>Creates a node without children.</td></tr>
+<tr><td><code><a href="outline.html#AddChild">AddChild</a></code></td><td>Appends a child.</td></tr>
+<tr><td><code><a href="outline.html#GetText">GetText</a></code></td><td>Label of the node.</td></tr>
+<tr><td><code><a href="outline.html#HasChildren">HasChildren</a></code></td><td>True if the node has at least one child.</td></tr>
+<tr><td><code><a href="outline.html#Expand">Expand</a></code></td><td>Opens the node, or closes it with Expanded =&gt; False.</td></tr>
+<tr><td><code><a href="outline.html#TOutline">TOutline</a></code></td><td>The tree view.</td></tr>
+<tr><td><code><a href="outline.html#POutline">POutline</a></code></td><td>Reference to an outline.</td></tr>
+<tr><td><code><a href="outline.html#NewOutline">NewOutline</a></code></td><td>Creates an empty outline.</td></tr>
+<tr><td><code><a href="outline.html#AddRoot">AddRoot</a></code></td><td>Appends a node to the first level.</td></tr>
+<tr><td><code><a href="outline.html#FocusedNode">FocusedNode</a></code></td><td>Node under the cursor, or null when the outline is empty.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PNode">
+<h4>PNode</h4>
+<pre>type <a href="outline.html#PNode">PNode</a> is access <a href="outline.html#TNode">TNode</a>;</pre>
+<p>Reference to a node.</p>
+</section>
+<section class="item" id="NodeVectors">
+<h4>NodeVectors</h4>
+<pre>package NodeVectors is new Ada.Containers.Vectors (Positive, <a href="outline.html#PNode">PNode</a>);</pre>
+<p>List of nodes.</p>
+</section>
+<section class="item" id="POutline">
+<h4>POutline</h4>
+<pre>type <a href="outline.html#POutline">POutline</a> is access all <a href="outline.html#TOutline">TOutline</a>'Class;</pre>
+<p>Reference to an outline.</p>
+</section>
+<article id="TNode">
+<h2>TNode</h2>
+<p>One entry of the tree.</p>
+<pre>type <a href="outline.html#TNode">TNode</a> is record
+   Text     : Unbounded_Wide_Wide_String;  <span class="c">--  label</span>
+   Children : NodeVectors.Vector;          <span class="c">--  nodes below this one</span>
+   Expanded : Boolean := False;            <span class="c">--  the children are visible</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>Text</code></td><td><code>Unbounded_Wide_Wide_String</code></td><td>label</td></tr>
+<tr><td><code>Children</code></td><td><code>NodeVectors.Vector</code></td><td>nodes below this one</td></tr>
+<tr><td><code>Expanded</code></td><td><code>Boolean := False</code></td><td>the children are visible</td></tr>
+</table>
+<h3>Constructors</h3>
+<section class="item" id="NewNode">
+<h4>NewNode</h4>
+<pre>function NewNode (Text : Wide_Wide_String; Expanded : Boolean := False)
+  return <a href="outline.html#PNode">PNode</a>;</pre>
+<p>Creates a node without children.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="AddChild">
+<h4>AddChild</h4>
+<pre>procedure AddChild (Parent, Child : not null <a href="outline.html#PNode">PNode</a>);</pre>
+<p>Appends a child.  The parent becomes the owner of the child.</p>
+</section>
+<section class="item" id="GetText">
+<h4>GetText</h4>
+<pre>function GetText (Node : not null <a href="outline.html#PNode">PNode</a>) return Wide_Wide_String;</pre>
+<p>Label of the node.</p>
+</section>
+<section class="item" id="HasChildren">
+<h4>HasChildren</h4>
+<pre>function HasChildren (Node : not null <a href="outline.html#PNode">PNode</a>) return Boolean;</pre>
+<p>True if the node has at least one child.</p>
+</section>
+<section class="item" id="Expand">
+<h4>Expand</h4>
+<pre>procedure Expand (Node : not null <a href="outline.html#PNode">PNode</a>; Expanded : Boolean := True);</pre>
+<p>Opens the node, or closes it with Expanded =&gt; False.</p>
+</section>
+</article>
+<article id="TOutline">
+<h2>TOutline</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TOutline</b></p>
+<p>The tree view.  Keys: arrows, PgUp, PgDn, Home, End; Right or + opens a node, Left or - closes it (Left on a closed node goes to its parent). Enter opens or closes a node with children; on a leaf it is left to the dialog.  A click on the +/- mark opens or closes the node.</p>
+<pre>type <a href="outline.html#TOutline">TOutline</a> is new <a href="views.html#TView">TView</a> with record
+   Roots   : NodeVectors.Vector;  <span class="c">--  nodes of the first level</span>
+   Focused : Positive := 1;     <span class="c">--  visible row under the cursor</span>
+   TopItem : Positive := 1;     <span class="c">--  first visible row on screen</span>
+   Dragging : Boolean := False; <span class="c">--  dragging the scroll bar</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>Roots</code></td><td><code>NodeVectors.Vector</code></td><td>nodes of the first level</td></tr>
+<tr><td><code>Focused</code></td><td><code>Positive := 1</code></td><td>visible row under the cursor</td></tr>
+<tr><td><code>TopItem</code></td><td><code>Positive := 1</code></td><td>first visible row on screen</td></tr>
+<tr><td><code>Dragging</code></td><td><code>Boolean := False</code></td><td>dragging the scroll bar</td></tr>
+</table>
+<h3>Constructors</h3>
+<section class="item" id="NewOutline">
+<h4>NewOutline</h4>
+<pre>function NewOutline (X, Y : Integer; Width, Height : Positive)
+  return <a href="outline.html#POutline">POutline</a>;</pre>
+<p>Creates an empty outline.  The last column of Width is the scroll bar.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (V : in out <a href="outline.html#TOutline">TOutline</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the visible rows, the branch lines and the scroll bar.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (V : in out <a href="outline.html#TOutline">TOutline</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Handles the keys, clicks, the wheel and the scroll bar.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Selectable">
+<h4>Selectable</h4>
+<pre>overriding function Selectable (V : <a href="outline.html#TOutline">TOutline</a>) return Boolean;</pre>
+<p>Always True.</p>
+<p class="meta">Overrides <a href="views.html#Selectable">Selectable</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Done">
+<h4>Done</h4>
+<pre>overriding procedure Done (V : in out <a href="outline.html#TOutline">TOutline</a>);</pre>
+<p>Destroys the whole tree.</p>
+<p class="meta">Overrides <a href="views.html#Done">Done</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="AddRoot">
+<h4>AddRoot</h4>
+<pre>procedure AddRoot (V : in out <a href="outline.html#TOutline">TOutline</a>'Class; Node : not null <a href="outline.html#PNode">PNode</a>);</pre>
+<p>Appends a node to the first level.  The outline becomes its owner.</p>
+</section>
+<section class="item" id="FocusedNode">
+<h4>FocusedNode</h4>
+<pre>function FocusedNode (V : <a href="outline.html#TOutline">TOutline</a>'Class) return <a href="outline.html#PNode">PNode</a>;</pre>
+<p>Node under the cursor, or null when the outline is empty.  The node is destroyed with the outline, so read it before disposing the dialog.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+</main></body></html>

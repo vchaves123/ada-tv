@@ -1,0 +1,17 @@
+--  Builds one program per widget.
+project Examples is
+   for Languages use ("Ada", "C");
+   for Source_Dirs use (".", "../src", "../src/backend/text");
+   for Object_Dir use "../obj/examples";
+   for Exec_Dir use "../bin/examples";
+   for Main use ("hello.adb", "buttons.adb", "input_line.adb",
+                 "check_boxes.adb", "radio_buttons.adb", "list_box.adb",
+                 "tree.adb", "menu.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2012", "-gnatW8", "-gnatwa", "-gnata", "-g");
+      for Default_Switches ("C") use ("-Wall", "-Wextra", "-g");
+   end Compiler;
+end Examples;

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<h1>Package App</h1>
+<p>TDeskTop and TApplication: screen, event loop and modal dialogs.</p><p>A program declares a TApplication, fills its menu bar and status line and calls Run.</p>
+<p class="meta">Source: <code>src/app.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>The area between the menu bar and the status line, where windows live.</td></tr>
+<tr><td><code><a href="app.html#PDeskTop">PDeskTop</a></code></td><td>Reference to a desktop.</td></tr>
+<tr><td><code><a href="app.html#TApplication">TApplication</a></code></td><td>The whole program: desktop, menu bar and status line.</td></tr>
+<tr><td><code><a href="app.html#Run">Run</a></code></td><td>Takes over the terminal and runs until cmQuit.</td></tr>
+<tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.</td></tr>
+<tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>Puts a window on the desktop and gives it the focus.</td></tr>
+<tr><td><code><a href="app.html#Dispose">Dispose</a></code></td><td>Destroys a dialog and its controls and sets D to null.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PDeskTop">
+<h4>PDeskTop</h4>
+<pre>type <a href="app.html#PDeskTop">PDeskTop</a> is access all <a href="app.html#TDeskTop">TDeskTop</a>'Class;</pre>
+<p>Reference to a desktop.</p>
+</section>
+<article id="TDeskTop">
+<h2>TDeskTop</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <b>TDeskTop</b></p>
+<p>The area between the menu bar and the status line, where windows live.</p>
+<pre>type <a href="app.html#TDeskTop">TDeskTop</a> is new <a href="views.html#TGroup">TGroup</a> with null record;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (D : in out <a href="app.html#TDeskTop">TDeskTop</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the background and the windows.</p>
+<p class="meta">Overrides <a href="views.html#Draw-2">Draw</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (D : in out <a href="app.html#TDeskTop">TDeskTop</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Brings the clicked window to the front, cycles windows with F6 and keeps their titles reachable.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent-2">HandleEvent</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Selectable-2">Selectable</a>, <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TApplication">
+<h2>TApplication</h2>
+<p>The whole program: desktop, menu bar and status line.</p>
+<pre>type <a href="app.html#TApplication">TApplication</a> is tagged limited record
+   DeskTop    : aliased <a href="app.html#TDeskTop">TDeskTop</a>;     <span class="c">--  where windows are inserted</span>
+   MenuBar    : <a href="menus.html#TMenuBar">TMenuBar</a>;             <span class="c">--  menu at the top</span>
+   StatusLine : <a href="menus.html#TStatusLine">TStatusLine</a>;          <span class="c">--  shortcuts at the bottom</span>
+   Modal      : <a href="dialogs.html#PDialog">PDialog</a>;              <span class="c">--  dialog running now, or null</span>
+   Quit       : Boolean := False;     <span class="c">--  set to end Run</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>DeskTop</code></td><td><code>aliased <a href="app.html#TDeskTop">TDeskTop</a></code></td><td>where windows are inserted</td></tr>
+<tr><td><code>MenuBar</code></td><td><code><a href="menus.html#TMenuBar">TMenuBar</a></code></td><td>menu at the top</td></tr>
+<tr><td><code>StatusLine</code></td><td><code><a href="menus.html#TStatusLine">TStatusLine</a></code></td><td>shortcuts at the bottom</td></tr>
+<tr><td><code>Modal</code></td><td><code><a href="dialogs.html#PDialog">PDialog</a></code></td><td>dialog running now, or null</td></tr>
+<tr><td><code>Quit</code></td><td><code>Boolean := False</code></td><td>set to end Run</td></tr>
+</table>
+<h3>Subprograms</h3>
+<section class="item" id="Run">
+<h4>Run</h4>
+<pre>procedure Run
+  (Self      : in out <a href="app.html#TApplication">TApplication</a>;
+   OnCommand : not null access procedure
+                 (Self : in out <a href="app.html#TApplication">TApplication</a>'Class; Command : Natural));</pre>
+<p>Takes over the terminal and runs until cmQuit.  cmQuit and cmClose are handled here; the other commands are delivered to OnCommand.</p>
+</section>
+<section class="item" id="ExecView">
+<h4>ExecView</h4>
+<pre>function ExecView (Self : in out <a href="app.html#TApplication">TApplication</a>'Class;
+                   D    : not null <a href="dialogs.html#PDialog">PDialog</a>) return Natural;</pre>
+<p>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.  The dialog still exists afterwards, so its fields can be read; then, Dispose.</p>
+</section>
+<section class="item" id="Insert">
+<h4>Insert</h4>
+<pre>procedure Insert (Self : in out <a href="app.html#TApplication">TApplication</a>'Class; W : access <a href="views.html#TView">TView</a>'Class);</pre>
+<p>Puts a window on the desktop and gives it the focus.  The desktop becomes its owner.</p>
+</section>
+</article>
+<h2>Other subprograms</h2>
+<section class="item" id="Dispose">
+<h4>Dispose</h4>
+<pre>procedure Dispose (D : in out <a href="dialogs.html#PDialog">PDialog</a>);</pre>
+<p>Destroys a dialog and its controls and sets D to null.</p>
+</section>
+</main></body></html>

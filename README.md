@@ -2,6 +2,9 @@
 
 Written from scratch, following the public Turbo Vision model.
 
+New here? Start with the [quick start](docs/QUICKSTART.md); one complete program per widget
+is in `examples/`.
+
 ## Build and run
 
     gprbuild -p -P tv.gpr
@@ -20,6 +23,14 @@ pkgsrc has GNAT (`gcc14-gnat`) but no gprbuild for NetBSD 11.1, so build with `g
     gnatmake -gnat2012 -gnatW8 -gnatwa -gnata -g -D obj/text -aIsrc -aIsrc/backend/text \
         -aIdemo demo/demo.adb -o bin/text/demo -largs $PWD/obj/text/terminal.o
     ./bin/text/demo
+
+## API reference
+
+Open `docs/api/index.html`.  It is generated from the comments in `src/*.ads`; after
+changing a specification, run:
+
+    gprbuild -p -P tools/docgen.gpr
+    ./bin/tools/docgen src docs/api
 
 ## Keys
 
@@ -64,4 +75,10 @@ window resizing, right mouse button, combo box, graphical backend.
 - NetBSD 11.1, amd64, GNAT 14.3, gnatmake.
 
 On both it builds without warnings and the demo was exercised inside tmux, with simulated
-keyboard and mouse (including wheel, scroll bar drag and terminal resize).
+keyboard and mouse (including wheel, scroll bar drag and terminal resize).  The programs
+in `examples/` also build and pass the same kind of test on both.
+
+## Distribution and license
+
+See [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) to ship programs built with the library.
+ada-tv is licensed under the [Apache License 2.0](LICENSE).

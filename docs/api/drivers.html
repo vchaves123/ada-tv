@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivers - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<h1>Package Drivers</h1>
+<p>Contract between the objects and the backend.  Coordinates are in cells, starting at 0.</p><p>Programs normally use only the types declared here; the subprograms are called by App.</p>
+<p class="meta">Source: <code>src/drivers.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="drivers.html#TColor">TColor</a></code></td><td>The sixteen text mode colors.</td></tr>
+<tr><td><code><a href="drivers.html#TEventKind">TEventKind</a></code></td><td>Kind of an event.</td></tr>
+<tr><td><code><a href="drivers.html#TKey">TKey</a></code></td><td>Key of an evKeyDown event.</td></tr>
+<tr><td><code><a href="drivers.html#TEvent">TEvent</a></code></td><td>An input event or a command.</td></tr>
+<tr><td><code><a href="drivers.html#InitVideo">InitVideo</a></code></td><td>Takes over the terminal: alternate screen, no cursor and mouse reports.</td></tr>
+<tr><td><code><a href="drivers.html#DoneVideo">DoneVideo</a></code></td><td>Gives the terminal back as it was.</td></tr>
+<tr><td><code><a href="drivers.html#ScreenWidth">ScreenWidth</a></code></td><td>Number of columns of the screen.</td></tr>
+<tr><td><code><a href="drivers.html#ScreenHeight">ScreenHeight</a></code></td><td>Number of rows of the screen.</td></tr>
+<tr><td><code><a href="drivers.html#PutChar">PutChar</a></code></td><td>Puts one character in the screen buffer.</td></tr>
+<tr><td><code><a href="drivers.html#UpdateScreen">UpdateScreen</a></code></td><td>Sends to the terminal the cells that changed since the last call.</td></tr>
+<tr><td><code><a href="drivers.html#GetEvent">GetEvent</a></code></td><td>Waits for the next event.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="TColor">
+<h4>TColor</h4>
+<pre>type <a href="drivers.html#TColor">TColor</a> is (Black, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
+                DarkGray, LightRed, LightGreen, Yellow, LightBlue,
+                LightMagenta, LightCyan, White);</pre>
+<p>The sixteen text mode colors.</p>
+</section>
+<section class="item" id="TEventKind">
+<h4>TEventKind</h4>
+<pre>type <a href="drivers.html#TEventKind">TEventKind</a> is
+  (evNothing,      <span class="c">--  no event, or an event already consumed</span>
+   evKeyDown,      <span class="c">--  a key was pressed</span>
+   evMouseDown,    <span class="c">--  the left button was pressed</span>
+   evMouseMove,    <span class="c">--  the mouse moved with the left button held</span>
+   evMouseUp,      <span class="c">--  the left button was released</span>
+   evMouseWheel,   <span class="c">--  the wheel was turned</span>
+   evCommand,      <span class="c">--  a command, such as cmOK</span>
+   evResize);      <span class="c">--  the screen changed size</span></pre>
+<p>Kind of an event.</p>
+</section>
+<section class="item" id="TKey">
+<h4>TKey</h4>
+<pre>type <a href="drivers.html#TKey">TKey</a> is
+  (kbChar,         <span class="c">--  a printable character, given in CharCode</span>
+   kbEnter, kbEsc, kbTab, kbShiftTab, kbBack, kbDel,
+   kbUp, kbDown, kbLeft, kbRight, kbHome, kbEnd, kbPgUp, kbPgDn,
+   kbF1, kbF2, kbF3, kbF4, kbF5, kbF6, kbF7, kbF8, kbF9, kbF10,
+   kbNoKey);       <span class="c">--  no key</span></pre>
+<p>Key of an evKeyDown event.</p>
+</section>
+<article id="TEvent">
+<h2>TEvent</h2>
+<p>An input event or a command.  Only the components that make sense for What are filled in.</p>
+<pre>type <a href="drivers.html#TEvent">TEvent</a> is record
+   What     : <a href="drivers.html#TEventKind">TEventKind</a> := evNothing;    <span class="c">--  kind of the event</span>
+   KeyCode  : <a href="drivers.html#TKey">TKey</a> := kbNoKey;            <span class="c">--  evKeyDown: the key</span>
+   CharCode : Wide_Wide_Character := ' '; <span class="c">--  character typed or used with Alt</span>
+   Alt      : Boolean := False;           <span class="c">--  evKeyDown: Alt was held</span>
+   X, Y     : Integer := 0;    <span class="c">--  mouse position, relative to the receiver</span>
+   Command  : Natural := 0;    <span class="c">--  evCommand: the command</span>
+   Wheel    : Integer := 0;    <span class="c">--  evMouseWheel: -1 up, 1 down</span>
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>What</code></td><td><code><a href="drivers.html#TEventKind">TEventKind</a> := evNothing</code></td><td>kind of the event</td></tr>
+<tr><td><code>KeyCode</code></td><td><code><a href="drivers.html#TKey">TKey</a> := kbNoKey</code></td><td>evKeyDown: the key</td></tr>
+<tr><td><code>CharCode</code></td><td><code>Wide_Wide_Character := ' '</code></td><td>character typed or used with Alt</td></tr>
+<tr><td><code>Alt</code></td><td><code>Boolean := False</code></td><td>evKeyDown: Alt was held</td></tr>
+<tr><td><code>X, Y</code></td><td><code>Integer := 0</code></td><td>mouse position, relative to the receiver</td></tr>
+<tr><td><code>Command</code></td><td><code>Natural := 0</code></td><td>evCommand: the command</td></tr>
+<tr><td><code>Wheel</code></td><td><code>Integer := 0</code></td><td>evMouseWheel: -1 up, 1 down</td></tr>
+</table>
+</article>
+<h2>Other subprograms</h2>
+<section class="item" id="InitVideo">
+<h4>InitVideo</h4>
+<pre>procedure InitVideo;</pre>
+<p>Takes over the terminal: alternate screen, no cursor and mouse reports. Raises Program_Error if input and output are not a terminal.</p>
+</section>
+<section class="item" id="DoneVideo">
+<h4>DoneVideo</h4>
+<pre>procedure DoneVideo;</pre>
+<p>Gives the terminal back as it was.</p>
+</section>
+<section class="item" id="ScreenWidth">
+<h4>ScreenWidth</h4>
+<pre>function ScreenWidth return Positive;</pre>
+<p>Number of columns of the screen.</p>
+</section>
+<section class="item" id="ScreenHeight">
+<h4>ScreenHeight</h4>
+<pre>function ScreenHeight return Positive;</pre>
+<p>Number of rows of the screen.</p>
+</section>
+<section class="item" id="PutChar">
+<h4>PutChar</h4>
+<pre>procedure PutChar (X, Y : Integer; Ch : Wide_Wide_Character;
+                   Fg, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
+<p>Puts one character in the screen buffer.  Positions outside the screen are ignored and control characters become '?'.</p>
+</section>
+<section class="item" id="UpdateScreen">
+<h4>UpdateScreen</h4>
+<pre>procedure UpdateScreen;</pre>
+<p>Sends to the terminal the cells that changed since the last call.</p>
+</section>
+<section class="item" id="GetEvent">
+<h4>GetEvent</h4>
+<pre>function GetEvent return <a href="drivers.html#TEvent">TEvent</a>;</pre>
+<p>Waits for the next event.  Raises Program_Error if the terminal closes.</p>
+</section>
+</main></body></html>

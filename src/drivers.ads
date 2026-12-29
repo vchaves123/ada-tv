@@ -1,36 +1,68 @@
 --  Contract between the objects and the backend.  Coordinates are in cells,
 --  starting at 0.
+--
+--  Programs normally use only the types declared here; the subprograms are
+--  called by App.
 package Drivers is
 
+   --  The sixteen text mode colors.
    type TColor is (Black, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
                    DarkGray, LightRed, LightGreen, Yellow, LightBlue,
                    LightMagenta, LightCyan, White);
 
-   type TEventKind is (evNothing, evKeyDown, evMouseDown, evMouseMove,
-                       evMouseUp, evMouseWheel, evCommand, evResize);
+   --  Kind of an event.
+   type TEventKind is
+     (evNothing,      --  no event, or an event already consumed
+      evKeyDown,      --  a key was pressed
+      evMouseDown,    --  the left button was pressed
+      evMouseMove,    --  the mouse moved with the left button held
+      evMouseUp,      --  the left button was released
+      evMouseWheel,   --  the wheel was turned
+      evCommand,      --  a command, such as cmOK
+      evResize);      --  the screen changed size
 
-   type TKey is (kbChar, kbEnter, kbEsc, kbTab, kbShiftTab, kbBack, kbDel,
-                 kbUp, kbDown, kbLeft, kbRight, kbHome, kbEnd, kbPgUp, kbPgDn,
-                 kbF1, kbF2, kbF3, kbF4, kbF5, kbF6, kbF7, kbF8, kbF9, kbF10,
-                 kbNoKey);
+   --  Key of an evKeyDown event.
+   type TKey is
+     (kbChar,         --  a printable character, given in CharCode
+      kbEnter, kbEsc, kbTab, kbShiftTab, kbBack, kbDel,
+      kbUp, kbDown, kbLeft, kbRight, kbHome, kbEnd, kbPgUp, kbPgDn,
+      kbF1, kbF2, kbF3, kbF4, kbF5, kbF6, kbF7, kbF8, kbF9, kbF10,
+      kbNoKey);       --  no key
 
+   --  An input event or a command.  Only the components that make sense for
+   --  What are filled in.
    type TEvent is record
-      What     : TEventKind := evNothing;
-      KeyCode  : TKey := kbNoKey;
-      CharCode : Wide_Wide_Character := ' ';
-      Alt      : Boolean := False;
-      X, Y     : Integer := 0;
-      Command  : Natural := 0;
+      What     : TEventKind := evNothing;    --  kind of the event
+      KeyCode  : TKey := kbNoKey;            --  evKeyDown: the key
+      CharCode : Wide_Wide_Character := ' '; --  character typed or used with Alt
+      Alt      : Boolean := False;           --  evKeyDown: Alt was held
+      X, Y     : Integer := 0;    --  mouse position, relative to the receiver
+      Command  : Natural := 0;    --  evCommand: the command
       Wheel    : Integer := 0;    --  evMouseWheel: -1 up, 1 down
    end record;
 
+   --  Takes over the terminal: alternate screen, no cursor and mouse reports.
+   --  Raises Program_Error if input and output are not a terminal.
    procedure InitVideo;
+
+   --  Gives the terminal back as it was.
    procedure DoneVideo;
+
+   --  Number of columns of the screen.
    function ScreenWidth return Positive;
+
+   --  Number of rows of the screen.
    function ScreenHeight return Positive;
+
+   --  Puts one character in the screen buffer.  Positions outside the screen
+   --  are ignored and control characters become '?'.
    procedure PutChar (X, Y : Integer; Ch : Wide_Wide_Character;
                       Fg, Bg : TColor);
+
+   --  Sends to the terminal the cells that changed since the last call.
    procedure UpdateScreen;
-   function GetEvent return TEvent;   --  blocks until there is an event
+
+   --  Waits for the next event.  Raises Program_Error if the terminal closes.
+   function GetEvent return TEvent;
 
 end Drivers;

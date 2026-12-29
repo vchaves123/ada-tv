@@ -22,6 +22,11 @@ An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical
 - Linux test VM: `ada-tv-test` in OLVM.  EL9 has `gcc-gnat` only in EPEL, older than the current
   `gcc`; the VM's GCC was downgraded to 11.5.0-5 (from the 9.5 vault) to install it.
 
+- Documentation: quick start, shipping guide, `examples/` and an HTML API reference made
+  by `tools/docgen.adb`.  License: Apache 2.0, copyright vchaves123.
+- `ada-tv-test` has `libgnat-static` and `glibc-static`, so GNAT links the runtime
+  statically there by default.
+
 ## Next step
 Choose the next object (see "Not there yet" in the README).  Still untested: the demo on a
 real NetBSD console (wscons), only through a terminal over SSH.

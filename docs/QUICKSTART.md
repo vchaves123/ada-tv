@@ -1,0 +1,287 @@
+# ada-tv quick start
+
+ada-tv is a text mode UI library in Ada on the Turbo Vision model.  This page takes you
+from nothing to a running program and then shows each widget.  Every declaration is
+described in the [API reference](api/index.html).
+
+## 1. What you need
+
+- Linux or NetBSD with GNAT.  gprbuild is used below; on NetBSD, which has no gprbuild
+  package, see [Without gprbuild](#without-gprbuild).
+- A UTF-8 terminal with mouse support in SGR format.
+
+## 2. Your first program
+
+Make a folder for your program and put the library inside it:
+
+    mkdir myapp
+    cd myapp
+    git clone https://github.com/vchaves123/ada-tv.git
+
+Create `myapp.gpr`:
+
+```ada
+project Myapp is
+   for Languages use ("Ada", "C");
+   for Source_Dirs use (".", "ada-tv/src", "ada-tv/src/backend/text");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("hello.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      --  -gnatW8 is required: the sources are UTF-8
+      for Default_Switches ("Ada") use ("-gnat2012", "-gnatW8", "-gnatwa");
+   end Compiler;
+end Myapp;
+```
+
+Create `hello.adb`:
+
+```ada
+with App;     use App;
+with Dialogs; use Dialogs;
+with Views;   use Views;
+
+procedure Hello is
+   Application : TApplication;
+   Window      : constant PWindow := NewWindow (20, 5, 40, 7, "Hello");
+
+   --  no commands of our own yet
+   procedure HandleCommand (Application : in out TApplication'Class;
+                            Command     : Natural) is null;
+begin
+   Insert (Window.all, NewStaticText (13, 3, "Hello, world!"));
+   Insert (Application, Window);
+
+   Application.StatusLine.NewStatusKey ("~Alt-X~ Exit", cmQuit,
+                                        Alt => True, CharCode => 'x');
+   Application.Run (HandleCommand'Access);
+end Hello;
+```
+
+Build and run:
+
+    gprbuild -p -P myapp.gpr
+    ./bin/hello
+
+```
+╔═[■]═══════════ Hello ════════════════╗
+║                                      ║
+║                                      ║
+║            Hello, world!             ║
+║                                      ║
+║                                      ║
+╚══════════════════════════════════════╝
+```
+
+Alt-X exits.  If you do not give the program a way to send `cmQuit` (a status line key,
+a menu entry or a button), the user cannot leave it.
+
+## 3. Five ideas to know
+
+1. **The application.**  Declare one `TApplication`, fill its `MenuBar` and `StatusLine`,
+   and call `Run`.  `Run` returns after `cmQuit`.
+2. **Commands.**  Buttons, menus and status keys send numbers.  Yours start at `cmUser`;
+   they arrive at the procedure you pass to `Run`.
+3. **Ownership.**  What you `Insert` belongs to the group that receives it.  Do not free
+   it yourself.
+4. **Dialogs.**  `ExecView` runs a dialog and returns `cmOK`, `cmCancel` or `cmClose`.
+   Read the controls, **then** call `Dispose`.  Any other command is ignored while a
+   dialog is open.
+5. **Coordinates** are cells, starting at 0, relative to the owner.  In a label, `~X~`
+   marks the shortcut letter: `"E~x~it"`.
+
+The dialog pattern, used by most examples below:
+
+```ada
+declare
+   D    : PDialog := NewDialog (18, 5, 44, 10, "Input");
+   Name : constant PInputLine := NewInputLine (10, 2, 28);
+begin
+   Insert (D.all, Name);
+   Insert (D.all, NewButton (10, 6, "~O~K", cmOK, IsDefault => True));
+   Insert (D.all, NewButton (24, 6, "~C~ancel", cmCancel));
+
+   if ExecView (Application, D) = cmOK then
+      null;   --  use GetData (Name.all) here
+   end if;
+   Dispose (D);
+end;
+```
+
+Tab and Shift-Tab move between controls, Enter presses the default button and Esc
+cancels.
+
+## 4. The widgets
+
+Each one has a complete program in [`examples/`](../examples).  Build them all from the
+library folder:
+
+    gprbuild -p -P examples/examples.gpr
+    ./bin/examples/list_box
+
+In the examples that open a dialog, press F2.  Without gprbuild, build one example at a
+time with the commands of [Without gprbuild](#without-gprbuild), using `src` and
+`src/backend/text` in place of the `ada-tv/...` paths and `examples/list_box.adb` as the
+program.
+
+### Button: `TButton`
+
+[examples/buttons.adb](../examples/buttons.adb)
+
+```ada
+Insert (Window.all, NewButton (6, 3, "~H~ello", cmHello));
+Insert (Window.all, NewButton (22, 3, "E~x~it", cmQuit));
+```
+
+```
+╔═[■]══════════ Buttons ═══════════════╗
+║                                      ║
+║                                      ║
+║     ► Hello ◄▄        Exit   ▄       ║
+║      ▀▀▀▀▀▀▀▀▀       ▀▀▀▀▀▀▀▀▀       ║
+║                                      ║
+║                                      ║
+╚══════════════════════════════════════╝
+```
+
+Press it with a click, with Enter or Space when it has the focus (`►◄`), or with Alt and
+the marked letter.
+
+### Input line: `TInputLine`
+
+[examples/input_line.adb](../examples/input_line.adb)
+
+```ada
+Name : constant PInputLine := NewInputLine (10, 2, 28, MaxLen => 40);
+...
+SetData (Name.all, "world");        --  initial contents
+...
+GetData (Name.all)                  --  what the user typed
+```
+
+```
+║  Name:  world                            ║
+```
+
+`Password => True` shows `*` instead of the characters.
+
+### Check boxes: `TCheckBoxes`
+
+[examples/check_boxes.adb](../examples/check_boxes.adb)
+
+```ada
+Labels.Append ("~S~SH");
+Labels.Append ("~N~TP");
+...
+Boxes : constant PCheckBoxes := NewCheckBoxes (3, 2, 30, Labels);
+...
+if Boxes.Mark (1) then              --  is the first box checked?
+```
+
+```
+║   [X] SSH                            ║
+║   [ ] NTP                            ║
+```
+
+Arrows move, Space checks.  Up to 30 items.
+
+### Radio buttons: `TRadioButtons`
+
+[examples/radio_buttons.adb](../examples/radio_buttons.adb)
+
+```ada
+Radios : constant PRadioButtons := NewRadioButtons (3, 2, 30, Labels);
+...
+Selected (Radios.all)               --  index of the chosen item, from 1
+```
+
+```
+║   (•) DHCP                           ║
+║   ( ) Static                         ║
+```
+
+The first item starts chosen.
+
+### List box: `TListBox`
+
+[examples/list_box.adb](../examples/list_box.adb)
+
+```ada
+One  : constant PListBox := NewListBox (3, 3, 24, 4, Items);
+Many : constant PListBox := NewListBox (32, 3, 24, 4, Items, Multiple => True);
+...
+Items (One.Item)                    --  the chosen item
+Many.IsSelected (I)                 --  is item I marked?
+```
+
+```
+║  One                          Many (Space marks)         ║
+║   NetBSD                ▲      [X] NetBSD            ▲   ║
+║   FreeBSD               ■      [ ] FreeBSD           ■   ║
+║   OpenBSD               ░      [X] OpenBSD           ░   ║
+║   Linux                 ▼      [ ] Linux             ▼   ║
+```
+
+Arrows, PgUp, PgDn, Home, End, the mouse wheel and the scroll bar move.  `SetSelected`
+marks an item from the program.
+
+### Tree: `TOutline` and `TNode`
+
+[examples/tree.adb](../examples/tree.adb)
+
+```ada
+View : constant POutline := NewOutline (3, 2, 44, 8);
+Root : constant PNode := NewNode ("Fruits", Expanded => True);
+Red  : constant PNode := NewNode ("Red");
+...
+AddChild (Red, NewNode ("Apple"));
+AddChild (Root, Red);
+AddRoot (View.all, Root);
+...
+GetText (FocusedNode (View.all))    --  read it before Dispose
+```
+
+```
+║   - Fruits                                  ▲  ║
+║   ├─- Red                                   ░  ║
+║   │ ├── Apple                               ■  ║
+║   │ └── Cherry                              ░  ║
+║   └── Banana                                ░  ║
+```
+
+Right or `+` opens a node, Left or `-` closes it.  Enter on a leaf presses OK.
+
+### Menu bar and status line: `TMenuBar`, `TStatusLine`
+
+[examples/menu.adb](../examples/menu.adb)
+
+```ada
+Application.MenuBar.NewSubMenu ("~F~ile");
+Application.MenuBar.NewItem ("~N~ew          F2", cmNew);
+Application.MenuBar.NewItem ("E~x~it      Alt-X", cmQuit);
+
+Application.StatusLine.NewStatusKey ("~F2~ New", cmNew, KeyCode => kbF2);
+```
+
+```
+  File  Help
+ ┌─────────────────┐
+ │ New          F2 │
+ │ Exit      Alt-X │
+ └─────────────────┘
+```
+
+The text `F2` in a menu entry is only a label: the status line is what makes the key
+work.  `kbF2` is declared in `Drivers`.
+
+## Without gprbuild
+
+With `gnatmake` (NetBSD: `pkgin install gcc14-gnat`, then add
+`/usr/pkg/gcc14-gnat/bin` to `PATH`), from your program's folder:
+
+    mkdir -p obj bin
+    gcc -c ada-tv/src/backend/text/terminal.c -o obj/terminal.o
+    gnatmake -gnat2012 -gnatW8 -D obj -aIada-tv/src -aIada-tv/src/backend/text \
+        hello.adb -o bin/hello -largs $PWD/obj/terminal.o
