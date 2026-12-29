@@ -168,6 +168,14 @@ package body Drivers is
       end loop;
 
       if Mouse then
+         --  64 is wheel up and 65 wheel down.
+         if Params (1) in 64 .. 95 and then Params (1) mod 4 <= 1
+           and then B = Character'Pos ('M')
+         then
+            return (What => evMouseWheel,
+                    Wheel => (if Params (1) mod 4 = 0 then -1 else 1),
+                    X => Params (2) - 1, Y => Params (3) - 1, others => <>);
+         end if;
          --  Left button (0) only; 32 means motion with the button held.
          if Params (1) mod 4 /= 0 or else Params (1) >= 64 then
             return (others => <>);

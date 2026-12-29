@@ -30,6 +30,16 @@ package Views is
    function IsHotKey (Str : Wide_Wide_String; CharCode : Wide_Wide_Character)
      return Boolean;
 
+   --  Vertical scroll bar of lists, in column X.  Position is from 1 to Count.
+   procedure DrawScrollBar (P : TPainter; X, Height, Position, Count : Integer);
+   --  New position for a click or drag on row Y of the bar.  The result may be
+   --  out of range.
+   function ScrollBarTarget (Y, Height, Position, Count : Integer)
+     return Integer;
+   --  Scrolls Top by one wheel notch, keeping Position visible.
+   procedure WheelScroll (Wheel, Height, Count : Integer;
+                          Position, Top : in out Positive);
+
    type TView is tagged record
       X, Y          : Integer := 0;     --  relative to the owner
       Width, Height : Natural := 0;

@@ -14,6 +14,8 @@ An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical
 ## State
 - Text mode, translated to English with the original API names, builds without warnings
   and the demo works on Linux (AlmaLinux 9.9, GNAT 11.5, tmux).
+- Added: multiple selection in `TListBox`, `TOutline`/`TNode` (tree), mouse wheel, scroll
+  bar drag and a visible focus on buttons, check boxes, radio buttons and lists.
 - Not tested on NetBSD.
 - Test VM: `ada-tv-test` in OLVM.  EL9 has `gcc-gnat` only in EPEL, older than the current
   `gcc`; the VM's GCC was downgraded to 11.5.0-5 (from the 9.5 vault) to install it.

@@ -78,7 +78,7 @@ package body App is
    --  Takes the event to whoever must handle it; it may come back as a command.
    procedure Dispatch (Self : in out TApplication'Class; E : in out TEvent) is
       Mouse : constant Boolean :=
-        E.What in evMouseDown | evMouseMove | evMouseUp;
+        E.What in evMouseDown | evMouseMove | evMouseUp | evMouseWheel;
    begin
       if E.What = evResize then
          Layout (Self);
@@ -89,7 +89,7 @@ package body App is
          if Mouse then
             E.Y := E.Y - Self.DeskTop.Y;
             --  clicks outside the dialog are ignored
-            if E.What = evMouseDown
+            if E.What in evMouseDown | evMouseWheel
               and then not Contains (Self.Modal.all, E.X, E.Y)
             then
                return;
@@ -117,7 +117,7 @@ package body App is
       then
          Self.StatusLine.HandleEvent (E);
       end if;
-      if E.What in evKeyDown | evMouseDown | evMouseMove | evMouseUp then
+      if E.What = evKeyDown or else Mouse then
          if Mouse then
             E.Y := E.Y - Self.DeskTop.Y;
          end if;

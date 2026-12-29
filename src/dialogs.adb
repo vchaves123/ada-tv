@@ -50,9 +50,15 @@ package body Dialogs is
         (if P.Focused then White elsif V.IsDefault then LightCyan else Black);
       Shift : constant Natural := (if V.Pressed then 1 else 0);
       Wide  : constant Natural := V.Width - 1;
+      Bg    : constant TColor := (if P.Focused then Blue else Green);
    begin
-      FillRect (P, Shift, 0, Wide, 1, ' ', Fg, Green);
-      WriteCStr (P, Shift + (Wide - CStrLen (T)) / 2, 0, T, Fg, Yellow, Green);
+      FillRect (P, Shift, 0, Wide, 1, ' ', Fg, Bg);
+      WriteCStr (P, Shift + (Wide - CStrLen (T)) / 2, 0, T, Fg, Yellow, Bg);
+      if P.Focused then
+         --  marks that are visible even without colors
+         WriteStr (P, Shift, 0, "►", Fg, Bg);
+         WriteStr (P, Shift + Wide - 1, 0, "◄", Fg, Bg);
+      end if;
       if not V.Pressed then
          WriteStr (P, Wide, 0, "▄", Black, LightGray);
          FillRect (P, 1, 1, Wide, 1, '▀', Black, LightGray);
@@ -206,11 +212,13 @@ package body Dialogs is
       FillRect (P, 0, 0, V.Width, V.Height, ' ', Black, Cyan);
       for I in 1 .. Natural (V.Strings.Length) loop
          declare
-            Fg : constant TColor :=
-              (if P.Focused and then I = V.Sel then White else Black);
+            Here : constant Boolean := P.Focused and then I = V.Sel;
+            Fg   : constant TColor := (if Here then White else Black);
+            Bg   : constant TColor := (if Here then Green else Cyan);
          begin
-            WriteStr (P, 1, I - 1, Self.Box (I), Fg, Cyan);
-            WriteCStr (P, 5, I - 1, V.Strings (I), Fg, Yellow, Cyan);
+            FillRect (P, 0, I - 1, V.Width, 1, ' ', Fg, Bg);
+            WriteStr (P, 1, I - 1, Self.Box (I), Fg, Bg);
+            WriteCStr (P, 5, I - 1, V.Strings (I), Fg, Yellow, Bg);
          end;
       end loop;
    end Draw;
@@ -312,26 +320,27 @@ package body Dialogs is
       FillRect (P, 0, 0, V.Width, V.Height, ' ', Black, Cyan);
       for Row in 0 .. V.Height - 1 loop
          declare
-            I : constant Positive := V.TopItem + Row;
+            I    : constant Positive := V.TopItem + Row;
+            Fg   : TColor := Black;
+            Bg   : TColor := Cyan;
+            Left : Natural := 1;      --  column of the item text
          begin
             exit when I > N;
             if I = V.Item then
-               FillRect (P, 0, Row, V.Width - 1, 1, ' ', White, Green);
-               WriteStr (P, 1, Row, V.List (I),
-                         (if P.Focused then White else Black), Green);
-            else
-               WriteStr (P, 1, Row, V.List (I), Black, Cyan);
+               --  green only with the focus, so it shows where Tab is
+               Fg := (if P.Focused then White else Black);
+               Bg := (if P.Focused then Green else LightGray);
+               FillRect (P, 0, Row, V.Width - 1, 1, ' ', Fg, Bg);
             end if;
+            if V.Multiple then
+               WriteStr (P, 1, Row,
+                         (if V.IsSelected (I) then "[X]" else "[ ]"), Fg, Bg);
+               Left := 5;
+            end if;
+            WriteStr (P, Left, Row, V.List (I), Fg, Bg);
          end;
       end loop;
-      --  scroll bar
-      FillRect (P, V.Width - 1, 0, 1, V.Height, '░', Blue, Cyan);
-      WriteStr (P, V.Width - 1, 0, "▲", Blue, Cyan);
-      WriteStr (P, V.Width - 1, V.Height - 1, "▼", Blue, Cyan);
-      if N > 1 and then V.Height > 2 then
-         WriteStr (P, V.Width - 1,
-                   1 + (V.Item - 1) * (V.Height - 3) / (N - 1), "■", Blue, Cyan);
-      end if;
+      DrawScrollBar (P, V.Width - 1, V.Height, V.Item, N);
    end Draw;
 
    procedure FocusItem (V : in out TListBox; I : Integer) is
@@ -348,13 +357,32 @@ package body Dialogs is
       end if;
    end FocusItem;
 
+   procedure Toggle (V : in out TListBox; Item : Positive) is
+   begin
+      SetSelected (V, Item, not IsSelected (V, Item));
+   end Toggle;
+
    overriding procedure HandleEvent (V : in out TListBox; E : in out TEvent) is
    begin
-      if E.What = evMouseDown then
+      if E.What in evMouseMove | evMouseUp and then V.Dragging then
+         FocusItem (V, ScrollBarTarget
+                         (Integer'Max (1, Integer'Min (E.Y, V.Height - 2)),
+                          V.Height, V.Item, Natural (V.List.Length)));
+         V.Dragging := E.What /= evMouseUp;
+      elsif E.What = evMouseWheel then
+         WheelScroll (E.Wheel, V.Height, Natural (V.List.Length),
+                      V.Item, V.TopItem);
+      elsif E.What = evMouseDown then
          if E.X = V.Width - 1 then
-            FocusItem (V, V.Item + (if E.Y < V.Height / 2 then -1 else 1));
+            --  the arrows move one item; the rest of the bar jumps and drags
+            FocusItem (V, ScrollBarTarget
+                            (E.Y, V.Height, V.Item, Natural (V.List.Length)));
+            V.Dragging := E.Y in 1 .. V.Height - 2;
          elsif V.TopItem + E.Y <= Natural (V.List.Length) then
             FocusItem (V, V.TopItem + E.Y);
+            if V.Multiple then
+               Toggle (V, V.Item);
+            end if;
          end if;
       elsif E.What = evKeyDown and then not E.Alt then
          case E.KeyCode is
@@ -364,6 +392,13 @@ package body Dialogs is
             when kbPgDn => FocusItem (V, V.Item + V.Height);
             when kbHome => FocusItem (V, 1);
             when kbEnd  => FocusItem (V, Natural (V.List.Length));
+            when kbChar =>
+               if not V.Multiple or else E.CharCode /= ' '
+                 or else V.List.Is_Empty
+               then
+                  return;
+               end if;
+               Toggle (V, V.Item);
             when others => return;
          end case;
       else
@@ -379,10 +414,28 @@ package body Dialogs is
    end Selectable;
 
    function NewListBox (X, Y : Integer; Width, Height : Positive;
-                        List : StringVectors.Vector) return PListBox is
+                        List : StringVectors.Vector;
+                        Multiple : Boolean := False) return PListBox is
    begin
       return new TListBox'(X => X, Y => Y, Width => Width, Height => Height,
-                           List => List, Item => 1, TopItem => 1);
+                           List => List, Item => 1, TopItem => 1,
+                           Multiple => Multiple, Marks => ItemSets.Empty_Set,
+                           Dragging => False);
    end NewListBox;
+
+   function IsSelected (V : TListBox'Class; Item : Positive) return Boolean is
+     (V.Marks.Contains (Item));
+
+   procedure SetSelected (V : in out TListBox'Class; Item : Positive;
+                          Value : Boolean) is
+   begin
+      if Item > Natural (V.List.Length) then
+         return;
+      elsif Value then
+         V.Marks.Include (Item);
+      else
+         V.Marks.Exclude (Item);
+      end if;
+   end SetSelected;
 
 end Dialogs;

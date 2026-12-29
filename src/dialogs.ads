@@ -1,6 +1,7 @@
 --  TDialog and its controls: TStaticText, TButton, TInputLine, TCheckBoxes,
 --  TRadioButtons and TListBox.
 with Ada.Containers.Indefinite_Vectors;
+with Ada.Containers.Ordered_Sets;
 with Ada.Strings.Wide_Wide_Unbounded; use Ada.Strings.Wide_Wide_Unbounded;
 with Drivers; use Drivers;
 with Views;   use Views;
@@ -90,16 +91,27 @@ package Dialogs is
      return PRadioButtons;
    function Selected (V : TRadioButtons'Class) return Positive;
 
+   package ItemSets is new Ada.Containers.Ordered_Sets (Positive);
+
    type TListBox is new TView with record
-      List    : StringVectors.Vector;
-      Item    : Positive := 1;
-      TopItem : Positive := 1;
+      List     : StringVectors.Vector;
+      Item     : Positive := 1;        --  item under the cursor
+      TopItem  : Positive := 1;
+      Multiple : Boolean := False;     --  Space or click marks several items
+      Marks    : ItemSets.Set;         --  marked items, when Multiple
+      Dragging : Boolean := False;     --  dragging the scroll bar
    end record;
    type PListBox is access all TListBox'Class;
    overriding procedure Draw (V : in out TListBox; P : TPainter);
    overriding procedure HandleEvent (V : in out TListBox; E : in out TEvent);
    overriding function Selectable (V : TListBox) return Boolean;
    function NewListBox (X, Y : Integer; Width, Height : Positive;
-                        List : StringVectors.Vector) return PListBox;
+                        List : StringVectors.Vector;
+                        Multiple : Boolean := False) return PListBox;
+   --  Marked items of a multiple selection list.  Items out of range are
+   --  ignored by SetSelected.
+   function IsSelected (V : TListBox'Class; Item : Positive) return Boolean;
+   procedure SetSelected (V : in out TListBox'Class; Item : Positive;
+                          Value : Boolean);
 
 end Dialogs;

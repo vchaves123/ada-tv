@@ -74,6 +74,43 @@ package body Views is
       return False;
    end IsHotKey;
 
+   procedure DrawScrollBar (P : TPainter; X, Height, Position, Count : Integer)
+   is
+   begin
+      FillRect (P, X, 0, 1, Height, '░', Blue, Cyan);
+      WriteStr (P, X, 0, "▲", Blue, Cyan);
+      WriteStr (P, X, Height - 1, "▼", Blue, Cyan);
+      if Count > 1 and then Height > 2 then
+         WriteStr (P, X, 1 + (Position - 1) * (Height - 3) / (Count - 1), "■",
+                   Blue, Cyan);
+      end if;
+   end DrawScrollBar;
+
+   function ScrollBarTarget (Y, Height, Position, Count : Integer)
+     return Integer is
+   begin
+      if Y <= 0 then
+         return Position - 1;
+      elsif Y >= Height - 1 then
+         return Position + 1;
+      elsif Height > 3 and then Count > 1 then
+         return 1 + (Y - 1) * (Count - 1) / (Height - 3);
+      else
+         return Position;
+      end if;
+   end ScrollBarTarget;
+
+   procedure WheelScroll (Wheel, Height, Count : Integer;
+                          Position, Top : in out Positive) is
+      Lines : constant := 3;
+   begin
+      Top := Integer'Max
+        (1, Integer'Min (Count - Height + 1, Top + Lines * Wheel));
+      --  the cursor stays on screen
+      Position := Integer'Max
+        (Top, Integer'Min (Position, Integer'Min (Top + Height - 1, Count)));
+   end WheelScroll;
+
    function Selectable (V : TView) return Boolean is
       pragma Unreferenced (V);
    begin
@@ -222,6 +259,22 @@ package body Views is
                   Forward (F, E);
                end;
             end if;
+
+         when evMouseWheel =>
+            --  goes to the view under the pointer, without moving the focus
+            declare
+               Target : PView;
+            begin
+               for F of reverse G.Children loop
+                  if Contains (F.all, E.X, E.Y) then
+                     Target := F;
+                     exit;
+                  end if;
+               end loop;
+               if Target /= null then
+                  Forward (Target, E);
+               end if;
+            end;
 
          when evKeyDown =>
             if G.Current /= null then

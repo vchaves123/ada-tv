@@ -32,7 +32,8 @@ Layers, bottom up:
   The planned graphical mode is another body of the same `Drivers`, so nothing above it
   may depend on a terminal.
 - `Views`: `TView`, `TGroup`, `TWindow`, clipped drawing (`TPainter`) and event routing.
-- `Dialogs` (`TDialog` and its controls) and `Menus`.
+- `Dialogs` (`TDialog` and its controls), `Outline` (`TOutline`, a tree of `TNode`) and
+  `Menus`.
 - `App`: `TDeskTop` and `TApplication`, the main loop (redraw everything, read one event,
   dispatch) and modal dialogs.
 
@@ -48,6 +49,8 @@ Layers, bottom up:
 - Coordinates are relative to the owner: `TGroup` and `TApplication` translate the mouse on
   the way down. Keys go to the focused child first; what is left becomes Tab or is offered
   to the siblings (Alt).
+- `evMouseWheel` goes to the view under the pointer without moving the focus. Scrolling
+  lists share `DrawScrollBar`, `ScrollBarTarget` and `WheelScroll` from `Views`.
 - Outside modal dialogs, the order is menu bar, status line, desktop.
 - With a modal dialog, menu and status get nothing, and `ExecView` only returns with
   `cmOK`, `cmCancel` or `cmClose`; any other command is dropped.
@@ -58,6 +61,8 @@ Layers, bottom up:
   destroying.
 - `ExecView` removes the dialog when it returns but does not destroy it: read the fields,
   then call `Dispose`. Pointers to its children are invalid from then on.
+- `AddRoot` and `AddChild` transfer ownership of the node; `TOutline.Done` frees the whole
+  tree with the dialog.
 - The last of `Children` is on top. Do not reorder the list while traversing it (see
   `TDeskTop.HandleEvent`).
 

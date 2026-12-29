@@ -7,7 +7,7 @@ package Drivers is
                    LightMagenta, LightCyan, White);
 
    type TEventKind is (evNothing, evKeyDown, evMouseDown, evMouseMove,
-                       evMouseUp, evCommand, evResize);
+                       evMouseUp, evMouseWheel, evCommand, evResize);
 
    type TKey is (kbChar, kbEnter, kbEsc, kbTab, kbShiftTab, kbBack, kbDel,
                  kbUp, kbDown, kbLeft, kbRight, kbHome, kbEnd, kbPgUp, kbPgDn,
@@ -21,6 +21,7 @@ package Drivers is
       Alt      : Boolean := False;
       X, Y     : Integer := 0;
       Command  : Natural := 0;
+      Wheel    : Integer := 0;    --  evMouseWheel: -1 up, 1 down
    end record;
 
    procedure InitVideo;
