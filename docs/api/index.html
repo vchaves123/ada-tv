@@ -41,6 +41,7 @@
 </ul><h2>Index</h2><table><tr><th>Name</th><th>Where</th><th>Description</th></tr>
 <tr><td><code><a href="outline.html#AddChild">AddChild</a></code></td><td>Outline.TNode</td><td>Appends a child.</td></tr>
 <tr><td><code><a href="outline.html#AddRoot">AddRoot</a></code></td><td>Outline.TOutline</td><td>Appends a node to the first level.</td></tr>
+<tr><td><code><a href="menus.html#BeginSubMenu">BeginSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Appends an entry that opens a submenu.</td></tr>
 <tr><td><code><a href="dialogs.html#Box">Box</a></code></td><td>Dialogs.TCluster</td><td>Text of the mark drawn before the item.</td></tr>
 <tr><td><code><a href="views.html#cmCancel">cmCancel</a></code></td><td>Views</td><td>Cancels a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmClose">cmClose</a></code></td><td>Views</td><td>Closes a window.</td></tr>
@@ -57,6 +58,7 @@
 <tr><td><code><a href="views.html#DrawChild">DrawChild</a></code></td><td>Views.TGroup</td><td>Draws one child, clipped to the group.</td></tr>
 <tr><td><code><a href="views.html#DrawScrollBar">DrawScrollBar</a></code></td><td>Views.TPainter</td><td>Vertical scroll bar of lists, in column X.</td></tr>
 <tr><td><code><a href="views.html#Draw">Draw</a></code></td><td>Views.TView</td><td>Draws the view.</td></tr>
+<tr><td><code><a href="menus.html#EndSubMenu">EndSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Ends the submenu being filled and goes back to the menu that holds it.</td></tr>
 <tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>App.TApplication</td><td>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.</td></tr>
 <tr><td><code><a href="outline.html#Expand">Expand</a></code></td><td>Outline.TNode</td><td>Opens the node, or closes it with Expanded =&gt; False.</td></tr>
 <tr><td><code><a href="views.html#FillRect">FillRect</a></code></td><td>Views.TPainter</td><td>Fills a rectangle with the character Ch.</td></tr>
@@ -66,6 +68,7 @@
 <tr><td><code><a href="outline.html#GetText">GetText</a></code></td><td>Outline.TNode</td><td>Label of the node.</td></tr>
 <tr><td><code><a href="views.html#HandleEvent">HandleEvent</a></code></td><td>Views.TView</td><td>Handles an event.</td></tr>
 <tr><td><code><a href="outline.html#HasChildren">HasChildren</a></code></td><td>Outline.TNode</td><td>True if the node has at least one child.</td></tr>
+<tr><td><code><a href="menus.html#Index_Vectors">Index_Vectors</a></code></td><td>Menus</td><td>List of positions, one for each open menu.</td></tr>
 <tr><td><code><a href="drivers.html#InitVideo">InitVideo</a></code></td><td>Drivers</td><td>Takes over the terminal: alternate screen, no cursor and mouse reports.</td></tr>
 <tr><td><code><a href="views.html#Insert">Insert</a></code></td><td>Views.TGroup</td><td>Adds a child on top.</td></tr>
 <tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>App.TApplication</td><td>Puts a window on the desktop and gives it the focus.</td></tr>
@@ -78,11 +81,12 @@
 <tr><td><code><a href="dialogs.html#NewCheckBoxes">NewCheckBoxes</a></code></td><td>Dialogs.TCheckBoxes</td><td>Creates check boxes, all unchecked, one row per string.</td></tr>
 <tr><td><code><a href="dialogs.html#NewDialog">NewDialog</a></code></td><td>Dialogs.TDialog</td><td>Creates a dialog.</td></tr>
 <tr><td><code><a href="dialogs.html#NewInputLine">NewInputLine</a></code></td><td>Dialogs.TInputLine</td><td>Creates an empty input line with Width visible columns.</td></tr>
-<tr><td><code><a href="menus.html#NewItem">NewItem</a></code></td><td>Menus.TMenuBar</td><td>Appends an entry to the last menu created.</td></tr>
+<tr><td><code><a href="menus.html#NewItem">NewItem</a></code></td><td>Menus.TMenuBar</td><td>Appends an entry to the menu being filled: the last one created by NewSubMenu or BeginSubMenu.</td></tr>
 <tr><td><code><a href="dialogs.html#NewListBox">NewListBox</a></code></td><td>Dialogs.TListBox</td><td>Creates a list box.</td></tr>
 <tr><td><code><a href="outline.html#NewNode">NewNode</a></code></td><td>Outline.TNode</td><td>Creates a node without children.</td></tr>
 <tr><td><code><a href="outline.html#NewOutline">NewOutline</a></code></td><td>Outline.TOutline</td><td>Creates an empty outline.</td></tr>
 <tr><td><code><a href="dialogs.html#NewRadioButtons">NewRadioButtons</a></code></td><td>Dialogs.TRadioButtons</td><td>Creates radio buttons with the first one chosen, one row per string.</td></tr>
+<tr><td><code><a href="menus.html#NewSeparator">NewSeparator</a></code></td><td>Menus.TMenuBar</td><td>Appends a horizontal line to the menu being filled.</td></tr>
 <tr><td><code><a href="dialogs.html#NewStaticText">NewStaticText</a></code></td><td>Dialogs.TStaticText</td><td>Creates a text as wide as Text.</td></tr>
 <tr><td><code><a href="menus.html#NewStatusKey">NewStatusKey</a></code></td><td>Menus.TStatusLine</td><td>Appends an entry.</td></tr>
 <tr><td><code><a href="menus.html#NewSubMenu">NewSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Appends a menu to the bar.</td></tr>
@@ -137,7 +141,7 @@
 <tr><td><code><a href="dialogs.html#TStaticText">TStaticText</a></code></td><td>Dialogs</td><td>A line of text that cannot be edited or focused.</td></tr>
 <tr><td><code><a href="menus.html#TStatusItem">TStatusItem</a></code></td><td>Menus</td><td>An entry of the status line.</td></tr>
 <tr><td><code><a href="menus.html#TStatusLine">TStatusLine</a></code></td><td>Menus</td><td>The line at the bottom of the screen, with global shortcuts.</td></tr>
-<tr><td><code><a href="menus.html#TSubMenu">TSubMenu</a></code></td><td>Menus</td><td>A menu of the bar and its entries.</td></tr>
+<tr><td><code><a href="menus.html#TSubMenu">TSubMenu</a></code></td><td>Menus</td><td>A menu and its entries.</td></tr>
 <tr><td><code><a href="views.html#TView">TView</a></code></td><td>Views</td><td>Base of every visual object: a rectangle that draws itself and receives events.</td></tr>
 <tr><td><code><a href="views.html#TWindow">TWindow</a></code></td><td>Views</td><td>A group with a frame, a title and a close box.</td></tr>
 <tr><td><code><a href="drivers.html#UpdateScreen">UpdateScreen</a></code></td><td>Drivers</td><td>Sends to the terminal the cells that changed since the last call.</td></tr>

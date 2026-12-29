@@ -260,6 +260,11 @@ Right or `+` opens a node, Left or `-` closes it.  Enter on a leaf presses OK.
 ```ada
 Application.MenuBar.NewSubMenu ("~F~ile");
 Application.MenuBar.NewItem ("~N~ew          F2", cmNew);
+Application.MenuBar.BeginSubMenu ("~R~ecent");
+Application.MenuBar.NewItem ("~N~otes.txt", cmNotes);
+Application.MenuBar.NewItem ("~T~asks.txt", cmTasks);
+Application.MenuBar.EndSubMenu;
+Application.MenuBar.NewSeparator;
 Application.MenuBar.NewItem ("E~x~it      Alt-X", cmQuit);
 
 Application.StatusLine.NewStatusKey ("~F2~ New", cmNew, KeyCode => kbF2);
@@ -267,11 +272,18 @@ Application.StatusLine.NewStatusKey ("~F2~ New", cmNew, KeyCode => kbF2);
 
 ```
   File  Help
- ┌─────────────────┐
- │ New          F2 │
- │ Exit      Alt-X │
- └─────────────────┘
+ ┌───────────────────┐
+ │ New          F2   │┌───────────┐
+ │ Recent          ► ││ Notes.txt │
+ ├───────────────────┤│ Tasks.txt │
+ │ Exit      Alt-X   │└───────────┘
+ └───────────────────┘
 ```
+
+`NewSeparator` draws a line that the cursor skips.  Entries added between `BeginSubMenu`
+and `EndSubMenu` go into a submenu, and submenus can be nested.  Enter or Right opens one,
+Left or Esc goes back a level, F10 closes the menu and a `~` letter picks an entry.  A
+submenu opens to the left when there is no room on the right.
 
 The text `F2` in a menu entry is only a label: the status line is what makes the key
 work.  `kbF2` is declared in `Drivers`.

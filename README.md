@@ -40,6 +40,10 @@ Alt+letter triggers a shortcut, Enter/Esc confirm or cancel the dialog, Alt-X ex
 Tab moves between controls; inside check boxes and radio buttons the arrows move and
 Space marks.  The focused item or button is highlighted.
 
+In a menu, the arrows move, Enter or Right opens a submenu, Left or Esc goes back one
+level and F10 closes it.  With the mouse, a click opens or chooses and a click outside
+closes everything.
+
 | Control  | Keys                                                                    |
 |----------|-------------------------------------------------------------------------|
 | TListBox | arrows, PgUp, PgDn, Home, End; Space marks (multiple selection)         |
@@ -66,7 +70,7 @@ its `+`/`-`.  The wheel scrolls the list or tree under the pointer.  On the scro
 
 ## Not there yet
 
-Separate TScrollBar and TScroller, editor/memo, THistory, nested submenus,
+Separate TScrollBar and TScroller, editor/memo, THistory,
 window resizing, right mouse button, combo box, graphical backend.
 
 ## Tested

@@ -9,6 +9,11 @@ procedure Demo is
    cmNewMachine : constant := cmUser;
    cmAbout      : constant := cmUser + 1;
    cmTree       : constant := cmUser + 2;
+   --  one command for each system of the File > Systems submenu
+   cmNetBSD     : constant := cmUser + 3;
+   cmFreeBSD    : constant := cmUser + 4;
+   cmAlmaLinux  : constant := cmUser + 5;
+   cmDebian     : constant := cmUser + 6;
 
    Application : TApplication;
 
@@ -143,6 +148,14 @@ procedure Demo is
       Dispose (D);
    end SystemTree;
 
+   procedure ShowChoice (Application : in out TApplication'Class;
+                         Name        : Wide_Wide_String) is
+      W : constant PWindow := NewWindow (6, 4, 40, 6, "Result");
+   begin
+      Insert (W.all, NewStaticText (2, 2, "Chosen: " & Name));
+      Insert (Application, W);
+   end ShowChoice;
+
    procedure HandleCommand (Application : in out TApplication'Class;
                             Command     : Natural) is
    begin
@@ -150,6 +163,10 @@ procedure Demo is
          when cmNewMachine => NewMachine (Application);
          when cmAbout      => About (Application);
          when cmTree       => SystemTree (Application);
+         when cmNetBSD     => ShowChoice (Application, "NetBSD");
+         when cmFreeBSD    => ShowChoice (Application, "FreeBSD");
+         when cmAlmaLinux  => ShowChoice (Application, "AlmaLinux");
+         when cmDebian     => ShowChoice (Application, "Debian");
          when others       => null;
       end case;
    end HandleCommand;
@@ -158,6 +175,16 @@ begin
    Application.MenuBar.NewSubMenu ("~F~ile");
    Application.MenuBar.NewItem ("~N~ew machine      F2", cmNewMachine);
    Application.MenuBar.NewItem ("~T~ree             F3", cmTree);
+   Application.MenuBar.BeginSubMenu ("~S~ystems");
+   Application.MenuBar.NewItem ("~N~etBSD", cmNetBSD);
+   Application.MenuBar.NewItem ("~F~reeBSD", cmFreeBSD);
+   Application.MenuBar.NewSeparator;
+   Application.MenuBar.BeginSubMenu ("~L~inux");
+   Application.MenuBar.NewItem ("~A~lmaLinux", cmAlmaLinux);
+   Application.MenuBar.NewItem ("~D~ebian", cmDebian);
+   Application.MenuBar.EndSubMenu;
+   Application.MenuBar.EndSubMenu;
+   Application.MenuBar.NewSeparator;
    Application.MenuBar.NewItem ("E~x~it          Alt-X", cmQuit);
    Application.MenuBar.NewSubMenu ("~H~elp");
    Application.MenuBar.NewItem ("~A~bout", cmAbout);

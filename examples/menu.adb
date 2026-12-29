@@ -1,4 +1,5 @@
---  TMenuBar and TStatusLine: menus, shortcuts and your own commands.
+--  TMenuBar and TStatusLine: menus, submenus, separators, shortcuts and your
+--  own commands.
 with App;     use App;
 with Dialogs; use Dialogs;
 with Drivers; use Drivers;
@@ -7,6 +8,8 @@ with Views;   use Views;
 procedure Menu is
    cmNew   : constant := cmUser;
    cmAbout : constant := cmUser + 1;
+   cmNotes : constant := cmUser + 2;
+   cmTasks : constant := cmUser + 3;
 
    Application : TApplication;
 
@@ -18,12 +21,19 @@ procedure Menu is
                 (3, 2, (case Command is
                            when cmNew   => "You chose New.",
                            when cmAbout => "You chose About.",
+                           when cmNotes => "You chose Notes.txt.",
+                           when cmTasks => "You chose Tasks.txt.",
                            when others  => "Unknown command.")));
       Insert (Application, W);
    end HandleCommand;
 begin
    Application.MenuBar.NewSubMenu ("~F~ile");
    Application.MenuBar.NewItem ("~N~ew          F2", cmNew);
+   Application.MenuBar.BeginSubMenu ("~R~ecent");
+   Application.MenuBar.NewItem ("~N~otes.txt", cmNotes);
+   Application.MenuBar.NewItem ("~T~asks.txt", cmTasks);
+   Application.MenuBar.EndSubMenu;
+   Application.MenuBar.NewSeparator;
    Application.MenuBar.NewItem ("E~x~it      Alt-X", cmQuit);
    Application.MenuBar.NewSubMenu ("~H~elp");
    Application.MenuBar.NewItem ("~A~bout", cmAbout);

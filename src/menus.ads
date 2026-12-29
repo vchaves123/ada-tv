@@ -10,28 +10,35 @@ package Menus is
 
    --  An entry of a menu.
    type TMenuItem is record
-      Name    : Unbounded_Wide_Wide_String;  --  label, with an optional ~ mark
+      Name    : Unbounded_Wide_Wide_String;  --  label; empty for a separator
       Command : Natural;                     --  command sent when chosen
+      Child   : Natural := 0;                --  submenu in Nested, 0 = none
    end record;
 
    --  List of menu entries.
    package MenuItemVectors is new Ada.Containers.Vectors (Positive, TMenuItem);
 
-   --  A menu of the bar and its entries.
+   --  A menu and its entries.
    type TSubMenu is record
-      Name  : Unbounded_Wide_Wide_String;  --  title on the bar
+      Name  : Unbounded_Wide_Wide_String;  --  title
       Items : MenuItemVectors.Vector;      --  entries
    end record;
 
    --  List of menus.
    package SubMenuVectors is new Ada.Containers.Vectors (Positive, TSubMenu);
 
+   --  List of positions, one for each open menu.
+   package Index_Vectors is new Ada.Containers.Vectors (Positive, Positive);
+
    --  The bar at the top of the screen.  F10 or a click opens a menu and
-   --  Alt+letter opens the one with that letter.
+   --  Alt+letter opens the one with that letter.  In an open menu, Enter or
+   --  Right opens a submenu, and Left or Esc goes back one level.
    type TMenuBar is new TView with record
-      SubMenus : SubMenuVectors.Vector;  --  menus, from left to right
+      SubMenus : SubMenuVectors.Vector;  --  menus of the bar, from left to right
+      Nested   : SubMenuVectors.Vector;  --  submenus of all the menus
       Opened   : Natural := 0;     --  open menu, 0 = closed
-      Item     : Positive := 1;    --  entry under the cursor
+      Cursors  : Index_Vectors.Vector;  --  entry under the cursor, per level
+      Building : Index_Vectors.Vector;  --  submenus being filled
    end record;
 
    --  Draws the bar and the open menu.
@@ -43,9 +50,21 @@ package Menus is
    --  Appends a menu to the bar.
    procedure NewSubMenu (M : in out TMenuBar; Name : Wide_Wide_String);
 
-   --  Appends an entry to the last menu created.  Call NewSubMenu first.
+   --  Appends an entry to the menu being filled: the last one created by
+   --  NewSubMenu or BeginSubMenu.  Call NewSubMenu first.
    procedure NewItem (M : in out TMenuBar; Name : Wide_Wide_String;
                       Command : Natural);
+
+   --  Appends a horizontal line to the menu being filled.  The cursor skips it
+   --  and it cannot be chosen.
+   procedure NewSeparator (M : in out TMenuBar);
+
+   --  Appends an entry that opens a submenu.  The entries added next go into it,
+   --  until EndSubMenu.  Submenus can be nested.
+   procedure BeginSubMenu (M : in out TMenuBar; Name : Wide_Wide_String);
+
+   --  Ends the submenu being filled and goes back to the menu that holds it.
+   procedure EndSubMenu (M : in out TMenuBar);
 
    --  An entry of the status line.
    type TStatusItem is record

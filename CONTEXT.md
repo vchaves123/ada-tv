@@ -22,6 +22,10 @@ An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical
 - Linux test VM: `ada-tv-test` in OLVM.  EL9 has `gcc-gnat` only in EPEL, older than the current
   `gcc`; the VM's GCC was downgraded to 11.5.0-5 (from the 9.5 vault) to install it.
 
+- Menus have separators (`NewSeparator`) and nested submenus (`BeginSubMenu`,
+  `EndSubMenu`).  `TMenuBar.Cursors` holds one cursor per open level.
+- The NetBSD `tmux` 3.6b server sometimes exits in the middle of a test script (no core,
+  cause not found); running it again passes.
 - Documentation: quick start, shipping guide, `examples/` and an HTML API reference made
   by `tools/docgen.adb`.  License: Apache 2.0, copyright vchaves123.
 - `ada-tv-test` has `libgnat-static` and `glibc-static`, so GNAT links the runtime
