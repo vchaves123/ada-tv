@@ -1,40 +1,38 @@
-# Biblioteca de objetos em modo texto (Ada)
+# Text mode object library (Ada)
 
-Escrita do zero, seguindo o modelo publico do Turbo Vision.
+Written from scratch, following the public Turbo Vision model.
 
-## Compilar e rodar
+## Build and run
 
     gprbuild -p -P tv.gpr
-    ./bin/texto/demo
+    ./bin/text/demo
 
-Precisa de GNAT, gprbuild e um terminal UTF-8 com suporte a mouse (formato SGR).
+Requires GNAT, gprbuild and a UTF-8 terminal with mouse support (SGR format).
 
-## Teclas
+## Keys
 
-F2 novo cadastro, F10 menu, F6 proxima janela, Tab/Shift-Tab troca o campo,
-Alt+letra aciona atalho, Enter/Esc confirma ou cancela o dialogo, Alt-X sai.
+F2 new machine, F10 menu, F6 next window, Tab/Shift-Tab change field,
+Alt+letter triggers a shortcut, Enter/Esc confirm or cancel the dialog, Alt-X exits.
 
-## Objetos
+## Objects
 
-| Turbo Vision             | Aqui                                  |
-|--------------------------|---------------------------------------|
-| TView, TGroup            | Views.View, Views.Group               |
-| TWindow, TDialog         | Windows.Window, Windows.Dialog        |
-| TDeskTop                 | Windows.Desktop                       |
-| TStaticText, TButton     | Controls.Static_Text, Controls.Button |
-| TInputLine               | Controls.Input_Line                   |
-| TCheckBoxes              | Controls.Check_Boxes (ate 30 itens)   |
-| TRadioButtons            | Controls.Radio_Buttons                |
-| TListBox                 | Controls.List_Box                     |
-| TMenuBar, TStatusLine    | Menus.Menu_Bar, Menus.Status_Line     |
-| TApplication             | Apps.Application                      |
+| Turbo Vision             | Here                                   |
+|--------------------------|----------------------------------------|
+| TView, TGroup, TWindow   | Views                                  |
+| TDialog                  | Dialogs                                |
+| TStaticText, TButton     | Dialogs                                |
+| TInputLine, TListBox     | Dialogs                                |
+| TCheckBoxes              | Dialogs (up to 30 items)               |
+| TRadioButtons            | Dialogs                                |
+| TMenuBar, TStatusLine    | Menus                                  |
+| TDeskTop, TApplication   | App                                    |
 
-## Ainda nao tem
+## Not there yet
 
-TScrollBar e TScroller separados, editor/memo, THistory, submenus aninhados,
-redimensionar janelas, botao direito e roda do mouse, backend grafico.
+Separate TScrollBar and TScroller, editor/memo, THistory, nested submenus,
+window resizing, right button and mouse wheel, graphical backend.
 
-## Testado
+## Tested
 
-Linux (x86_64, GNAT 13.3), dentro do tmux, com teclado e mouse simulados.
-Nao testado no NetBSD.
+Linux (AlmaLinux 9.9, x86_64, GNAT 11.5): builds without warnings; the demo was
+exercised inside tmux, with simulated keyboard and mouse.  Not tested on NetBSD.

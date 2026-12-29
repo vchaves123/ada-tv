@@ -3,239 +3,242 @@ with Ada.Wide_Wide_Characters.Handling; use Ada.Wide_Wide_Characters.Handling;
 
 package body Views is
 
-   function Pincel_Tela return Pincel is
-     ((X0 => 0, Y0 => 0, Esq => 0, Topo => 0,
-       Dir => Tela.Largura, Base => Tela.Altura, Focado => True));
+   function ScreenPainter return TPainter is
+     ((X0 => 0, Y0 => 0, Left => 0, Top => 0,
+       Right => ScreenWidth, Bottom => ScreenHeight, Focused => True));
 
-   procedure Ponto (P : Pincel; X, Y : Integer; C : Wide_Wide_Character;
-                    Frente, Fundo : Cor) is
-      TX : constant Integer := P.X0 + X;
-      TY : constant Integer := P.Y0 + Y;
+   procedure WriteChar (P : TPainter; X, Y : Integer; Ch : Wide_Wide_Character;
+                        Fg, Bg : TColor) is
+      SX : constant Integer := P.X0 + X;
+      SY : constant Integer := P.Y0 + Y;
    begin
-      if TX >= P.Esq and then TX < P.Dir and then TY >= P.Topo and then TY < P.Base
+      if SX >= P.Left and then SX < P.Right
+        and then SY >= P.Top and then SY < P.Bottom
       then
-         Tela.Colocar (TX, TY, C, Frente, Fundo);
+         PutChar (SX, SY, Ch, Fg, Bg);
       end if;
-   end Ponto;
+   end WriteChar;
 
-   procedure Escrever (P : Pincel; X, Y : Integer; Texto : Wide_Wide_String;
-                       Frente, Fundo : Cor) is
+   procedure WriteStr (P : TPainter; X, Y : Integer; Str : Wide_Wide_String;
+                       Fg, Bg : TColor) is
    begin
-      for I in Texto'Range loop
-         Ponto (P, X + I - Texto'First, Y, Texto (I), Frente, Fundo);
+      for I in Str'Range loop
+         WriteChar (P, X + I - Str'First, Y, Str (I), Fg, Bg);
       end loop;
-   end Escrever;
+   end WriteStr;
 
-   procedure Preencher (P : Pincel; X, Y, L, A : Integer; C : Wide_Wide_Character;
-                        Frente, Fundo : Cor) is
+   procedure FillRect (P : TPainter; X, Y, Width, Height : Integer;
+                       Ch : Wide_Wide_Character; Fg, Bg : TColor) is
    begin
-      for J in Y .. Y + A - 1 loop
-         for I in X .. X + L - 1 loop
-            Ponto (P, I, J, C, Frente, Fundo);
+      for J in Y .. Y + Height - 1 loop
+         for I in X .. X + Width - 1 loop
+            WriteChar (P, I, J, Ch, Fg, Bg);
          end loop;
       end loop;
-   end Preencher;
+   end FillRect;
 
-   procedure Escrever_Atalho (P : Pincel; X, Y : Integer; Texto : Wide_Wide_String;
-                              Frente, Destaque, Fundo : Cor) is
+   procedure WriteCStr (P : TPainter; X, Y : Integer; Str : Wide_Wide_String;
+                        Fg, Highlight, Bg : TColor) is
       Col  : Integer := X;
-      Alto : Boolean := False;
+      High : Boolean := False;
    begin
-      for C of Texto loop
+      for C of Str loop
          if C = '~' then
-            Alto := not Alto;
+            High := not High;
          else
-            Ponto (P, Col, Y, C, (if Alto then Destaque else Frente), Fundo);
+            WriteChar (P, Col, Y, C, (if High then Highlight else Fg), Bg);
             Col := Col + 1;
          end if;
       end loop;
-   end Escrever_Atalho;
+   end WriteCStr;
 
-   function Tamanho_Atalho (Texto : Wide_Wide_String) return Natural is
+   function CStrLen (Str : Wide_Wide_String) return Natural is
       N : Natural := 0;
    begin
-      for C of Texto loop
+      for C of Str loop
          if C /= '~' then
             N := N + 1;
          end if;
       end loop;
       return N;
-   end Tamanho_Atalho;
+   end CStrLen;
 
-   function Atalho (Texto : Wide_Wide_String; Letra : Wide_Wide_Character) return Boolean
-   is
+   function IsHotKey (Str : Wide_Wide_String; CharCode : Wide_Wide_Character)
+     return Boolean is
    begin
-      for I in Texto'First .. Texto'Last - 1 loop
-         if Texto (I) = '~' then
-            return To_Lower (Texto (I + 1)) = To_Lower (Letra);
+      for I in Str'First .. Str'Last - 1 loop
+         if Str (I) = '~' then
+            return To_Lower (Str (I + 1)) = To_Lower (CharCode);
          end if;
       end loop;
       return False;
-   end Atalho;
+   end IsHotKey;
 
-   function Aceita_Foco (V : View) return Boolean is
+   function Selectable (V : TView) return Boolean is
       pragma Unreferenced (V);
    begin
       return False;
-   end Aceita_Foco;
+   end Selectable;
 
-   function Contem (V : View'Class; X, Y : Integer) return Boolean is
-     (X >= V.X and then X < V.X + V.L and then Y >= V.Y and then Y < V.Y + V.A);
+   function Contains (V : TView'Class; X, Y : Integer) return Boolean is
+     (X >= V.X and then X < V.X + V.Width
+      and then Y >= V.Y and then Y < V.Y + V.Height);
 
-   procedure Destruir (V : in out View_Access) is
-      procedure Libera is new Ada.Unchecked_Deallocation (View'Class, View_Access);
+   procedure Dispose (V : in out PView) is
+      procedure Free is new Ada.Unchecked_Deallocation (TView'Class, PView);
    begin
       if V /= null then
-         V.Liberar_Recursos;
-         Libera (V);
+         V.Done;
+         Free (V);
       end if;
-   end Destruir;
+   end Dispose;
 
-   overriding procedure Liberar_Recursos (G : in out Group) is
+   overriding procedure Done (G : in out TGroup) is
    begin
-      for F of G.Filhos loop
-         Destruir (F);
+      for F of G.Children loop
+         Dispose (F);
       end loop;
-      G.Filhos.Clear;
-      G.Atual := null;
-      G.Captura := null;
-   end Liberar_Recursos;
+      G.Children.Clear;
+      G.Current := null;
+      G.Capture := null;
+   end Done;
 
-   overriding function Aceita_Foco (G : Group) return Boolean is
+   overriding function Selectable (G : TGroup) return Boolean is
    begin
-      return (for some F of G.Filhos => F.Aceita_Foco);
-   end Aceita_Foco;
+      return (for some F of G.Children => F.Selectable);
+   end Selectable;
 
-   procedure Inserir (G : in out Group'Class; Filho : access View'Class) is
-      F : constant View_Access := View_Access (Filho);
+   procedure Insert (G : in out TGroup'Class; Child : access TView'Class) is
+      F : constant PView := PView (Child);
    begin
-      G.Filhos.Append (F);
-      if G.Atual = null and then F.Aceita_Foco then
-         G.Atual := F;
+      G.Children.Append (F);
+      if G.Current = null and then F.Selectable then
+         G.Current := F;
       end if;
-   end Inserir;
+   end Insert;
 
-   procedure Remover (G : in out Group'Class; Filho : access View'Class) is
-      F : constant View_Access := View_Access (Filho);
-      I : constant Listas.Extended_Index := G.Filhos.Find_Index (F);
+   procedure Delete (G : in out TGroup'Class; Child : access TView'Class) is
+      F : constant PView := PView (Child);
+      I : constant ViewVectors.Extended_Index := G.Children.Find_Index (F);
    begin
-      if I = Listas.No_Index then
+      if I = ViewVectors.No_Index then
          return;
       end if;
-      G.Filhos.Delete (I);
-      if G.Captura = F then
-         G.Captura := null;
+      G.Children.Delete (I);
+      if G.Capture = F then
+         G.Capture := null;
       end if;
-      if G.Atual = F then
-         G.Atual := null;
-         for Outro of reverse G.Filhos loop
-            if Outro.Aceita_Foco then
-               G.Atual := Outro;
+      if G.Current = F then
+         G.Current := null;
+         for Other of reverse G.Children loop
+            if Other.Selectable then
+               G.Current := Other;
                exit;
             end if;
          end loop;
       end if;
-   end Remover;
+   end Delete;
 
-   procedure Focar_Proximo (G : in out Group'Class; Passo : Integer) is
-      N : constant Natural := Natural (G.Filhos.Length);
+   procedure SelectNext (G : in out TGroup'Class; Step : Integer) is
+      N : constant Natural := Natural (G.Children.Length);
       I : Integer;
    begin
       if N = 0 then
          return;
       end if;
-      I := (if G.Atual = null then 0 else G.Filhos.Find_Index (G.Atual) - 1);
-      for Tentativa in 1 .. N loop
-         I := (I + Passo) mod N;
+      I := (if G.Current = null then 0
+            else G.Children.Find_Index (G.Current) - 1);
+      for Attempt in 1 .. N loop
+         I := (I + Step) mod N;
          declare
-            F : constant View_Access := G.Filhos.Element (I + 1);
+            F : constant PView := G.Children.Element (I + 1);
          begin
-            if F.Aceita_Foco then
-               G.Atual := F;
+            if F.Selectable then
+               G.Current := F;
                return;
             end if;
          end;
       end loop;
-   end Focar_Proximo;
+   end SelectNext;
 
-   procedure Desenhar_Filho (G : Group'Class; P : Pincel; Filho : View_Access) is
-      Q : Pincel;
+   procedure DrawChild (G : TGroup'Class; P : TPainter; Child : PView) is
+      Q : TPainter;
    begin
-      Q.X0 := P.X0 + Filho.X;
-      Q.Y0 := P.Y0 + Filho.Y;
-      Q.Esq  := Integer'Max (P.Esq, Q.X0);
-      Q.Topo := Integer'Max (P.Topo, Q.Y0);
-      Q.Dir  := Integer'Min (P.Dir, Q.X0 + Filho.L);
-      Q.Base := Integer'Min (P.Base, Q.Y0 + Filho.A);
-      Q.Focado := P.Focado and then G.Atual = Filho;
-      Filho.Desenhar (Q);
-   end Desenhar_Filho;
+      Q.X0 := P.X0 + Child.X;
+      Q.Y0 := P.Y0 + Child.Y;
+      Q.Left   := Integer'Max (P.Left, Q.X0);
+      Q.Top    := Integer'Max (P.Top, Q.Y0);
+      Q.Right  := Integer'Min (P.Right, Q.X0 + Child.Width);
+      Q.Bottom := Integer'Min (P.Bottom, Q.Y0 + Child.Height);
+      Q.Focused := P.Focused and then G.Current = Child;
+      Child.Draw (Q);
+   end DrawChild;
 
-   overriding procedure Desenhar (G : in out Group; P : Pincel) is
+   overriding procedure Draw (G : in out TGroup; P : TPainter) is
    begin
-      for F of G.Filhos loop
-         Desenhar_Filho (G, P, F);
+      for F of G.Children loop
+         DrawChild (G, P, F);
       end loop;
-   end Desenhar;
+   end Draw;
 
-   --  Entrega um evento de mouse ao filho, em coordenadas dele.
-   procedure Entregar (F : View_Access; E : in out Evento) is
+   --  Delivers a mouse event to the child, in the child's coordinates.
+   procedure Forward (F : PView; E : in out TEvent) is
       DX : constant Integer := F.X;
       DY : constant Integer := F.Y;
    begin
       E.X := E.X - DX;
       E.Y := E.Y - DY;
-      F.Tratar (E);
+      F.HandleEvent (E);
       E.X := E.X + DX;
       E.Y := E.Y + DY;
-   end Entregar;
+   end Forward;
 
-   overriding procedure Tratar (G : in out Group; E : in out Evento) is
+   overriding procedure HandleEvent (G : in out TGroup; E : in out TEvent) is
    begin
-      case E.Tipo is
-         when Mouse_Baixo =>
-            G.Captura := null;
-            for F of reverse G.Filhos loop
-               if Contem (F.all, E.X, E.Y) then
-                  G.Captura := F;
+      case E.What is
+         when evMouseDown =>
+            G.Capture := null;
+            for F of reverse G.Children loop
+               if Contains (F.all, E.X, E.Y) then
+                  G.Capture := F;
                   exit;
                end if;
             end loop;
-            if G.Captura /= null then
-               if G.Captura.Aceita_Foco then
-                  G.Atual := G.Captura;
+            if G.Capture /= null then
+               if G.Capture.Selectable then
+                  G.Current := G.Capture;
                end if;
-               Entregar (G.Captura, E);
+               Forward (G.Capture, E);
             end if;
 
-         when Mouse_Arrasta | Mouse_Solta =>
-            if G.Captura /= null then
+         when evMouseMove | evMouseUp =>
+            if G.Capture /= null then
                declare
-                  F : constant View_Access := G.Captura;
+                  F : constant PView := G.Capture;
                begin
-                  if E.Tipo = Mouse_Solta then
-                     G.Captura := null;
+                  if E.What = evMouseUp then
+                     G.Capture := null;
                   end if;
-                  Entregar (F, E);
+                  Forward (F, E);
                end;
             end if;
 
-         when Tecla =>
-            if G.Atual /= null then
-               G.Atual.Tratar (E);
+         when evKeyDown =>
+            if G.Current /= null then
+               G.Current.HandleEvent (E);
             end if;
-            if E.Tipo = Tecla then
-               if E.Tecla in Tab | Volta_Tab then
-                  Focar_Proximo (G, (if E.Tecla = Tab then 1 else -1));
-                  E.Tipo := Nenhum;
+            if E.What = evKeyDown then
+               if E.KeyCode in kbTab | kbShiftTab then
+                  SelectNext (G, (if E.KeyCode = kbTab then 1 else -1));
+                  E.What := evNothing;
                elsif E.Alt then
-                  --  atalho Alt+letra: oferece aos outros filhos
-                  for F of G.Filhos loop
-                     if F /= G.Atual then
-                        F.Tratar (E);
-                        if E.Tipo /= Tecla then
-                           if F.Aceita_Foco then
-                              G.Atual := F;
+                  --  Alt+letter shortcut: offer it to the other children
+                  for F of G.Children loop
+                     if F /= G.Current then
+                        F.HandleEvent (E);
+                        if E.What /= evKeyDown then
+                           if F.Selectable then
+                              G.Current := F;
                            end if;
                            exit;
                         end if;
@@ -247,6 +250,74 @@ package body Views is
          when others =>
             null;
       end case;
-   end Tratar;
+   end HandleEvent;
+
+   --  TWindow --------------------------------------------------------------
+
+   overriding procedure Draw (W : in out TWindow; P : TPainter) is
+      T     : constant Wide_Wide_String :=
+        " " & To_Wide_Wide_String (W.Title) & " ";
+      Frame : constant TColor := (if P.Focused then White else DarkGray);
+      Horz  : constant Wide_Wide_String := (if P.Focused then "═" else "─");
+      Vert  : constant Wide_Wide_String := (if P.Focused then "║" else "│");
+   begin
+      FillRect (P, 0, 0, W.Width, W.Height, ' ', Black, LightGray);
+      for I in 1 .. W.Width - 2 loop
+         WriteStr (P, I, 0, Horz, Frame, LightGray);
+         WriteStr (P, I, W.Height - 1, Horz, Frame, LightGray);
+      end loop;
+      for J in 1 .. W.Height - 2 loop
+         WriteStr (P, 0, J, Vert, Frame, LightGray);
+         WriteStr (P, W.Width - 1, J, Vert, Frame, LightGray);
+      end loop;
+      WriteStr (P, 0, 0, (if P.Focused then "╔" else "┌"), Frame, LightGray);
+      WriteStr (P, W.Width - 1, 0, (if P.Focused then "╗" else "┐"),
+                Frame, LightGray);
+      WriteStr (P, 0, W.Height - 1, (if P.Focused then "╚" else "└"),
+                Frame, LightGray);
+      WriteStr (P, W.Width - 1, W.Height - 1, (if P.Focused then "╝" else "┘"),
+                Frame, LightGray);
+      WriteStr (P, 2, 0, "[■]", Frame, LightGray);
+      WriteStr (P, Integer'Max (6, (W.Width - T'Length) / 2), 0, T,
+                Frame, LightGray);
+      Draw (TGroup (W), P);
+   end Draw;
+
+   overriding procedure HandleEvent (W : in out TWindow; E : in out TEvent) is
+   begin
+      if E.What = evMouseDown and then E.Y = 0 then
+         if E.X in 2 .. 4 then
+            E := (What => evCommand, Command => cmClose, others => <>);
+         else
+            W.Dragging := True;
+            W.Grab_X := E.X;
+            W.Grab_Y := E.Y;
+            E.What := evNothing;
+         end if;
+      elsif W.Dragging and then E.What in evMouseMove | evMouseUp then
+         W.X := W.X + E.X - W.Grab_X;
+         W.Y := W.Y + E.Y - W.Grab_Y;
+         W.Dragging := E.What /= evMouseUp;
+         E.What := evNothing;
+      else
+         HandleEvent (TGroup (W), E);
+      end if;
+   end HandleEvent;
+
+   --  a window can receive focus even without controls
+   overriding function Selectable (W : TWindow) return Boolean is
+      pragma Unreferenced (W);
+   begin
+      return True;
+   end Selectable;
+
+   function NewWindow (X, Y : Integer; Width, Height : Positive;
+                       Title : Wide_Wide_String) return PWindow is
+   begin
+      return W : constant PWindow := new TWindow do
+         W.X := X; W.Y := Y; W.Width := Width; W.Height := Height;
+         W.Title := To_Unbounded_Wide_Wide_String (Title);
+      end return;
+   end NewWindow;
 
 end Views;

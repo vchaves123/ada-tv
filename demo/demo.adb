@@ -1,103 +1,111 @@
-with Apps;     use Apps;
-with Controls; use Controls;
-with Tela;     use Tela;
-with Views;    use Views;
-with Windows;  use Windows;
+with App;     use App;
+with Dialogs; use Dialogs;
+with Drivers; use Drivers;
+with Views;   use Views;
 
 procedure Demo is
-   Cm_Cadastro : constant := Cm_Usuario;
-   Cm_Sobre    : constant := Cm_Usuario + 1;
+   cmNewMachine : constant := cmUser;
+   cmAbout      : constant := cmUser + 1;
 
-   App : Application;
+   Application : TApplication;
 
-   procedure Sobre (App : in out Application'Class) is
-      D     : Dialog_Access := Novo_Dialogo (18, 5, 44, 9, "Sobre");
+   procedure About (Application : in out TApplication'Class) is
+      D : PDialog := NewDialog (18, 5, 44, 9, "About");
    begin
-      Inserir (D.all, Novo_Texto (3, 2, "Biblioteca de objetos em modo texto."));
-      Inserir (D.all, Novo_Texto (3, 3, "Escrita em Ada."));
-      Inserir (D.all, Novo_Botao (17, 5, "~O~K", Cm_Ok, Padrao => True));
+      Insert (D.all, NewStaticText (3, 2, "Text mode object library."));
+      Insert (D.all, NewStaticText (3, 3, "Written in Ada."));
+      Insert (D.all, NewButton (17, 5, "~O~K", cmOK, IsDefault => True));
       declare
-         Fechou_Com : constant Natural := Executar_Dialogo (App, D);
-         pragma Unreferenced (Fechou_Com);
+         ClosedWith : constant Natural := ExecView (Application, D);
+         pragma Unreferenced (ClosedWith);
       begin
          null;
       end;
-      Descartar (D);
-   end Sobre;
+      Dispose (D);
+   end About;
 
-   procedure Cadastro (App : in out Application'Class) is
-      D : Dialog_Access := Novo_Dialogo (10, 1, 58, 19, "Cadastro de máquina");
-      Nome   : constant Input_Access := Nova_Entrada (20, 2, 30, Maximo => 63);
-      Senha  : constant Input_Access := Nova_Entrada (20, 4, 30, Senha => True);
-      Servicos, Sistemas, Redes : Textos.Vector;
+   procedure NewMachine (Application : in out TApplication'Class) is
+      D : PDialog := NewDialog (10, 1, 58, 19, "New machine");
+      Name     : constant PInputLine := NewInputLine (20, 2, 30, MaxLen => 63);
+      Password : constant PInputLine :=
+        NewInputLine (20, 4, 30, Password => True);
+      Services, Systems, Networks : StringVectors.Vector;
    begin
-      Servicos.Append ("~S~SH");
-      Servicos.Append ("~N~TP");
-      Redes.Append ("~D~HCP");
-      Redes.Append ("~E~stática");
-      Sistemas.Append ("NetBSD");
-      Sistemas.Append ("FreeBSD");
-      Sistemas.Append ("OpenBSD");
-      Sistemas.Append ("Linux");
-      Sistemas.Append ("illumos");
-      Sistemas.Append ("Outro");
+      Services.Append ("~S~SH");
+      Services.Append ("~N~TP");
+      Networks.Append ("~D~HCP");
+      Networks.Append ("S~t~atic");
+      Systems.Append ("NetBSD");
+      Systems.Append ("FreeBSD");
+      Systems.Append ("OpenBSD");
+      Systems.Append ("Linux");
+      Systems.Append ("illumos");
+      Systems.Append ("Other");
 
       declare
-         Caixas : constant Check_Access := Novas_Caixas (3, 7, 20, Servicos);
-         Radios : constant Radio_Access := Novos_Radios (3, 11, 20, Redes);
-         Lista  : constant List_Access  := Nova_Lista (28, 7, 26, 4, Sistemas);
+         ServiceBoxes : constant PCheckBoxes :=
+           NewCheckBoxes (3, 7, 20, Services);
+         NetworkRadios : constant PRadioButtons :=
+           NewRadioButtons (3, 11, 20, Networks);
+         SystemList : constant PListBox := NewListBox (28, 7, 26, 4, Systems);
       begin
-         Inserir (D.all, Novo_Texto (3, 2, "Nome:"));
-         Inserir (D.all, Nome);
-         Inserir (D.all, Novo_Texto (3, 4, "Senha:"));
-         Inserir (D.all, Senha);
-         Inserir (D.all, Novo_Texto (3, 6, "Serviços"));
-         Inserir (D.all, Caixas);
-         Inserir (D.all, Novo_Texto (3, 10, "Rede"));
-         Inserir (D.all, Radios);
-         Inserir (D.all, Novo_Texto (28, 6, "Sistema"));
-         Inserir (D.all, Lista);
-         Inserir (D.all, Novo_Botao (15, 15, "~O~K", Cm_Ok, Padrao => True));
-         Inserir (D.all, Novo_Botao (31, 15, "~C~ancelar", Cm_Cancelar));
+         Insert (D.all, NewStaticText (3, 2, "Name:"));
+         Insert (D.all, Name);
+         Insert (D.all, NewStaticText (3, 4, "Password:"));
+         Insert (D.all, Password);
+         Insert (D.all, NewStaticText (3, 6, "Services"));
+         Insert (D.all, ServiceBoxes);
+         Insert (D.all, NewStaticText (3, 10, "Network"));
+         Insert (D.all, NetworkRadios);
+         Insert (D.all, NewStaticText (28, 6, "System"));
+         Insert (D.all, SystemList);
+         Insert (D.all, NewButton (15, 15, "~O~K", cmOK, IsDefault => True));
+         Insert (D.all, NewButton (31, 15, "~C~ancel", cmCancel));
 
-         if Executar_Dialogo (App, D) = Cm_Ok then
+         if ExecView (Application, D) = cmOK then
             declare
-               J : constant Window_Access := Nova_Janela (4, 3, 40, 8, "Resultado");
+               W : constant PWindow := NewWindow (4, 3, 40, 8, "Result");
             begin
-               Inserir (J.all, Novo_Texto (2, 2, "Nome: " & Valor (Nome.all)));
-               Inserir (J.all, Novo_Texto
-                          (2, 3, "Sistema: " & Sistemas (Lista.Item)));
-               Inserir (J.all, Novo_Texto
-                          (2, 4, "SSH: " & (if Caixas.Marcado (1) then "sim" else "não")));
-               Inserir (J.all, Novo_Texto
-                          (2, 5, "Rede: " &
-                             (if Escolhido (Radios.all) = 1 then "DHCP" else "estática")));
-               Abrir (App, J);
+               Insert (W.all, NewStaticText
+                         (2, 2, "Name: " & GetData (Name.all)));
+               Insert (W.all, NewStaticText
+                         (2, 3, "System: " & Systems (SystemList.Item)));
+               Insert (W.all, NewStaticText
+                         (2, 4, "SSH: " &
+                            (if ServiceBoxes.Mark (1) then "yes" else "no")));
+               Insert (W.all, NewStaticText
+                         (2, 5, "Network: " &
+                            (if Selected (NetworkRadios.all) = 1 then "DHCP"
+                             else "static")));
+               Insert (Application, W);
             end;
          end if;
       end;
-      Descartar (D);
-   end Cadastro;
+      Dispose (D);
+   end NewMachine;
 
-   procedure Ao_Comando (App : in out Application'Class; Cmd : Natural) is
+   procedure HandleCommand (Application : in out TApplication'Class;
+                            Command     : Natural) is
    begin
-      case Cmd is
-         when Cm_Cadastro => Cadastro (App);
-         when Cm_Sobre    => Sobre (App);
-         when others      => null;
+      case Command is
+         when cmNewMachine => NewMachine (Application);
+         when cmAbout      => About (Application);
+         when others       => null;
       end case;
-   end Ao_Comando;
+   end HandleCommand;
 
 begin
-   App.Menu.Novo_Menu ("~A~rquivo");
-   App.Menu.Novo_Item ("~N~ovo cadastro   F2", Cm_Cadastro);
-   App.Menu.Novo_Item ("~S~air          Alt-X", Cm_Sair);
-   App.Menu.Novo_Menu ("A~j~uda");
-   App.Menu.Novo_Item ("~S~obre", Cm_Sobre);
+   Application.MenuBar.NewSubMenu ("~F~ile");
+   Application.MenuBar.NewItem ("~N~ew machine      F2", cmNewMachine);
+   Application.MenuBar.NewItem ("E~x~it          Alt-X", cmQuit);
+   Application.MenuBar.NewSubMenu ("~H~elp");
+   Application.MenuBar.NewItem ("~A~bout", cmAbout);
 
-   App.Status.Novo_Atalho ("~F2~ Cadastro", Cm_Cadastro, Tecla => F2);
-   App.Status.Novo_Atalho ("~F10~ Menu", 0);
-   App.Status.Novo_Atalho ("~Alt-X~ Sair", Cm_Sair, Alt => True, Letra => 'x');
+   Application.StatusLine.NewStatusKey ("~F2~ New", cmNewMachine,
+                                        KeyCode => kbF2);
+   Application.StatusLine.NewStatusKey ("~F10~ Menu", 0);
+   Application.StatusLine.NewStatusKey ("~Alt-X~ Exit", cmQuit,
+                                        Alt => True, CharCode => 'x');
 
-   App.Executar (Ao_Comando'Access);
+   Application.Run (HandleCommand'Access);
 end Demo;

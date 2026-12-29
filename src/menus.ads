@@ -1,51 +1,53 @@
---  TMenuBar e TStatusLine.
+--  TMenuBar and TStatusLine.
 with Ada.Containers.Vectors;
 with Ada.Strings.Wide_Wide_Unbounded; use Ada.Strings.Wide_Wide_Unbounded;
-with Tela;  use Tela;
-with Views; use Views;
+with Drivers; use Drivers;
+with Views;   use Views;
 
 package Menus is
 
-   type Item_Menu is record
-      Texto   : Unbounded_Wide_Wide_String;
-      Comando : Natural;
+   type TMenuItem is record
+      Name    : Unbounded_Wide_Wide_String;
+      Command : Natural;
    end record;
-   package Itens_Menu is new Ada.Containers.Vectors (Positive, Item_Menu);
+   package MenuItemVectors is new Ada.Containers.Vectors (Positive, TMenuItem);
 
-   type Submenu is record
-      Titulo : Unbounded_Wide_Wide_String;
-      Itens  : Itens_Menu.Vector;
+   type TSubMenu is record
+      Name  : Unbounded_Wide_Wide_String;
+      Items : MenuItemVectors.Vector;
    end record;
-   package Submenus is new Ada.Containers.Vectors (Positive, Submenu);
+   package SubMenuVectors is new Ada.Containers.Vectors (Positive, TSubMenu);
 
-   type Menu_Bar is new View with record
-      Menus  : Submenus.Vector;
-      Aberto : Natural := 0;     --  0 = fechado
-      Item   : Positive := 1;
+   type TMenuBar is new TView with record
+      SubMenus : SubMenuVectors.Vector;
+      Opened   : Natural := 0;     --  0 = closed
+      Item     : Positive := 1;
    end record;
-   overriding procedure Desenhar (M : in out Menu_Bar; P : Pincel);
-   overriding procedure Tratar (M : in out Menu_Bar; E : in out Evento);
-   procedure Novo_Menu (M : in out Menu_Bar; Titulo : Wide_Wide_String);
-   --  acrescenta ao ultimo menu criado
-   procedure Novo_Item (M : in out Menu_Bar; Texto : Wide_Wide_String;
-                        Comando : Natural);
+   overriding procedure Draw (M : in out TMenuBar; P : TPainter);
+   overriding procedure HandleEvent (M : in out TMenuBar; E : in out TEvent);
+   procedure NewSubMenu (M : in out TMenuBar; Name : Wide_Wide_String);
+   --  appends to the last submenu created
+   procedure NewItem (M : in out TMenuBar; Name : Wide_Wide_String;
+                      Command : Natural);
 
-   type Item_Status is record
-      Texto   : Unbounded_Wide_Wide_String;
-      Alt     : Boolean;
-      Tecla   : Tipo_Tecla;
-      Letra   : Wide_Wide_Character;
-      Comando : Natural;
+   type TStatusItem is record
+      Text     : Unbounded_Wide_Wide_String;
+      Alt      : Boolean;
+      KeyCode  : TKey;
+      CharCode : Wide_Wide_Character;
+      Command  : Natural;
    end record;
-   package Itens_Status is new Ada.Containers.Vectors (Positive, Item_Status);
+   package StatusItemVectors is new Ada.Containers.Vectors
+     (Positive, TStatusItem);
 
-   type Status_Line is new View with record
-      Itens : Itens_Status.Vector;
+   type TStatusLine is new TView with record
+      Items : StatusItemVectors.Vector;
    end record;
-   overriding procedure Desenhar (S : in out Status_Line; P : Pincel);
-   overriding procedure Tratar (S : in out Status_Line; E : in out Evento);
-   procedure Novo_Atalho (S : in out Status_Line; Texto : Wide_Wide_String;
-                          Comando : Natural; Tecla : Tipo_Tecla := Desconhecida;
-                          Alt : Boolean := False; Letra : Wide_Wide_Character := ' ');
+   overriding procedure Draw (S : in out TStatusLine; P : TPainter);
+   overriding procedure HandleEvent (S : in out TStatusLine; E : in out TEvent);
+   procedure NewStatusKey (S : in out TStatusLine; Text : Wide_Wide_String;
+                           Command : Natural; KeyCode : TKey := kbNoKey;
+                           Alt : Boolean := False;
+                           CharCode : Wide_Wide_Character := ' ');
 
 end Menus;

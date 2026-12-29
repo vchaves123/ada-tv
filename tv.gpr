@@ -1,12 +1,12 @@
 project TV is
-   --  Por enquanto so existe o modo texto; "grafico" entra depois.
-   type Modo_Tipo is ("texto");
-   Modo : Modo_Tipo := external ("MODO", "texto");
+   --  Only text mode exists for now; "graphical" comes later.
+   type Mode_Type is ("text");
+   Mode : Mode_Type := external ("MODE", "text");
 
    for Languages use ("Ada", "C");
-   for Source_Dirs use ("src", "src/backend/" & Modo, "demo");
-   for Object_Dir use "obj/" & Modo;
-   for Exec_Dir use "bin/" & Modo;
+   for Source_Dirs use ("src", "src/backend/" & Mode, "demo");
+   for Object_Dir use "obj/" & Mode;
+   for Exec_Dir use "bin/" & Mode;
    for Main use ("demo.adb");
    for Create_Missing_Dirs use "True";
 

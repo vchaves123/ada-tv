@@ -1,4 +1,4 @@
-/* Parte dependente do sistema (POSIX: Linux, NetBSD, ...). */
+/* System-dependent part (POSIX: Linux, NetBSD, ...). */
 #define _DEFAULT_SOURCE
 #define _NETBSD_SOURCE
 #include <poll.h>
@@ -8,15 +8,15 @@
 #include <unistd.h>
 
 static struct termios original;
-static int ativo;
+static int active;
 
 void tv_restore(void)
 {
-    static const char fim[] = "\033[?1006l\033[?1002l\033[0m\033[?25h\033[?1049l";
-    if (!ativo)
+    static const char reset[] = "\033[?1006l\033[?1002l\033[0m\033[?25h\033[?1049l";
+    if (!active)
         return;
-    ativo = 0;
-    if (write(1, fim, sizeof fim - 1) < 0) { /* nada a fazer */ }
+    active = 0;
+    if (write(1, reset, sizeof reset - 1) < 0) { /* nothing to do */ }
     tcsetattr(0, TCSAFLUSH, &original);
 }
 
@@ -29,7 +29,7 @@ int tv_raw(void)
     cfmakeraw(&t);
     if (tcsetattr(0, TCSAFLUSH, &t) != 0)
         return -1;
-    ativo = 1;
+    active = 1;
     atexit(tv_restore);
     return 0;
 }
@@ -46,7 +46,7 @@ void tv_size(int *w, int *h)
     }
 }
 
-/* byte lido, -1 se passou o tempo, -2 se o terminal fechou */
+/* byte read, -1 on timeout, -2 if the terminal closed */
 int tv_read(int ms)
 {
     struct pollfd p = { 0, POLLIN, 0 };

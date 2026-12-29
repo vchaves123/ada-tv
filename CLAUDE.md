@@ -2,61 +2,66 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Biblioteca de interface em modo texto, em Ada, escrita do zero no modelo do Turbo Vision.
-Código, comentários e documentação são em português; identificadores e comentários sem acento
-(os textos exibidos na tela podem ter).
+A text mode UI library in Ada, written from scratch on the Turbo Vision model.
+Everything in the repository is in English: code, comments, on-screen text and docs.
+Names follow the original Turbo Vision API; where there is no original equivalent, use a
+descriptive English name.
 
-`CONTEXTO.md` guarda objetivo, decisões e próximo passo entre sessões; leia antes de propor
-funcionalidades e atualize quando o estado mudar. `README.md` traz as teclas, a tabela de
-equivalência Turbo Vision → Ada e o que ainda falta.
+`CONTEXT.md` keeps the goal, decisions and next step between sessions; read it before
+proposing features and update it when the state changes. `README.md` lists the keys, where
+each Turbo Vision object lives and what is still missing.
 
-## Compilar e rodar
+## Build and run
 
-    gprbuild -p -P tv.gpr                      # compila tudo (modo texto)
-    ./bin/texto/demo
-    gprbuild -p -P tv.gpr -c -u views.adb      # compila só uma unidade
+    gprbuild -p -P tv.gpr                      # builds everything (text mode)
+    ./bin/text/demo
+    gprbuild -p -P tv.gpr -c -u views.adb      # compiles a single unit
 
-- Precisa de GNAT, gprbuild e um sistema POSIX (`terminal.c` usa termios, poll e ioctl):
-  não compila nativamente no Windows. O terminal deve ser UTF-8 com mouse SGR.
-- Não há testes automatizados nem linter. A verificação é compilar sem avisos (`-gnatwa`) e
-  exercitar a `demo` no terminal (foi testada em Linux dentro do tmux; NetBSD não testado).
-- `tv.gpr` usa `-gnat2012` (nada de Ada 2022), `-gnatW8` (fontes em UTF-8) e `-gnata`.
+- Requires GNAT, gprbuild and a POSIX system (`terminal.c` uses termios, poll and ioctl):
+  it does not build natively on Windows. The terminal must be UTF-8 with SGR mouse.
+- There are no automated tests or linter. Verification is building without warnings
+  (`-gnatwa`) and exercising `demo` in a terminal (tmux works).
+- `tv.gpr` uses `-gnat2012` (no Ada 2022), `-gnatW8` (UTF-8 sources) and `-gnata`.
 
-## Arquitetura
+## Architecture
 
-Camadas, de baixo para cima:
+Layers, bottom up:
 
-- `src/tela.ads` é o contrato com o backend (células, cores, eventos). O corpo fica em
-  `src/backend/$MODO/`; hoje só existe `texto` (`tela.adb` + `terminal.c`). O modo gráfico
-  planejado é outro corpo do mesmo `Tela`, portanto nada acima pode depender de terminal.
-- `Views`: `View` e `Group`, desenho com recorte (`Pincel`) e roteamento de eventos.
-- `Windows` (`Window`, `Dialog`, `Desktop`), `Controls` e `Menus`.
-- `Apps`: laço principal (redesenha tudo, lê um evento, despacha) e diálogos modais.
+- `src/drivers.ads` is the contract with the backend (cells, colors, events). The body
+  lives in `src/backend/$MODE/`; only `text` exists today (`drivers.adb` + `terminal.c`).
+  The planned graphical mode is another body of the same `Drivers`, so nothing above it
+  may depend on a terminal.
+- `Views`: `TView`, `TGroup`, `TWindow`, clipped drawing (`TPainter`) and event routing.
+- `Dialogs` (`TDialog` and its controls) and `Menus`.
+- `App`: `TDeskTop` and `TApplication`, the main loop (redraw everything, read one event,
+  dispatch) and modal dialogs.
 
-`demo/demo.adb` é o exemplo de uso e o programa principal do projeto.
+`demo/demo.adb` is the usage example and the project's main program.
 
-### Eventos
+### Events
 
-- `Tratar` consome um evento mudando `E.Tipo` para `Nenhum`, ou o troca por `Comando`, que
-  sobe até `Apps`. `Comando = 0` é ignorado; `Cluster` usa isso para que o `Group` lhe dê o
-  foco depois de um Alt+letra.
-- Comandos da aplicação começam em `Cm_Usuario` (100). `Cm_Sair` e `Cm_Fechar` são tratados
-  por `Apps`; os demais chegam a `Ao_Comando`.
-- Coordenadas são relativas ao dono: `Group` e `Apps` transladam o mouse na descida. Teclas
-  vão primeiro ao filho focado; o que sobrar vira Tab ou é oferecido aos irmãos (Alt).
-- Fora de modal, a ordem é menu, linha de status, desktop.
-- Com diálogo modal, menu e status não recebem nada, e `Executar_Dialogo` só retorna com
-  `Cm_Ok`, `Cm_Cancelar` ou `Cm_Fechar`; qualquer outro comando é descartado.
+- `HandleEvent` consumes an event by setting `E.What` to `evNothing`, or turns it into an
+  `evCommand`, which goes up to `App`. `Command = 0` is ignored; `TCluster` uses it so its
+  `TGroup` gives it focus after an Alt+letter.
+- Application commands start at `cmUser` (100). `cmQuit` and `cmClose` are handled by
+  `Run`; the others reach its `OnCommand` callback.
+- Coordinates are relative to the owner: `TGroup` and `TApplication` translate the mouse on
+  the way down. Keys go to the focused child first; what is left becomes Tab or is offered
+  to the siblings (Alt).
+- Outside modal dialogs, the order is menu bar, status line, desktop.
+- With a modal dialog, menu and status get nothing, and `ExecView` only returns with
+  `cmOK`, `cmCancel` or `cmClose`; any other command is dropped.
 
-### Posse de memória
+### Memory ownership
 
-- `Inserir` transfere a posse do filho ao grupo; `Remover` retira sem destruir.
-- `Executar_Dialogo` retira o diálogo ao retornar, mas não o destrói: leia os campos e
-  depois chame `Descartar`. Os ponteiros para os filhos ficam inválidos a partir daí.
-- O último de `Filhos` fica por cima. Não reordene a lista enquanto a percorre (veja
-  `Desktop.Tratar`).
+- `Insert` transfers ownership of the child to the group; `Delete` removes without
+  destroying.
+- `ExecView` removes the dialog when it returns but does not destroy it: read the fields,
+  then call `Dispose`. Pointers to its children are invalid from then on.
+- The last of `Children` is on top. Do not reorder the list while traversing it (see
+  `TDeskTop.HandleEvent`).
 
-### Textos
+### Text
 
-Tudo que vai para a tela é `Wide_Wide_String`. `~X~` marca a letra de atalho
-(`"~S~air"`); use `Tamanho_Atalho` em vez de `'Length` para calcular largura.
+Everything that goes to the screen is `Wide_Wide_String`. `~X~` marks the shortcut letter
+(`"E~x~it"`); use `CStrLen` instead of `'Length` to compute widths.

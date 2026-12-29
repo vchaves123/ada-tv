@@ -1,67 +1,83 @@
---  Base dos objetos visuais: View (TView) e Group (TGroup).
+--  Base of the visual objects: TView, TGroup and TWindow.
 with Ada.Containers.Vectors;
-with Tela; use Tela;
+with Ada.Strings.Wide_Wide_Unbounded; use Ada.Strings.Wide_Wide_Unbounded;
+with Drivers; use Drivers;
 
 package Views is
 
-   Cm_Sair     : constant := 1;
-   Cm_Ok       : constant := 2;
-   Cm_Cancelar : constant := 3;
-   Cm_Fechar   : constant := 4;
-   Cm_Usuario  : constant := 100;   --  comandos da aplicacao comecam aqui
+   cmQuit   : constant := 1;
+   cmOK     : constant := 2;
+   cmCancel : constant := 3;
+   cmClose  : constant := 4;
+   cmUser   : constant := 100;   --  application commands start here
 
-   --  Onde desenhar: origem da view na tela, recorte e se ela tem o foco.
-   type Pincel is record
-      X0, Y0                     : Integer := 0;
-      Esq, Topo, Dir, Base       : Integer := 0;   --  Dir e Base exclusivos
-      Focado                     : Boolean := True;
+   --  Where to draw: view origin on screen, clipping and whether it has focus.
+   type TPainter is record
+      X0, Y0                   : Integer := 0;
+      Left, Top, Right, Bottom : Integer := 0;   --  Right and Bottom exclusive
+      Focused                  : Boolean := True;
    end record;
 
-   function Pincel_Tela return Pincel;
-   procedure Escrever (P : Pincel; X, Y : Integer; Texto : Wide_Wide_String;
-                       Frente, Fundo : Cor);
-   procedure Preencher (P : Pincel; X, Y, L, A : Integer; C : Wide_Wide_Character;
-                        Frente, Fundo : Cor);
-   --  Escreve "~S~air": o trecho entre ~ sai na cor de destaque.
-   procedure Escrever_Atalho (P : Pincel; X, Y : Integer; Texto : Wide_Wide_String;
-                              Frente, Destaque, Fundo : Cor);
-   function Tamanho_Atalho (Texto : Wide_Wide_String) return Natural;
-   function Atalho (Texto : Wide_Wide_String; Letra : Wide_Wide_Character) return Boolean;
+   function ScreenPainter return TPainter;
+   procedure WriteStr (P : TPainter; X, Y : Integer; Str : Wide_Wide_String;
+                       Fg, Bg : TColor);
+   procedure FillRect (P : TPainter; X, Y, Width, Height : Integer;
+                       Ch : Wide_Wide_Character; Fg, Bg : TColor);
+   --  Writes "E~x~it": the part between ~ uses the highlight color.
+   procedure WriteCStr (P : TPainter; X, Y : Integer; Str : Wide_Wide_String;
+                        Fg, Highlight, Bg : TColor);
+   function CStrLen (Str : Wide_Wide_String) return Natural;
+   function IsHotKey (Str : Wide_Wide_String; CharCode : Wide_Wide_Character)
+     return Boolean;
 
-   type View is tagged record
-      X, Y : Integer := 0;     --  relativo ao dono
-      L, A : Natural := 0;
+   type TView is tagged record
+      X, Y          : Integer := 0;     --  relative to the owner
+      Width, Height : Natural := 0;
    end record;
 
-   type View_Access is access all View'Class;
+   type PView is access all TView'Class;
 
-   procedure Desenhar (V : in out View; P : Pincel) is null;
-   --  Quem consome o evento muda E.Tipo para Nenhum ou o troca por um Comando.
-   procedure Tratar (V : in out View; E : in out Evento) is null;
-   function Aceita_Foco (V : View) return Boolean;
-   procedure Liberar_Recursos (V : in out View) is null;
+   procedure Draw (V : in out TView; P : TPainter) is null;
+   --  Whoever consumes the event sets E.What to evNothing or turns it into an
+   --  evCommand.
+   procedure HandleEvent (V : in out TView; E : in out TEvent) is null;
+   function Selectable (V : TView) return Boolean;
+   procedure Done (V : in out TView) is null;
 
-   function Contem (V : View'Class; X, Y : Integer) return Boolean;
-   procedure Destruir (V : in out View_Access);
+   function Contains (V : TView'Class; X, Y : Integer) return Boolean;
+   procedure Dispose (V : in out PView);
 
-   package Listas is new Ada.Containers.Vectors (Positive, View_Access);
+   package ViewVectors is new Ada.Containers.Vectors (Positive, PView);
 
-   type Group is new View with record
-      Filhos  : Listas.Vector;           --  o ultimo fica por cima
-      Atual   : View_Access;             --  filho com o foco
-      Captura : View_Access;             --  filho que recebe o arrasto
+   type TGroup is new TView with record
+      Children : ViewVectors.Vector;    --  the last one is on top
+      Current  : PView;                 --  focused child
+      Capture  : PView;                 --  child receiving the drag
    end record;
 
-   overriding procedure Desenhar (G : in out Group; P : Pincel);
-   overriding procedure Tratar (G : in out Group; E : in out Evento);
-   overriding function Aceita_Foco (G : Group) return Boolean;
-   overriding procedure Liberar_Recursos (G : in out Group);
+   overriding procedure Draw (G : in out TGroup; P : TPainter);
+   overriding procedure HandleEvent (G : in out TGroup; E : in out TEvent);
+   overriding function Selectable (G : TGroup) return Boolean;
+   overriding procedure Done (G : in out TGroup);
 
-   --  O grupo passa a ser dono do filho.
-   procedure Inserir (G : in out Group'Class; Filho : access View'Class);
-   --  Retira sem destruir.
-   procedure Remover (G : in out Group'Class; Filho : access View'Class);
-   procedure Focar_Proximo (G : in out Group'Class; Passo : Integer);
-   procedure Desenhar_Filho (G : Group'Class; P : Pincel; Filho : View_Access);
+   --  The group becomes the owner of the child.
+   procedure Insert (G : in out TGroup'Class; Child : access TView'Class);
+   --  Removes without destroying.
+   procedure Delete (G : in out TGroup'Class; Child : access TView'Class);
+   procedure SelectNext (G : in out TGroup'Class; Step : Integer);
+   procedure DrawChild (G : TGroup'Class; P : TPainter; Child : PView);
+
+   type TWindow is new TGroup with record
+      Title    : Unbounded_Wide_Wide_String;
+      Dragging : Boolean := False;
+      Grab_X   : Integer := 0;
+      Grab_Y   : Integer := 0;
+   end record;
+   type PWindow is access all TWindow'Class;
+   overriding procedure Draw (W : in out TWindow; P : TPainter);
+   overriding procedure HandleEvent (W : in out TWindow; E : in out TEvent);
+   overriding function Selectable (W : TWindow) return Boolean;
+   function NewWindow (X, Y : Integer; Width, Height : Positive;
+                       Title : Wide_Wide_String) return PWindow;
 
 end Views;

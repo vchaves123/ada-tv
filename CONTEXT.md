@@ -1,0 +1,22 @@
+# Project context (to continue in another session)
+
+## Goal
+An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical mode.
+
+## Decisions
+- Everything in the project is in English: code, on-screen text and documentation.
+- Names follow the original Turbo Vision API (`TView`, `HandleEvent`, `cmQuit`...).
+- Graphical mode: evaluate FLTK (test the FLTKAda binding first).
+- Idea: a single executable that chooses graphical or text mode at run time.
+- Later: a minimal NetBSD installer (detects EFI or BIOS) and a first-boot
+  configurator.  The installer comes later, in parts.
+
+## State
+- Text mode, translated to English with the original API names, builds without warnings
+  and the demo works on Linux (AlmaLinux 9.9, GNAT 11.5, tmux).
+- Not tested on NetBSD.
+- Test VM: `ada-tv-test` in OLVM.  EL9 has `gcc-gnat` only in EPEL, older than the current
+  `gcc`; the VM's GCC was downgraded to 11.5.0-5 (from the 9.5 vault) to install it.
+
+## Next step
+Test on NetBSD before adding more objects.

@@ -2,215 +2,229 @@ with Ada.Wide_Wide_Characters.Handling; use Ada.Wide_Wide_Characters.Handling;
 
 package body Menus is
 
-   function Titulo (M : Menu_Bar; I : Positive) return Wide_Wide_String is
-     (To_Wide_Wide_String (M.Menus (I).Titulo));
+   function Name (M : TMenuBar; I : Positive) return Wide_Wide_String is
+     (To_Wide_Wide_String (M.SubMenus (I).Name));
 
-   function Coluna (M : Menu_Bar; I : Positive) return Natural is
+   function Column (M : TMenuBar; I : Positive) return Natural is
       C : Natural := 1;
    begin
       for J in 1 .. I - 1 loop
-         C := C + Tamanho_Atalho (Titulo (M, J)) + 2;
+         C := C + CStrLen (Name (M, J)) + 2;
       end loop;
       return C;
-   end Coluna;
+   end Column;
 
-   function Largura_Menu (M : Menu_Bar) return Positive is
-      L : Positive := 12;
+   function MenuWidth (M : TMenuBar) return Positive is
+      W : Positive := 12;
    begin
-      for I of M.Menus (M.Aberto).Itens loop
-         L := Positive'Max (L, Tamanho_Atalho (To_Wide_Wide_String (I.Texto)) + 4);
+      for I of M.SubMenus (M.Opened).Items loop
+         W := Positive'Max (W, CStrLen (To_Wide_Wide_String (I.Name)) + 4);
       end loop;
-      return L;
-   end Largura_Menu;
+      return W;
+   end MenuWidth;
 
-   overriding procedure Desenhar (M : in out Menu_Bar; P : Pincel) is
+   overriding procedure Draw (M : in out TMenuBar; P : TPainter) is
    begin
-      Preencher (P, 0, 0, M.L, 1, ' ', Preto, Cinza_Claro);
-      for I in 1 .. Natural (M.Menus.Length) loop
+      FillRect (P, 0, 0, M.Width, 1, ' ', Black, LightGray);
+      for I in 1 .. Natural (M.SubMenus.Length) loop
          declare
-            Fundo : constant Cor := (if I = M.Aberto then Verde else Cinza_Claro);
+            Bg : constant TColor := (if I = M.Opened then Green else LightGray);
          begin
-            Escrever_Atalho (P, Coluna (M, I), 0, " " & Titulo (M, I) & " ",
-                             Preto, Vermelho, Fundo);
+            WriteCStr (P, Column (M, I), 0, " " & Name (M, I) & " ",
+                       Black, Red, Bg);
          end;
       end loop;
-      if M.Aberto = 0 then
+      if M.Opened = 0 then
          return;
       end if;
       declare
-         X : constant Natural := Coluna (M, M.Aberto);
-         L : constant Positive := Largura_Menu (M);
-         N : constant Natural := Natural (M.Menus (M.Aberto).Itens.Length);
+         X : constant Natural := Column (M, M.Opened);
+         W : constant Positive := MenuWidth (M);
+         N : constant Natural :=
+           Natural (M.SubMenus (M.Opened).Items.Length);
       begin
-         Preencher (P, X, 1, L, N + 2, ' ', Preto, Cinza_Claro);
-         Escrever (P, X, 1, "┌" & (1 .. L - 2 => '─') & "┐", Preto, Cinza_Claro);
-         Escrever (P, X, N + 2, "└" & (1 .. L - 2 => '─') & "┘", Preto, Cinza_Claro);
+         FillRect (P, X, 1, W, N + 2, ' ', Black, LightGray);
+         WriteStr (P, X, 1, "┌" & (1 .. W - 2 => '─') & "┐", Black, LightGray);
+         WriteStr (P, X, N + 2, "└" & (1 .. W - 2 => '─') & "┘",
+                   Black, LightGray);
          for I in 1 .. N loop
             declare
-               Fundo : constant Cor := (if I = M.Item then Verde else Cinza_Claro);
+               Bg : constant TColor :=
+                 (if I = M.Item then Green else LightGray);
             begin
-               Escrever (P, X, I + 1, "│", Preto, Cinza_Claro);
-               Preencher (P, X + 1, I + 1, L - 2, 1, ' ', Preto, Fundo);
-               Escrever_Atalho
+               WriteStr (P, X, I + 1, "│", Black, LightGray);
+               FillRect (P, X + 1, I + 1, W - 2, 1, ' ', Black, Bg);
+               WriteCStr
                  (P, X + 2, I + 1,
-                  To_Wide_Wide_String (M.Menus (M.Aberto).Itens (I).Texto),
-                  Preto, Vermelho, Fundo);
-               Escrever (P, X + L - 1, I + 1, "│", Preto, Cinza_Claro);
+                  To_Wide_Wide_String (M.SubMenus (M.Opened).Items (I).Name),
+                  Black, Red, Bg);
+               WriteStr (P, X + W - 1, I + 1, "│", Black, LightGray);
             end;
          end loop;
       end;
-   end Desenhar;
+   end Draw;
 
-   procedure Abrir (M : in out Menu_Bar; I : Positive) is
+   procedure OpenMenu (M : in out TMenuBar; I : Positive) is
    begin
-      M.Aberto := I;
+      M.Opened := I;
       M.Item := 1;
-   end Abrir;
+   end OpenMenu;
 
-   procedure Escolher (M : in out Menu_Bar; E : in out Evento) is
-      Cmd : constant Natural := M.Menus (M.Aberto).Itens (M.Item).Comando;
+   procedure Choose (M : in out TMenuBar; E : in out TEvent) is
+      Cmd : constant Natural := M.SubMenus (M.Opened).Items (M.Item).Command;
    begin
-      M.Aberto := 0;
-      E := (Tipo => Comando, Comando => Cmd, others => <>);
-   end Escolher;
+      M.Opened := 0;
+      E := (What => evCommand, Command => Cmd, others => <>);
+   end Choose;
 
-   overriding procedure Tratar (M : in out Menu_Bar; E : in out Evento) is
-      Total : constant Natural := Natural (M.Menus.Length);
+   overriding procedure HandleEvent (M : in out TMenuBar; E : in out TEvent) is
+      Total : constant Natural := Natural (M.SubMenus.Length);
    begin
       if Total = 0 then
          return;
       end if;
 
-      if E.Tipo in Mouse_Baixo | Mouse_Arrasta | Mouse_Solta then
+      if E.What in evMouseDown | evMouseMove | evMouseUp then
          if E.Y = 0 then
             for I in 1 .. Total loop
-               if E.X in Coluna (M, I) ..
-                         Coluna (M, I) + Tamanho_Atalho (Titulo (M, I)) + 1
-                 and then E.Tipo /= Mouse_Solta
-                 and then M.Aberto /= I
+               if E.X in Column (M, I) ..
+                         Column (M, I) + CStrLen (Name (M, I)) + 1
+                 and then E.What /= evMouseUp
+                 and then M.Opened /= I
                then
-                  Abrir (M, I);
+                  OpenMenu (M, I);
                end if;
             end loop;
-            E.Tipo := Nenhum;
-         elsif M.Aberto > 0 then
-            if E.X in Coluna (M, M.Aberto) ..
-                      Coluna (M, M.Aberto) + Largura_Menu (M) - 1
-              and then E.Y - 1 in 1 .. Natural (M.Menus (M.Aberto).Itens.Length)
+            E.What := evNothing;
+         elsif M.Opened > 0 then
+            if E.X in Column (M, M.Opened) ..
+                      Column (M, M.Opened) + MenuWidth (M) - 1
+              and then E.Y - 1 in
+                         1 .. Natural (M.SubMenus (M.Opened).Items.Length)
             then
                M.Item := E.Y - 1;
-               if E.Tipo = Mouse_Solta then
-                  Escolher (M, E);
+               if E.What = evMouseUp then
+                  Choose (M, E);
                   return;
                end if;
-            elsif E.Tipo = Mouse_Baixo then
-               M.Aberto := 0;    --  clique fora fecha
+            elsif E.What = evMouseDown then
+               M.Opened := 0;    --  a click outside closes it
             end if;
-            E.Tipo := Nenhum;
+            E.What := evNothing;
          end if;
 
-      elsif E.Tipo = Tecla then
+      elsif E.What = evKeyDown then
          if E.Alt then
             for I in 1 .. Total loop
-               if Atalho (Titulo (M, I), E.Letra) then
-                  Abrir (M, I);
-                  E.Tipo := Nenhum;
+               if IsHotKey (Name (M, I), E.CharCode) then
+                  OpenMenu (M, I);
+                  E.What := evNothing;
                   return;
                end if;
             end loop;
-         elsif M.Aberto = 0 then
-            if E.Tecla = F10 then
-               Abrir (M, 1);
-               E.Tipo := Nenhum;
+         elsif M.Opened = 0 then
+            if E.KeyCode = kbF10 then
+               OpenMenu (M, 1);
+               E.What := evNothing;
             end if;
          else
             declare
-               Itens : constant Itens_Menu.Vector := M.Menus (M.Aberto).Itens;
-               N     : constant Natural := Natural (Itens.Length);
+               Items : constant MenuItemVectors.Vector :=
+                 M.SubMenus (M.Opened).Items;
+               N     : constant Natural := Natural (Items.Length);
             begin
-               case E.Tecla is
-                  when Esc | F10 => M.Aberto := 0;
-                  when Esquerda =>
-                     Abrir (M, (if M.Aberto = 1 then Total else M.Aberto - 1));
-                  when Direita =>
-                     Abrir (M, (if M.Aberto = Total then 1 else M.Aberto + 1));
-                  when Cima  => M.Item := (if M.Item = 1 then N else M.Item - 1);
-                  when Baixo => M.Item := (if M.Item >= N then 1 else M.Item + 1);
-                  when Enter =>
+               case E.KeyCode is
+                  when kbEsc | kbF10 => M.Opened := 0;
+                  when kbLeft =>
+                     OpenMenu
+                       (M, (if M.Opened = 1 then Total else M.Opened - 1));
+                  when kbRight =>
+                     OpenMenu
+                       (M, (if M.Opened = Total then 1 else M.Opened + 1));
+                  when kbUp =>
+                     M.Item := (if M.Item = 1 then N else M.Item - 1);
+                  when kbDown =>
+                     M.Item := (if M.Item >= N then 1 else M.Item + 1);
+                  when kbEnter =>
                      if N > 0 then
-                        Escolher (M, E);
+                        Choose (M, E);
                         return;
                      end if;
-                  when Caractere =>
+                  when kbChar =>
                      for I in 1 .. N loop
-                        if Atalho (To_Wide_Wide_String (Itens (I).Texto), E.Letra) then
+                        if IsHotKey (To_Wide_Wide_String (Items (I).Name),
+                                     E.CharCode)
+                        then
                            M.Item := I;
-                           Escolher (M, E);
+                           Choose (M, E);
                            return;
                         end if;
                      end loop;
                   when others => null;
                end case;
-               E.Tipo := Nenhum;   --  menu aberto consome o teclado
+               E.What := evNothing;   --  an open menu consumes the keyboard
             end;
          end if;
       end if;
-   end Tratar;
+   end HandleEvent;
 
-   procedure Novo_Menu (M : in out Menu_Bar; Titulo : Wide_Wide_String) is
+   procedure NewSubMenu (M : in out TMenuBar; Name : Wide_Wide_String) is
    begin
-      M.Menus.Append ((Titulo => To_Unbounded_Wide_Wide_String (Titulo),
-                       Itens  => Itens_Menu.Empty_Vector));
-   end Novo_Menu;
+      M.SubMenus.Append ((Name  => To_Unbounded_Wide_Wide_String (Name),
+                          Items => MenuItemVectors.Empty_Vector));
+   end NewSubMenu;
 
-   procedure Novo_Item (M : in out Menu_Bar; Texto : Wide_Wide_String;
-                        Comando : Natural) is
-      Ultimo : Submenu := M.Menus.Last_Element;
+   procedure NewItem (M : in out TMenuBar; Name : Wide_Wide_String;
+                      Command : Natural) is
+      Last : TSubMenu := M.SubMenus.Last_Element;
    begin
-      Ultimo.Itens.Append ((To_Unbounded_Wide_Wide_String (Texto), Comando));
-      M.Menus.Replace_Element (M.Menus.Last_Index, Ultimo);
-   end Novo_Item;
+      Last.Items.Append ((To_Unbounded_Wide_Wide_String (Name), Command));
+      M.SubMenus.Replace_Element (M.SubMenus.Last_Index, Last);
+   end NewItem;
 
-   overriding procedure Desenhar (S : in out Status_Line; P : Pincel) is
+   overriding procedure Draw (S : in out TStatusLine; P : TPainter) is
       Col : Natural := 1;
    begin
-      Preencher (P, 0, 0, S.L, 1, ' ', Preto, Cinza_Claro);
-      for I of S.Itens loop
-         Escrever_Atalho (P, Col, 0, To_Wide_Wide_String (I.Texto),
-                          Preto, Vermelho, Cinza_Claro);
-         Col := Col + Tamanho_Atalho (To_Wide_Wide_String (I.Texto)) + 3;
+      FillRect (P, 0, 0, S.Width, 1, ' ', Black, LightGray);
+      for I of S.Items loop
+         WriteCStr (P, Col, 0, To_Wide_Wide_String (I.Text),
+                    Black, Red, LightGray);
+         Col := Col + CStrLen (To_Wide_Wide_String (I.Text)) + 3;
       end loop;
-   end Desenhar;
+   end Draw;
 
-   --  Recebe coordenadas da tela no X; o Y ja foi conferido por quem chama.
-   overriding procedure Tratar (S : in out Status_Line; E : in out Evento) is
+   --  X comes in screen coordinates; the caller has already checked Y.
+   overriding procedure HandleEvent (S : in out TStatusLine; E : in out TEvent)
+   is
       Col : Natural := 1;
    begin
-      for I of S.Itens loop
+      for I of S.Items loop
          declare
-            N : constant Natural := Tamanho_Atalho (To_Wide_Wide_String (I.Texto));
+            N : constant Natural := CStrLen (To_Wide_Wide_String (I.Text));
          begin
-            if (E.Tipo = Mouse_Baixo and then E.X in Col .. Col + N - 1)
+            if (E.What = evMouseDown and then E.X in Col .. Col + N - 1)
               or else
-                (E.Tipo = Tecla and then E.Alt = I.Alt
-                 and then ((not I.Alt and then I.Tecla /= Desconhecida
-                            and then E.Tecla = I.Tecla)
-                           or else (I.Alt and then To_Lower (E.Letra) = I.Letra)))
+                (E.What = evKeyDown and then E.Alt = I.Alt
+                 and then ((not I.Alt and then I.KeyCode /= kbNoKey
+                            and then E.KeyCode = I.KeyCode)
+                           or else (I.Alt
+                                    and then To_Lower (E.CharCode) = I.CharCode)))
             then
-               E := (Tipo => Comando, Comando => I.Comando, others => <>);
+               E := (What => evCommand, Command => I.Command, others => <>);
                return;
             end if;
             Col := Col + N + 3;
          end;
       end loop;
-   end Tratar;
+   end HandleEvent;
 
-   procedure Novo_Atalho (S : in out Status_Line; Texto : Wide_Wide_String;
-                          Comando : Natural; Tecla : Tipo_Tecla := Desconhecida;
-                          Alt : Boolean := False; Letra : Wide_Wide_Character := ' ') is
+   procedure NewStatusKey (S : in out TStatusLine; Text : Wide_Wide_String;
+                           Command : Natural; KeyCode : TKey := kbNoKey;
+                           Alt : Boolean := False;
+                           CharCode : Wide_Wide_Character := ' ') is
    begin
-      S.Itens.Append ((To_Unbounded_Wide_Wide_String (Texto), Alt, Tecla,
-                       To_Lower (Letra), Comando));
-   end Novo_Atalho;
+      S.Items.Append ((To_Unbounded_Wide_Wide_String (Text), Alt, KeyCode,
+                       To_Lower (CharCode), Command));
+   end NewStatusKey;
 
 end Menus;
