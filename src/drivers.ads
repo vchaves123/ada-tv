@@ -62,7 +62,12 @@ package Drivers is
    --  Sends to the terminal the cells that changed since the last call.
    procedure UpdateScreen;
 
-   --  Waits for the next event.  Raises Program_Error if the terminal closes.
+   --  Waits for the next event.  Returns evNothing after a call to Wake, and
+   --  about every 100 ms without events.  Raises Program_Error if the terminal
+   --  closes.
    function GetEvent return TEvent;
+
+   --  Callable from any task: makes GetEvent return now.
+   procedure Wake;
 
 end Drivers;

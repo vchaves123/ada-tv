@@ -10,9 +10,11 @@ is in `examples/`.
 ## Build and run
 
     gprbuild -p -P tv.gpr
-    ./bin/text/demo
+    ./bin/demo
 
-Requires GNAT, gprbuild and a UTF-8 terminal with mouse support (SGR format).
+Requires GNAT, gprbuild and the ncurses development files (`ncurses-devel` on AlmaLinux).
+The screen is drawn with curses; a UTF-8 terminal gives line drawing and accents, and
+mouse reports are read in SGR format.
 
 ### NetBSD
 
@@ -20,11 +22,28 @@ pkgsrc has GNAT (`gcc14-gnat`) but no gprbuild for NetBSD 11.1, so build with `g
 
     pkgin install gcc14-gnat
     export PATH=/usr/pkg/gcc14-gnat/bin:$PATH
-    mkdir -p obj/text bin/text
-    gcc -c -Wall -Wextra -g src/backend/text/terminal.c -o obj/text/terminal.o
-    gnatmake -gnat2012 -gnatW8 -gnatwa -gnata -g -D obj/text -aIsrc -aIsrc/backend/text \
-        -aIdemo demo/demo.adb -o bin/text/demo -largs $PWD/obj/text/terminal.o
-    ./bin/text/demo
+    mkdir -p obj bin
+    gcc -c -Wall -Wextra -g src/backend/curses/screen.c -o obj/screen.o
+    gnatmake -gnat2012 -gnatW8 -gnatwa -gnata -g -D obj -aIsrc -aIsrc/backend/curses \
+        -aIdemo demo/demo.adb -o bin/demo -largs $PWD/obj/screen.o -lcurses -lterminfo
+    env LANG=C.UTF-8 ./bin/demo
+
+NetBSD starts without a UTF-8 locale.  Set `LANG=C.UTF-8` in a terminal or SSH session;
+without it, frames are drawn with `+`, `-` and `|`.  The console needs no setting.
+
+## NetBSD console (VGA)
+
+On a wscons screen the program adapts by itself:
+
+- **Mouse:** read from `/dev/wsmouse`, which needs root.  If the device is in use, as when
+  the X server runs (`xdm`), the program goes on with the keyboard only.
+- **Characters:** the console takes no UTF-8.  Frames are single lines, the close box is
+  `#`, the scroll arrows are `^` and `v`, and letters missing from the console font lose
+  their accent.
+- **Keyboard:** while the program runs, Alt+letter is made to send an escape prefix, and
+  Shift+Tab is given a code of its own.  Both are restored on exit.  Shift+Tab is only
+  changed when there is a single keyboard; if the program is killed, the change stays
+  until the next boot.
 
 ## API reference
 
@@ -56,6 +75,22 @@ Mouse: a click marks an item of a multiple selection list and opens or closes a 
 its `+`/`-`.  The wheel scrolls the list or tree under the pointer.  On the scroll bar,
 `▲`/`▼` move one item, a click on the track jumps, and `■` can be dragged.
 
+## Work in the background
+
+The screen never waits for the program: `Run` draws and reads the keyboard in a task of its
+own, and `OnCommand` runs in the caller.  So:
+
+- a handler changes views already on screen through procedures (`SetText`, `SetData`,
+  `AddItem`...), which lock by themselves; `Lock` and `Unlock` group several changes so
+  that they appear at once
+  ([details](docs/design/locking-accessors.md));
+- other tasks send commands with `PostCommand` and show text in a `TTerminal`, which follows
+  the end until you scroll up (arrows, PgUp, PgDn, Home, End, wheel and scroll bar);
+- `Idle` can be overridden for periodic work.
+
+`examples/tail.adb` follows a file.  Details in
+[docs/design/background-work.md](docs/design/background-work.md).
+
 ## Objects
 
 | Turbo Vision             | Here                                   |
@@ -68,12 +103,14 @@ its `+`/`-`.  The wheel scrolls the list or tree under the pointer.  On the scro
 | TRadioButtons            | Dialogs                                |
 | TOutline, TNode          | Outline                                |
 | TMenuBar, TStatusLine    | Menus                                  |
+| TTerminal                | Terminals                              |
 | TDeskTop, TApplication   | App                                    |
 
 ## Not there yet
 
-Separate TScrollBar and TScroller, editor/memo, THistory,
-window resizing, right mouse button, combo box, graphical backend.
+Separate TScrollBar and TScroller, editor/memo, THistory, progress bar,
+window resizing, right mouse button, combo box.  The full comparison
+with Turbo Vision and the order of work are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Tested
 
@@ -82,7 +119,8 @@ window resizing, right mouse button, combo box, graphical backend.
 
 On both it builds without warnings and the demo was exercised inside tmux, with simulated
 keyboard and mouse (including wheel, scroll bar drag and terminal resize).  The programs
-in `examples/` also build and pass the same kind of test on both.
+in `examples/` also build.  The demo was also used by hand on the VGA console of a NetBSD
+virtual machine, with mouse and keyboard, and over SSH.  It was not tried on a serial line.
 
 ## Distribution and license
 

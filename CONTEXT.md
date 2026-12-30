@@ -1,13 +1,13 @@
 # Project context (to continue in another session)
 
 ## Goal
-An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical mode.
+An Ada library modeled on Turbo Vision, text mode only.
 
 ## Decisions
 - Everything in the project is in English: code, on-screen text and documentation.
 - Names follow the original Turbo Vision API (`TView`, `HandleEvent`, `cmQuit`...).
-- Graphical mode: evaluate FLTK (test the FLTKAda binding first).
-- Idea: a single executable that chooses graphical or text mode at run time.
+- No graphical mode (decided 2026-12-30): the installer it is meant for runs on VGA text
+  and serial consoles.
 - Later: a minimal NetBSD installer (detects EFI or BIOS) and a first-boot
   configurator.  The installer comes later, in parts.
 
@@ -15,6 +15,12 @@ An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical
 - Text mode, translated to English with the original API names, builds without warnings
   and the demo works on Linux (AlmaLinux 9.9, GNAT 11.5) and NetBSD 11.1 (GNAT 14.3),
   tested in tmux.
+- The back-end is curses (2026-12-30); the old one with its own terminal code was removed.
+  On the NetBSD VGA console the author tested mouse, Shift+Tab, close box and scroll
+  arrows by hand.  Not tested: a serial line.  The console workarounds are in
+  `src/backend/curses/screen.c`.
+- NetBSD boots `ada-tv-netbsd` with `xdm`, which holds the mouse: stop it
+  (`/etc/rc.d/xdm stop`) to test the console mouse.  Leave the test VMs running.
 - Added: multiple selection in `TListBox`, `TOutline`/`TNode` (tree), mouse wheel, scroll
   bar drag and a visible focus on buttons, check boxes, radio buttons and lists.
 - NetBSD test VM: `ada-tv-netbsd` in OLVM (from `netbsd11-template`).  `gcc14-gnat` comes
@@ -31,6 +37,16 @@ An Ada library modeled on Turbo Vision, with a text mode and, later, a graphical
 - `ada-tv-test` has `libgnat-static` and `glibc-static`, so GNAT links the runtime
   statically there by default.
 
+## Background work (branch `feature/gui`)
+- The graphical mode once planned on this branch was dropped.  `../ada-slim-fltk`, the
+  generic FLTK library started for it, goes on as a separate project.
+- Follow Turbo Vision wherever it solves the problem.  The interface must never freeze:
+  it runs in its own task (`docs/design/background-work.md`).  In text
+  mode programs use `Lock`/`Unlock` to change visible views; this was chosen while the
+  author was away and is **to be reviewed**.
+- `docs/ROADMAP.md` lists what is missing compared with Turbo Vision, in order.
+
 ## Next step
-Choose the next object (see "Not there yet" in the README).  Still untested: the demo on a
-real NetBSD console (wscons), only through a terminal over SSH.
+Nothing of the work on `feature/gui` is committed.  Pending: test on a serial line (the VM
+has no port; OLVM can add a VirtIO serial console).  Offered, not decided: draw lines with
+the terminal's graphic characters when there is no UTF-8.

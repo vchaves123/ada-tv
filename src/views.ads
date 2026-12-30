@@ -113,10 +113,11 @@ package Views is
    --  Disposes all the children.
    overriding procedure Done (G : in out TGroup);
 
-   --  Adds a child on top.  The group becomes the owner of the child.
+   --  Adds a child on top.  The group becomes the owner of the child.  Locks by
+   --  itself.
    procedure Insert (G : in out TGroup'Class; Child : access TView'Class);
 
-   --  Removes a child without destroying it.
+   --  Removes a child without destroying it.  Locks by itself.
    procedure Delete (G : in out TGroup'Class; Child : access TView'Class);
 
    --  Moves the focus to the next selectable child (Step = 1) or to the
@@ -137,6 +138,12 @@ package Views is
 
    --  Reference to a window.
    type PWindow is access all TWindow'Class;
+
+   --  Replaces the title.  Locks by itself.
+   procedure SetTitle (W : in out TWindow'Class; Title : Wide_Wide_String);
+
+   --  Text on the top frame.
+   function GetTitle (W : TWindow'Class) return Wide_Wide_String;
 
    --  Draws the frame, the title and the children.
    overriding procedure Draw (W : in out TWindow; P : TPainter);

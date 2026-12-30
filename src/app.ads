@@ -31,6 +31,23 @@ package App is
       Quit       : Boolean := False;     --  set to end Run
    end record;
 
+   --  Called by the interface task when there is no event, and about every 100 ms
+   --  while nothing happens.  Override it for periodic work; keep it short.
+   procedure Idle (Self : in out TApplication) is null;
+
+   --  Callable from any task: Run receives Command.  While a dialog is open,
+   --  cmOK, cmCancel and cmClose close it and other commands wait.
+   procedure PostCommand (Self : in out TApplication; Command : Natural);
+
+   --  The interface runs in a task of its own and OnCommand in the caller of Run,
+   --  so the screen keeps working while OnCommand is busy.  A handler that changes
+   --  views already on screen does it between Lock and Unlock; Insert and ExecView
+   --  lock by themselves, and a dialog not yet shown needs no lock.
+   procedure Lock (Self : in out TApplication);
+
+   --  Ends a Lock and shows the changes.  Locks may be nested.
+   procedure Unlock (Self : in out TApplication);
+
    --  Takes over the terminal and runs until cmQuit.  cmQuit and cmClose are
    --  handled here; the other commands are delivered to OnCommand.
    procedure Run

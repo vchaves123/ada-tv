@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locking - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<h1>Package Locking</h1>
+<p>The one lock over the views, shared by the interface task and the others.</p><p>Programs use App.Lock and App.Unlock.  The widgets declare a Guard, which holds the lock until the end of the scope.</p>
+<p class="meta">Source: <code>src/locking.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="locking.html#Lock">Lock</a></code></td><td>Seizes the lock, waiting for it.</td></tr>
+<tr><td><code><a href="locking.html#Unlock">Unlock</a></code></td><td>Ends one Lock.</td></tr>
+<tr><td><code><a href="locking.html#Changed">Changed</a></code></td><td>Asks for a redraw.</td></tr>
+<tr><td><code><a href="locking.html#Drop">Drop</a></code></td><td>Releases the lock however many times it was seized, and says how many.</td></tr>
+<tr><td><code><a href="locking.html#Restore">Restore</a></code></td><td>Takes back what Drop released.</td></tr>
+<tr><td><code><a href="locking.html#Set_Interface">Set_Interface</a></code></td><td>Says that the caller is now the interface task.</td></tr>
+<tr><td><code><a href="locking.html#Clear_Interface">Clear_Interface</a></code></td><td>Says that there is no interface task.</td></tr>
+<tr><td><code><a href="locking.html#In_Interface">In_Interface</a></code></td><td>True in the interface task.</td></tr>
+<tr><td><code><a href="locking.html#Guard">Guard</a></code></td><td>Holds the lock while it exists.</td></tr>
+</table>
+<article id="Guard">
+<h2>Guard</h2>
+<p>Holds the lock while it exists.  With Changes, asks for a redraw.</p>
+<pre>type <a href="locking.html#Guard">Guard</a> (Changes : Boolean) is
+  new Ada.Finalization.Limited_Controlled with null record;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="Initialize">
+<h4>Initialize</h4>
+<pre>overriding procedure Initialize (G : in out <a href="locking.html#Guard">Guard</a>);</pre>
+<p>Seizes the lock.</p>
+</section>
+<section class="item" id="Finalize">
+<h4>Finalize</h4>
+<pre>overriding procedure Finalize (G : in out <a href="locking.html#Guard">Guard</a>);</pre>
+<p>Releases it, after asking for a redraw if the guard says so.</p>
+</section>
+</article>
+<h2>Other subprograms</h2>
+<section class="item" id="Lock">
+<h4>Lock</h4>
+<pre>procedure Lock;</pre>
+<p>Seizes the lock, waiting for it.  Its owner may seize it again.</p>
+</section>
+<section class="item" id="Unlock">
+<h4>Unlock</h4>
+<pre>procedure Unlock;</pre>
+<p>Ends one Lock.  Does nothing if the caller does not have the lock.</p>
+</section>
+<section class="item" id="Changed">
+<h4>Changed</h4>
+<pre>procedure Changed;</pre>
+<p>Asks for a redraw.  Nothing to do in the interface task, which draws after every turn: waking it from Idle would make it spin.</p>
+</section>
+<section class="item" id="Drop">
+<h4>Drop</h4>
+<pre>procedure Drop (Count : out Natural);</pre>
+<p>Releases the lock however many times it was seized, and says how many.</p>
+</section>
+<section class="item" id="Restore">
+<h4>Restore</h4>
+<pre>procedure Restore (Count : Natural);</pre>
+<p>Takes back what Drop released.</p>
+</section>
+<section class="item" id="Set_Interface">
+<h4>Set_Interface</h4>
+<pre>procedure Set_Interface;</pre>
+<p>Says that the caller is now the interface task.</p>
+</section>
+<section class="item" id="Clear_Interface">
+<h4>Clear_Interface</h4>
+<pre>procedure Clear_Interface;</pre>
+<p>Says that there is no interface task.</p>
+</section>
+<section class="item" id="In_Interface">
+<h4>In_Interface</h4>
+<pre>function In_Interface return Boolean;</pre>
+<p>True in the interface task.</p>
+</section>
+</main></body></html>

@@ -1,4 +1,5 @@
 with Ada.Unchecked_Deallocation;
+with Locking;
 
 package body Outline is
 
@@ -69,17 +70,31 @@ package body Outline is
    end NewNode;
 
    procedure AddChild (Parent, Child : not null PNode) is
+      Hold : Locking.Guard (Changes => True);
    begin
       Parent.Children.Append (Child);
    end AddChild;
 
    function GetText (Node : not null PNode) return Wide_Wide_String is
-     (To_Wide_Wide_String (Node.Text));
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return To_Wide_Wide_String (Node.Text);
+   end GetText;
+
+   procedure SetText (Node : not null PNode; Text : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      Node.Text := To_Unbounded_Wide_Wide_String (Text);
+   end SetText;
 
    function HasChildren (Node : not null PNode) return Boolean is
-     (not Node.Children.Is_Empty);
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return not Node.Children.Is_Empty;
+   end HasChildren;
 
    procedure Expand (Node : not null PNode; Expanded : Boolean := True) is
+      Hold : Locking.Guard (Changes => True);
    begin
       Node.Expanded := Expanded;
    end Expand;
@@ -238,11 +253,13 @@ package body Outline is
    end NewOutline;
 
    procedure AddRoot (V : in out TOutline'Class; Node : not null PNode) is
+      Hold : Locking.Guard (Changes => True);
    begin
       V.Roots.Append (Node);
    end AddRoot;
 
    function FocusedNode (V : TOutline'Class) return PNode is
+      Hold : Locking.Guard (Changes => False);
       Rows : constant RowVectors.Vector := VisibleRows (V);
    begin
       if Rows.Is_Empty then

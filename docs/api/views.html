@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Views - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Views</h1>
 <p>Base of the visual objects: TView, TGroup and TWindow.</p><p>Every object on screen is a TView.  A TGroup is a view that owns other views, and a TWindow is a framed group.</p>
 <p class="meta">Source: <code>src/views.ads</code></p>
@@ -39,6 +39,8 @@
 <tr><td><code><a href="views.html#DrawChild">DrawChild</a></code></td><td>Draws one child, clipped to the group.</td></tr>
 <tr><td><code><a href="views.html#TWindow">TWindow</a></code></td><td>A group with a frame, a title and a close box.</td></tr>
 <tr><td><code><a href="views.html#PWindow">PWindow</a></code></td><td>Reference to a window.</td></tr>
+<tr><td><code><a href="views.html#SetTitle">SetTitle</a></code></td><td>Replaces the title.</td></tr>
+<tr><td><code><a href="views.html#GetTitle">GetTitle</a></code></td><td>Text on the top frame.</td></tr>
 <tr><td><code><a href="views.html#NewWindow">NewWindow</a></code></td><td>Creates a window at X, Y of the desktop.</td></tr>
 </table>
 <h2>Constants</h2>
@@ -123,7 +125,7 @@ end record;</pre>
 </article>
 <article id="TView">
 <h2>TView</h2>
-<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="views.html#TGroup">TGroup</a></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="terminals.html#TTerminal">TTerminal</a>, <a href="views.html#TGroup">TGroup</a></p>
 <p>Base of every visual object: a rectangle that draws itself and receives events.</p>
 <pre>type <a href="views.html#TView">TView</a> is tagged record
    X, Y          : Integer := 0;     <span class="c">--  relative to the owner</span>
@@ -208,12 +210,12 @@ end record;</pre>
 <section class="item" id="Insert">
 <h4>Insert</h4>
 <pre>procedure Insert (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Child : access <a href="views.html#TView">TView</a>'Class);</pre>
-<p>Adds a child on top.  The group becomes the owner of the child.</p>
+<p>Adds a child on top.  The group becomes the owner of the child.  Locks by itself.</p>
 </section>
 <section class="item" id="Delete">
 <h4>Delete</h4>
 <pre>procedure Delete (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Child : access <a href="views.html#TView">TView</a>'Class);</pre>
-<p>Removes a child without destroying it.</p>
+<p>Removes a child without destroying it.  Locks by itself.</p>
 </section>
 <section class="item" id="SelectNext">
 <h4>SelectNext</h4>
@@ -252,6 +254,16 @@ end record;</pre>
 <p>Creates a window at X, Y of the desktop.</p>
 </section>
 <h3>Subprograms</h3>
+<section class="item" id="SetTitle">
+<h4>SetTitle</h4>
+<pre>procedure SetTitle (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Title : Wide_Wide_String);</pre>
+<p>Replaces the title.  Locks by itself.</p>
+</section>
+<section class="item" id="GetTitle">
+<h4>GetTitle</h4>
+<pre>function GetTitle (W : <a href="views.html#TWindow">TWindow</a>'Class) return Wide_Wide_String;</pre>
+<p>Text on the top frame.</p>
+</section>
 <section class="item" id="Draw-3">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (W : in out <a href="views.html#TWindow">TWindow</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>

@@ -7,6 +7,7 @@ Link the GNAT runtime statically and ship one file.
     gprbuild -p -P myapp.gpr -bargs -static -largs -s
 
 `-s` strips symbols.  Check the result with `ldd bin/hello`: `libgnat` must not appear.
+The curses libraries stay dynamic and must be on the target (see below).
 
 ## Linux
 
@@ -26,35 +27,39 @@ Sizes are those of the demo, built on AlmaLinux 9.9 (GNAT 11.5) with
 `-cargs -Os -g0 -cargs:Ada -gnatp -largs -s`.  `-gnatp` removes Ada's runtime checks;
 leave it out if you prefer errors to be caught.
 
+Every way also needs, on the target, `libncursesw.so.6` and `libtinfo.so.6` and the
+terminal database (on AlmaLinux: `ncurses-libs` and `ncurses-base`, part of a normal
+installation).
+
 | Way | Ship | Bytes | Needs on the target | Linker options |
 |---|---|---|---|---|
-| **Static GNAT runtime** | program | 802,664 | glibc 2.34 or newer | `-bargs -static` |
-| Fully static | program | 1,731,880 | a Linux x86_64 kernel | `-bargs -static -largs -static` |
-| Bundled runtime | program + `libgnat-11.so` | 370,272 + 4,411,768 | glibc 2.34 or newer | `-bargs -shared -largs '-Wl,-rpath,$ORIGIN'` |
-| System runtime | program | 370,272 | the `libgnat` package (EPEL) | `-bargs -shared` |
+| **Static GNAT runtime** | program | 935,248 | glibc 2.34 or newer, curses | `-bargs -static` |
+| Bundled runtime | program + `libgnat-11.so` + `libgnarl-11.so` | 452,824 + 4,411,768 + 278,928 | glibc 2.34 or newer, curses | `-bargs -shared -largs '-Wl,-rpath,$ORIGIN'` |
+| System runtime | program | 452,824 | the `libgnat` package (EPEL), curses | `-bargs -shared` |
 
-- **Bundled runtime:** copy `libgnat-11.so` (from `/usr/lib64`) into the program's
-  folder; the `$ORIGIN` path makes the program find it there.
-- **Fully static:** it embeds glibc, which is under the LGPL.  Distributing such a
-  program obliges you to let users relink it with another glibc.  Prefer the first row
-  unless the target has a very old or unusual C library.
+- **Bundled runtime:** copy `libgnat-11.so` and `libgnarl-11.so`, the tasking part (from
+  `/usr/lib64`), into the program's folder; the `$ORIGIN` path makes the program find them
+  there.
+- **Fully static** programs also need `ncurses-static` on the build machine and were not
+  built with the curses back-end.  They embed glibc, which is under the LGPL: whoever
+  distributes one must let users relink it with another glibc.
 
-Tested on Oracle Linux 9.9 without GNAT installed: the static runtime, fully static and
-bundled programs started and exited normally; the system runtime one failed to start
-because `libgnat` was missing, as expected.  Other distributions were not tested.
+The bundled program was run on the build machine only.  None of these was tried yet on a
+machine without GNAT.
 
 ## NetBSD
 
 The `gcc14-gnat` package links the GNAT runtime statically by default: the program only
-needs `libc`.  Build with `gnatmake` (see the quick start) and add `-largs -s` to strip.
-The demo, built with `-Os -gnatp`, has 761,768 bytes.  It was not run on a NetBSD machine
-without GNAT.
+needs libraries of the base system (`libcurses`, `libterminfo`, `libpthread` and `libc`).
+Build with `gnatmake` (see the quick start) and add `-largs -s` to strip.  The demo, built
+with `-Os -gnatp`, has 919,784 bytes.  It was not run on a NetBSD machine without GNAT.
 
 A program built on one system does not run on the other: build on each.
 
 ## What to check before shipping
 
-- The program needs a UTF-8 terminal with mouse reports in SGR format.
+- The program needs a terminal with a terminfo entry (UTF-8 for line drawing and accents,
+  mouse reports in SGR format) or the NetBSD console.
 - `ldd` shows only what the target has.
 - `LICENSE` and `NOTICE` of ada-tv go with your program.
 

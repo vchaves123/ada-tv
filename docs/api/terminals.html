@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminals - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<h1>Package Terminals</h1>
+<p>TTerminal: a read only view of program output, after Turbo Vision.</p><p>Write, WriteLine and Clear are callable from any task; the screen follows while App.Run or a dialog waits for events.</p>
+<p class="meta">Source: <code>src/terminals.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="terminals.html#TTerminal">TTerminal</a></code></td><td>It follows the last line unless the user has scrolled up, and drops the oldest lines when the buffer is full.</td></tr>
+<tr><td><code><a href="terminals.html#PTerminal">PTerminal</a></code></td><td>Reference to a terminal.</td></tr>
+<tr><td><code><a href="terminals.html#NewTerminal">NewTerminal</a></code></td><td>Creates a terminal that keeps about BufSize characters.</td></tr>
+<tr><td><code><a href="terminals.html#Write">Write</a></code></td><td>Adds text at the end; line feeds start new lines.</td></tr>
+<tr><td><code><a href="terminals.html#WriteLine">WriteLine</a></code></td><td>Write followed by a line feed.</td></tr>
+<tr><td><code><a href="terminals.html#Clear">Clear</a></code></td><td>Removes all the text.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PTerminal">
+<h4>PTerminal</h4>
+<pre>type <a href="terminals.html#PTerminal">PTerminal</a> is access all <a href="terminals.html#TTerminal">TTerminal</a>'Class;</pre>
+<p>Reference to a terminal.</p>
+</section>
+<article id="TTerminal">
+<h2>TTerminal</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TTerminal</b></p>
+<p>It follows the last line unless the user has scrolled up, and drops the oldest lines when the buffer is full.</p>
+<pre>type <a href="terminals.html#TTerminal">TTerminal</a> is new <a href="views.html#TView">TView</a> with null record;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewTerminal">
+<h4>NewTerminal</h4>
+<pre>function NewTerminal (X, Y : Integer; Width, Height : Positive;
+                      BufSize : Positive := 64 * 1024) return <a href="terminals.html#PTerminal">PTerminal</a>;</pre>
+<p>Creates a terminal that keeps about BufSize characters.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Write">
+<h4>Write</h4>
+<pre>procedure Write (T : in out <a href="terminals.html#TTerminal">TTerminal</a>'Class; Text : Wide_Wide_String);</pre>
+<p>Adds text at the end; line feeds start new lines.  Writing to a disposed terminal does nothing.</p>
+</section>
+<section class="item" id="WriteLine">
+<h4>WriteLine</h4>
+<pre>procedure WriteLine (T : in out <a href="terminals.html#TTerminal">TTerminal</a>'Class; Text : Wide_Wide_String);</pre>
+<p>Write followed by a line feed.</p>
+</section>
+<section class="item" id="Clear">
+<h4>Clear</h4>
+<pre>procedure Clear (T : in out <a href="terminals.html#TTerminal">TTerminal</a>'Class);</pre>
+<p>Removes all the text.</p>
+</section>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (T : in out <a href="terminals.html#TTerminal">TTerminal</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the visible lines and the scroll bar.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (T : in out <a href="terminals.html#TTerminal">TTerminal</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Scrolls with the arrows, PgUp, PgDn, Home, End, the wheel and the bar.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Selectable">
+<h4>Selectable</h4>
+<pre>overriding function Selectable (T : <a href="terminals.html#TTerminal">TTerminal</a>) return Boolean;</pre>
+<p>Always True: the focus is needed to scroll with the keyboard.</p>
+<p class="meta">Overrides <a href="views.html#Selectable">Selectable</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Done">
+<h4>Done</h4>
+<pre>overriding procedure Done (T : in out <a href="terminals.html#TTerminal">TTerminal</a>);</pre>
+<p>Releases the text.</p>
+<p class="meta">Overrides <a href="views.html#Done">Done</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+</main></body></html>

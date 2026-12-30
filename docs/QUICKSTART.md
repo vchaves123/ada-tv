@@ -8,7 +8,9 @@ described in the [API reference](api/index.html).
 
 - Linux or NetBSD with GNAT.  gprbuild is used below; on NetBSD, which has no gprbuild
   package, see [Without gprbuild](#without-gprbuild).
-- A UTF-8 terminal with mouse support in SGR format.
+- The ncurses development files on Linux (`ncurses-devel` on AlmaLinux); NetBSD has
+  curses in the base system.
+- A UTF-8 terminal with mouse support in SGR format, or the NetBSD console.
 
 ## 2. Your first program
 
@@ -23,7 +25,7 @@ Create `myapp.gpr`:
 ```ada
 project Myapp is
    for Languages use ("Ada", "C");
-   for Source_Dirs use (".", "ada-tv/src", "ada-tv/src/backend/text");
+   for Source_Dirs use (".", "ada-tv/src", "ada-tv/src/backend/curses");
    for Object_Dir use "obj";
    for Exec_Dir use "bin";
    for Main use ("hello.adb");
@@ -33,6 +35,10 @@ project Myapp is
       --  -gnatW8 is required: the sources are UTF-8
       for Default_Switches ("Ada") use ("-gnat2012", "-gnatW8", "-gnatwa");
    end Compiler;
+
+   package Linker is
+      for Default_Switches ("Ada") use ("-lncursesw", "-ltinfo");
+   end Linker;
 end Myapp;
 ```
 
@@ -123,7 +129,7 @@ library folder:
 
 In the examples that open a dialog, press F2.  Without gprbuild, build one example at a
 time with the commands of [Without gprbuild](#without-gprbuild), using `src` and
-`src/backend/text` in place of the `ada-tv/...` paths and `examples/list_box.adb` as the
+`src/backend/curses` in place of the `ada-tv/...` paths and `examples/list_box.adb` as the
 program.
 
 ### Button: `TButton`
@@ -288,12 +294,37 @@ submenu opens to the left when there is no room on the right.
 The text `F2` in a menu entry is only a label: the status line is what makes the key
 work.  `kbF2` is declared in `Drivers`.
 
+### Terminal and background work: `TTerminal`
+
+[examples/tail.adb](../examples/tail.adb) follows a file: `./bin/examples/tail FILE`.
+
+```ada
+Log : constant PTerminal := NewTerminal (1, 1, 72, 18);
+--  from any task
+WriteLine (Log.all, "ready");
+```
+
+`OnCommand` may take as long as it needs: the screen keeps working.  A view that is already
+on screen is changed through procedures, which lock by themselves:
+
+```ada
+SetTitle (Window.all, "Done");
+AddItem (List.all, "another line");
+```
+
+To make several changes appear at once, put them between `Application.Lock` and
+`Application.Unlock`.  A task sends a command to `Run` with `PostCommand`.  A task that
+changes views must end before they are disposed of; only `TTerminal` may be written to
+after that.
+
 ## Without gprbuild
 
 With `gnatmake` (NetBSD: `pkgin install gcc14-gnat`, then add
 `/usr/pkg/gcc14-gnat/bin` to `PATH`), from your program's folder:
 
     mkdir -p obj bin
-    gcc -c ada-tv/src/backend/text/terminal.c -o obj/terminal.o
-    gnatmake -gnat2012 -gnatW8 -D obj -aIada-tv/src -aIada-tv/src/backend/text \
-        hello.adb -o bin/hello -largs $PWD/obj/terminal.o
+    gcc -c ada-tv/src/backend/curses/screen.c -o obj/screen.o
+    gnatmake -gnat2012 -gnatW8 -D obj -aIada-tv/src -aIada-tv/src/backend/curses \
+        hello.adb -o bin/hello -largs $PWD/obj/screen.o -lcurses -lterminfo
+
+On Linux, link with `-lncursesw -ltinfo` in place of `-lcurses -lterminfo`.

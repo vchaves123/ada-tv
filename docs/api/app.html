@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package App</h1>
 <p>TDeskTop and TApplication: screen, event loop and modal dialogs.</p><p>A program declares a TApplication, fills its menu bar and status line and calls Run.</p>
 <p class="meta">Source: <code>src/app.ads</code></p>
@@ -11,6 +11,10 @@
 <tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>The area between the menu bar and the status line, where windows live.</td></tr>
 <tr><td><code><a href="app.html#PDeskTop">PDeskTop</a></code></td><td>Reference to a desktop.</td></tr>
 <tr><td><code><a href="app.html#TApplication">TApplication</a></code></td><td>The whole program: desktop, menu bar and status line.</td></tr>
+<tr><td><code><a href="app.html#Idle">Idle</a></code></td><td>Called by the interface task when there is no event, and about every 100 ms while nothing happens.</td></tr>
+<tr><td><code><a href="app.html#PostCommand">PostCommand</a></code></td><td>Callable from any task: Run receives Command.</td></tr>
+<tr><td><code><a href="app.html#Lock">Lock</a></code></td><td>The interface runs in a task of its own and OnCommand in the caller of Run, so the screen keeps working while OnCommand is busy.</td></tr>
+<tr><td><code><a href="app.html#Unlock">Unlock</a></code></td><td>Ends a Lock and shows the changes.</td></tr>
 <tr><td><code><a href="app.html#Run">Run</a></code></td><td>Takes over the terminal and runs until cmQuit.</td></tr>
 <tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.</td></tr>
 <tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>Puts a window on the desktop and gives it the focus.</td></tr>
@@ -61,6 +65,26 @@ end record;</pre>
 <tr><td><code>Quit</code></td><td><code>Boolean := False</code></td><td>set to end Run</td></tr>
 </table>
 <h3>Subprograms</h3>
+<section class="item" id="Idle">
+<h4>Idle</h4>
+<pre>procedure Idle (Self : in out <a href="app.html#TApplication">TApplication</a>) is null;</pre>
+<p>Called by the interface task when there is no event, and about every 100 ms while nothing happens.  Override it for periodic work; keep it short.</p>
+</section>
+<section class="item" id="PostCommand">
+<h4>PostCommand</h4>
+<pre>procedure PostCommand (Self : in out <a href="app.html#TApplication">TApplication</a>; Command : Natural);</pre>
+<p>Callable from any task: Run receives Command.  While a dialog is open, cmOK, cmCancel and cmClose close it and other commands wait.</p>
+</section>
+<section class="item" id="Lock">
+<h4>Lock</h4>
+<pre>procedure Lock (Self : in out <a href="app.html#TApplication">TApplication</a>);</pre>
+<p>The interface runs in a task of its own and OnCommand in the caller of Run, so the screen keeps working while OnCommand is busy.  A handler that changes views already on screen does it between Lock and Unlock; Insert and ExecView lock by themselves, and a dialog not yet shown needs no lock.</p>
+</section>
+<section class="item" id="Unlock">
+<h4>Unlock</h4>
+<pre>procedure Unlock (Self : in out <a href="app.html#TApplication">TApplication</a>);</pre>
+<p>Ends a Lock and shows the changes.  Locks may be nested.</p>
+</section>
 <section class="item" id="Run">
 <h4>Run</h4>
 <pre>procedure Run

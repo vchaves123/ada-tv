@@ -26,11 +26,15 @@ package Outline is
    function NewNode (Text : Wide_Wide_String; Expanded : Boolean := False)
      return PNode;
 
-   --  Appends a child.  The parent becomes the owner of the child.
+   --  Appends a child.  The parent becomes the owner of the child.  This and the
+   --  other operations on nodes lock by themselves.
    procedure AddChild (Parent, Child : not null PNode);
 
    --  Label of the node.
    function GetText (Node : not null PNode) return Wide_Wide_String;
+
+   --  Replaces the label.
+   procedure SetText (Node : not null PNode; Text : Wide_Wide_String);
 
    --  True if the node has at least one child.
    function HasChildren (Node : not null PNode) return Boolean;
@@ -68,11 +72,13 @@ package Outline is
    function NewOutline (X, Y : Integer; Width, Height : Positive)
      return POutline;
 
-   --  Appends a node to the first level.  The outline becomes its owner.
+   --  Appends a node to the first level.  The outline becomes its owner.  Locks
+   --  by itself.
    procedure AddRoot (V : in out TOutline'Class; Node : not null PNode);
 
    --  Node under the cursor, or null when the outline is empty.  The node is
-   --  destroyed with the outline, so read it before disposing the dialog.
+   --  destroyed with the outline, so read it before disposing the dialog.  Locks
+   --  by itself.
    function FocusedNode (V : TOutline'Class) return PNode;
 
 end Outline;

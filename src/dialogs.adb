@@ -1,3 +1,5 @@
+with Locking;
+
 package body Dialogs is
 
    overriding procedure HandleEvent (D : in out TDialog; E : in out TEvent) is
@@ -42,7 +44,23 @@ package body Dialogs is
                               Text => To_Unbounded_Wide_Wide_String (Text));
    end NewStaticText;
 
+   procedure SetText (V : in out TStaticText'Class; Text : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.Text := To_Unbounded_Wide_Wide_String (Text);
+      V.Width := Text'Length;
+   end SetText;
+
+   function GetText (V : TStaticText'Class) return Wide_Wide_String is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return To_Wide_Wide_String (V.Text);
+   end GetText;
+
    --  TButton --------------------------------------------------------------
+
+   function ButtonWidth (Title : Wide_Wide_String) return Natural is
+     (Natural'Max (10, CStrLen (Title) + 5));
 
    overriding procedure Draw (V : in out TButton; P : TPainter) is
       T     : constant Wide_Wide_String := To_Wide_Wide_String (V.Title);
@@ -108,12 +126,19 @@ package body Dialogs is
      return PButton is
    begin
       return new TButton'(X => X, Y => Y,
-                          Width => Natural'Max (10, CStrLen (Title) + 5),
+                          Width => ButtonWidth (Title),
                           Height => 2,
                           Title => To_Unbounded_Wide_Wide_String (Title),
                           Command => Command, IsDefault => IsDefault,
                           Pressed => False);
    end NewButton;
+
+   procedure SetTitle (V : in out TButton'Class; Title : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.Title := To_Unbounded_Wide_Wide_String (Title);
+      V.Width := ButtonWidth (Title);
+   end SetTitle;
 
    --  TInputLine -----------------------------------------------------------
 
@@ -193,9 +218,13 @@ package body Dialogs is
    end NewInputLine;
 
    function GetData (V : TInputLine'Class) return Wide_Wide_String is
-     (To_Wide_Wide_String (V.Data));
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return To_Wide_Wide_String (V.Data);
+   end GetData;
 
    procedure SetData (V : in out TInputLine'Class; Data : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
       N : constant Natural := Natural'Min (Data'Length, V.MaxLen);
    begin
       V.Data := To_Unbounded_Wide_Wide_String
@@ -265,9 +294,13 @@ package body Dialogs is
    end Selectable;
 
    overriding function Mark (V : TCheckBoxes; Item : Positive) return Boolean is
-     ((V.Value / 2 ** (Item - 1)) mod 2 = 1);
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return (V.Value / 2 ** (Item - 1)) mod 2 = 1;
+   end Mark;
 
    overriding procedure Press (V : in out TCheckBoxes; Item : Positive) is
+      Hold : Locking.Guard (Changes => True);
    begin
       if V.Mark (Item) then
          V.Value := V.Value - 2 ** (Item - 1);
@@ -282,9 +315,13 @@ package body Dialogs is
 
    overriding function Mark (V : TRadioButtons; Item : Positive)
      return Boolean is
-     (V.Value = Item);
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return V.Value = Item;
+   end Mark;
 
    overriding procedure Press (V : in out TRadioButtons; Item : Positive) is
+      Hold : Locking.Guard (Changes => True);
    begin
       V.Value := Item;
    end Press;
@@ -310,7 +347,24 @@ package body Dialogs is
                                 Strings => Strings, Sel => 1, Value => 1);
    end NewRadioButtons;
 
-   function Selected (V : TRadioButtons'Class) return Positive is (V.Value);
+   function Selected (V : TRadioButtons'Class) return Positive is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return V.Value;
+   end Selected;
+
+   procedure SetMark (V : in out TCluster'Class; Item : Positive;
+                      Value : Boolean) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      if Item > Natural (V.Strings.Length) or else V.Mark (Item) = Value then
+         return;
+      end if;
+      --  only check boxes can be unmarked
+      if Value or else V in TCheckBoxes'Class then
+         V.Press (Item);
+      end if;
+   end SetMark;
 
    --  TListBox -------------------------------------------------------------
 
@@ -343,13 +397,14 @@ package body Dialogs is
       DrawScrollBar (P, V.Width - 1, V.Height, V.Item, N);
    end Draw;
 
-   procedure FocusItem (V : in out TListBox; I : Integer) is
+   procedure FocusItem (V : in out TListBox'Class; Item : Integer) is
+      Hold : Locking.Guard (Changes => True);
       N : constant Natural := Natural (V.List.Length);
    begin
       if N = 0 then
          return;
       end if;
-      V.Item := Integer'Max (1, Integer'Min (N, I));
+      V.Item := Integer'Max (1, Integer'Min (N, Item));
       if V.Item < V.TopItem then
          V.TopItem := V.Item;
       elsif V.Item >= V.TopItem + V.Height then
@@ -423,11 +478,49 @@ package body Dialogs is
                            Dragging => False);
    end NewListBox;
 
+   procedure NewList (V : in out TListBox'Class; List : StringVectors.Vector) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.List := List;
+      V.Item := 1;
+      V.TopItem := 1;
+      V.Marks.Clear;
+   end NewList;
+
+   procedure AddItem (V : in out TListBox'Class; Item : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.List.Append (Item);
+   end AddItem;
+
+   function FocusedItem (V : TListBox'Class) return Natural is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return (if V.List.Is_Empty then 0 else V.Item);
+   end FocusedItem;
+
+   function ItemText (V : TListBox'Class; Item : Positive)
+     return Wide_Wide_String is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return V.List (Item);
+   end ItemText;
+
+   function ItemCount (V : TListBox'Class) return Natural is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return Natural (V.List.Length);
+   end ItemCount;
+
    function IsSelected (V : TListBox'Class; Item : Positive) return Boolean is
-     (V.Marks.Contains (Item));
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return V.Marks.Contains (Item);
+   end IsSelected;
 
    procedure SetSelected (V : in out TListBox'Class; Item : Positive;
                           Value : Boolean) is
+      Hold : Locking.Guard (Changes => True);
    begin
       if Item > Natural (V.List.Length) then
          return;

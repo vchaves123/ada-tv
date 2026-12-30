@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menus - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Menus</h1>
 <p>TMenuBar and TStatusLine.</p><p>TApplication already has one of each; a program only adds entries to them.</p>
 <p class="meta">Source: <code>src/menus.ads</code></p>
@@ -106,7 +106,7 @@ end record;</pre>
 <section class="item" id="NewSubMenu">
 <h4>NewSubMenu</h4>
 <pre>procedure NewSubMenu (M : in out <a href="menus.html#TMenuBar">TMenuBar</a>; Name : Wide_Wide_String);</pre>
-<p>Appends a menu to the bar.</p>
+<p>Appends a menu to the bar.  This and the other operations that fill the menus and the status line lock by themselves.</p>
 </section>
 <section class="item" id="NewItem">
 <h4>NewItem</h4>

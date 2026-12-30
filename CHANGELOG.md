@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The interface runs in its own task, so the screen never waits for the program:
+  `Idle`, `PostCommand`, `Lock`/`Unlock` and `TTerminal`.
+- Procedures that lock by themselves to change views on screen (`SetTitle`, `SetText`,
+  `SetMark`, `NewList`, `AddItem`...).
+- NetBSD VGA console: mouse through `/dev/wsmouse`, line drawing without UTF-8, Alt and
+  Shift+Tab.
+- `examples/tail.adb`.
+
+### Changed
+
+- Screen and terminal handling now use curses (ncursesw on Linux) in place of the
+  library's own terminal code.  Programs build with `src/backend/curses` and link with
+  curses.
+- The `MODE` variable is gone; the demo is built in `bin/demo`.
+
 ## 0.1 (2026-12-29)
 
 First release.  A text mode UI library in Ada on the Turbo Vision model, with the

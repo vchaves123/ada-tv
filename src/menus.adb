@@ -1,5 +1,7 @@
 with Ada.Wide_Wide_Characters.Handling; use Ada.Wide_Wide_Characters.Handling;
 
+with Locking;
+
 package body Menus is
 
    function Name (M : TMenuBar; I : Positive) return Wide_Wide_String is
@@ -345,6 +347,7 @@ package body Menus is
    end HandleEvent;
 
    procedure NewSubMenu (M : in out TMenuBar; Name : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
    begin
       M.Building.Clear;
       M.SubMenus.Append ((Name  => To_Unbounded_Wide_Wide_String (Name),
@@ -374,6 +377,7 @@ package body Menus is
 
    procedure NewItem (M : in out TMenuBar; Name : Wide_Wide_String;
                       Command : Natural) is
+      Hold : Locking.Guard (Changes => True);
    begin
       Append_Item (M, (To_Unbounded_Wide_Wide_String (Name), Command, 0));
    end NewItem;
@@ -386,6 +390,7 @@ package body Menus is
    procedure BeginSubMenu (M : in out TMenuBar; Name : Wide_Wide_String) is
       Text  : constant Unbounded_Wide_Wide_String :=
         To_Unbounded_Wide_Wide_String (Name);
+      Hold : Locking.Guard (Changes => True);
       Index : constant Positive := Natural (M.Nested.Length) + 1;
    begin
       M.Nested.Append ((Name => Text, Items => MenuItemVectors.Empty_Vector));
@@ -394,6 +399,7 @@ package body Menus is
    end BeginSubMenu;
 
    procedure EndSubMenu (M : in out TMenuBar) is
+      Hold : Locking.Guard (Changes => True);
    begin
       if not M.Building.Is_Empty then
          M.Building.Delete_Last;
@@ -440,6 +446,7 @@ package body Menus is
                            Command : Natural; KeyCode : TKey := kbNoKey;
                            Alt : Boolean := False;
                            CharCode : Wide_Wide_Character := ' ') is
+      Hold : Locking.Guard (Changes => True);
    begin
       S.Items.Append ((To_Unbounded_Wide_Wide_String (Text), Alt, KeyCode,
                        To_Lower (CharCode), Command));

@@ -40,6 +40,12 @@ package Dialogs is
    --  Draws the text.
    overriding procedure Draw (V : in out TStaticText; P : TPainter);
 
+   --  Replaces the text; the width follows it.  Locks by itself.
+   procedure SetText (V : in out TStaticText'Class; Text : Wide_Wide_String);
+
+   --  Text shown.
+   function GetText (V : TStaticText'Class) return Wide_Wide_String;
+
    --  Creates a text as wide as Text.
    function NewStaticText (X, Y : Integer; Text : Wide_Wide_String)
      return PStaticText;
@@ -64,6 +70,9 @@ package Dialogs is
 
    --  Always True.
    overriding function Selectable (V : TButton) return Boolean;
+
+   --  Replaces the label; the width follows it.  Locks by itself.
+   procedure SetTitle (V : in out TButton'Class; Title : Wide_Wide_String);
 
    --  Creates a button.  Its width follows the title, with at least 10 columns,
    --  and it takes 2 rows.
@@ -98,10 +107,11 @@ package Dialogs is
                           MaxLen : Positive := 255; Password : Boolean := False)
      return PInputLine;
 
-   --  Contents of the input line.
+   --  Contents of the input line.  Locks by itself.
    function GetData (V : TInputLine'Class) return Wide_Wide_String;
 
    --  Replaces the contents, cut at MaxLen, and puts the cursor at the end.
+   --  Locks by itself.
    procedure SetData (V : in out TInputLine'Class; Data : Wide_Wide_String);
 
    --  Base of TCheckBoxes and TRadioButtons: a column of items, one per row.
@@ -129,6 +139,12 @@ package Dialogs is
 
    --  Always True.
    overriding function Selectable (V : TCluster) return Boolean;
+
+   --  Checks or unchecks an item from the program.  For radio buttons, True
+   --  chooses the item and False does nothing.  Items out of range are ignored.
+   --  Locks by itself, as do Mark and Press.
+   procedure SetMark (V : in out TCluster'Class; Item : Positive;
+                      Value : Boolean);
 
    --  Independent options, up to 30 items.  Value has one bit per item.
    type TCheckBoxes is new TCluster with null record;
@@ -171,7 +187,7 @@ package Dialogs is
                              Strings : StringVectors.Vector)
      return PRadioButtons;
 
-   --  Index of the chosen item, starting at 1.
+   --  Index of the chosen item, starting at 1.  Locks by itself.
    function Selected (V : TRadioButtons'Class) return Positive;
 
    --  Set of item indexes.
@@ -204,6 +220,26 @@ package Dialogs is
    function NewListBox (X, Y : Integer; Width, Height : Positive;
                         List : StringVectors.Vector;
                         Multiple : Boolean := False) return PListBox;
+
+   --  Replaces all the items, unmarked, and goes to the first one.  This and the
+   --  operations below lock by themselves.
+   procedure NewList (V : in out TListBox'Class; List : StringVectors.Vector);
+
+   --  Appends an item.
+   procedure AddItem (V : in out TListBox'Class; Item : Wide_Wide_String);
+
+   --  Moves the cursor to an item, kept inside the list, and shows it.
+   procedure FocusItem (V : in out TListBox'Class; Item : Integer);
+
+   --  Item under the cursor, 0 if the list is empty.
+   function FocusedItem (V : TListBox'Class) return Natural;
+
+   --  Text of an item from 1 to ItemCount.
+   function ItemText (V : TListBox'Class; Item : Positive)
+     return Wide_Wide_String;
+
+   --  Number of items.
+   function ItemCount (V : TListBox'Class) return Natural;
 
    --  True if the item of a multiple selection list is marked.
    function IsSelected (V : TListBox'Class; Item : Positive) return Boolean;

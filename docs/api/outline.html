@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outline - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Outline</h1>
 <p>TOutline: a tree of TNode whose branches open and close.</p>
 <p class="meta">Source: <code>src/outline.ads</code></p>
@@ -14,6 +14,7 @@
 <tr><td><code><a href="outline.html#NewNode">NewNode</a></code></td><td>Creates a node without children.</td></tr>
 <tr><td><code><a href="outline.html#AddChild">AddChild</a></code></td><td>Appends a child.</td></tr>
 <tr><td><code><a href="outline.html#GetText">GetText</a></code></td><td>Label of the node.</td></tr>
+<tr><td><code><a href="outline.html#SetText">SetText</a></code></td><td>Replaces the label.</td></tr>
 <tr><td><code><a href="outline.html#HasChildren">HasChildren</a></code></td><td>True if the node has at least one child.</td></tr>
 <tr><td><code><a href="outline.html#Expand">Expand</a></code></td><td>Opens the node, or closes it with Expanded =&gt; False.</td></tr>
 <tr><td><code><a href="outline.html#TOutline">TOutline</a></code></td><td>The tree view.</td></tr>
@@ -62,12 +63,17 @@ end record;</pre>
 <section class="item" id="AddChild">
 <h4>AddChild</h4>
 <pre>procedure AddChild (Parent, Child : not null <a href="outline.html#PNode">PNode</a>);</pre>
-<p>Appends a child.  The parent becomes the owner of the child.</p>
+<p>Appends a child.  The parent becomes the owner of the child.  This and the other operations on nodes lock by themselves.</p>
 </section>
 <section class="item" id="GetText">
 <h4>GetText</h4>
 <pre>function GetText (Node : not null <a href="outline.html#PNode">PNode</a>) return Wide_Wide_String;</pre>
 <p>Label of the node.</p>
+</section>
+<section class="item" id="SetText">
+<h4>SetText</h4>
+<pre>procedure SetText (Node : not null <a href="outline.html#PNode">PNode</a>; Text : Wide_Wide_String);</pre>
+<p>Replaces the label.</p>
 </section>
 <section class="item" id="HasChildren">
 <h4>HasChildren</h4>
@@ -131,12 +137,12 @@ end record;</pre>
 <section class="item" id="AddRoot">
 <h4>AddRoot</h4>
 <pre>procedure AddRoot (V : in out <a href="outline.html#TOutline">TOutline</a>'Class; Node : not null <a href="outline.html#PNode">PNode</a>);</pre>
-<p>Appends a node to the first level.  The outline becomes its owner.</p>
+<p>Appends a node to the first level.  The outline becomes its owner.  Locks by itself.</p>
 </section>
 <section class="item" id="FocusedNode">
 <h4>FocusedNode</h4>
 <pre>function FocusedNode (V : <a href="outline.html#TOutline">TOutline</a>'Class) return <a href="outline.html#PNode">PNode</a>;</pre>
-<p>Node under the cursor, or null when the outline is empty.  The node is destroyed with the outline, so read it before disposing the dialog.</p>
+<p>Node under the cursor, or null when the outline is empty.  The node is destroyed with the outline, so read it before disposing the dialog.  Locks by itself.</p>
 </section>
 <p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>

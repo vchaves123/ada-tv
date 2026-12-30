@@ -244,6 +244,8 @@ procedure Docgen is
                end if;
             elsif Length (Code) = 0 and then Starts (Part, "end ") then
                exit;
+            elsif Length (Code) = 0 and then Starts (Part, "pragma ") then
+               Pending := Null_Unbounded_String;   --  not a declaration
             else
                Append (Code,
                        (if Starts (Line, "   ")

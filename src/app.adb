@@ -1,4 +1,163 @@
+with Ada.Containers.Vectors;
+with Ada.Exceptions;          use Ada.Exceptions;
+with Locking;
+
+--  Run starts an interface task, the only one that reads the keyboard and draws.
+--  The task that called Run runs OnCommand, taking commands from a queue, so the
+--  screen keeps working while a handler is busy.  Views are shared between the
+--  two under one lock, held by the interface task except while it waits.
 package body App is
+
+   procedure Lock (Self : in out TApplication) is
+      pragma Unreferenced (Self);
+   begin
+      Locking.Lock;
+   end Lock;
+
+   procedure Unlock (Self : in out TApplication) is
+      pragma Unreferenced (Self);
+   begin
+      Locking.Changed;
+      Locking.Unlock;
+   end Unlock;
+
+   --  A command waiting for the program's task.  Those from the screen carry the
+   --  dialog that was open.
+   type TQueued is record
+      Command : Natural;
+      Dialog  : PDialog;
+      Posted  : Boolean;
+   end record;
+
+   package CommandVectors is new Ada.Containers.Vectors (Positive, TQueued);
+
+   protected Commands is
+      procedure Put (Item : TQueued);
+
+      --  Takes the next command for Dialog (null for Run), 0 if none.
+      procedure Take (Dialog : PDialog; Command : out Natural);
+
+      --  While the interface task runs a dialog, Run takes nothing.
+      procedure Hold;
+      procedure Resume (Dialog : PDialog);
+
+      --  Returns after a Put or a Stop.
+      entry Wait;
+
+      --  Ends the interface task, or says that it failed.
+      procedure Stop;
+      procedure Fail (Error : Exception_Occurrence);
+      procedure Reset;
+      function Stopping return Boolean;
+      function Failed return Boolean;
+      procedure Raise_Failure;
+   private
+      Queue   : CommandVectors.Vector;
+      News    : Boolean := False;
+      Stopped : Boolean := False;
+      Broken  : Boolean := False;
+      Failure : Exception_Occurrence;
+      Held    : Natural := 0;       --  dialogs run by the interface task
+   end Commands;
+
+   protected body Commands is
+
+      procedure Put (Item : TQueued) is
+      begin
+         Queue.Append (Item);
+         News := True;
+      end Put;
+
+      --  A dialog takes what closes it; what was chosen in it and does not is
+      --  dropped, and the rest waits for Run.
+      procedure Take (Dialog : PDialog; Command : out Natural) is
+         I : Positive := 1;
+      begin
+         Command := 0;
+         News := False;
+         if Dialog = null and then Held > 0 then
+            return;
+         end if;
+         while I <= Natural (Queue.Length) loop
+            declare
+               Item : constant TQueued := Queue (I);
+            begin
+               --  Run never takes what was chosen in a dialog
+               if (Dialog = null and then Item.Dialog = null)
+                 or else (Item.Command in cmOK | cmCancel | cmClose
+                          and then (Item.Posted or else Item.Dialog = Dialog))
+               then
+                  Command := Item.Command;
+                  Queue.Delete (I);
+                  return;
+               elsif not Item.Posted and then Item.Dialog = Dialog then
+                  Queue.Delete (I);
+               else
+                  I := I + 1;
+               end if;
+            end;
+         end loop;
+      end Take;
+
+      procedure Hold is
+      begin
+         Held := Held + 1;
+      end Hold;
+
+      --  also drops what is left of the dialog, and wakes Run
+      procedure Resume (Dialog : PDialog) is
+      begin
+         for I in reverse 1 .. Natural (Queue.Length) loop
+            if Queue (I).Dialog = Dialog then
+               Queue.Delete (I);
+            end if;
+         end loop;
+         Held := Held - 1;
+         News := True;
+      end Resume;
+
+      entry Wait when News or Broken is
+      begin
+         News := False;
+      end Wait;
+
+      procedure Stop is
+      begin
+         Stopped := True;
+      end Stop;
+
+      procedure Fail (Error : Exception_Occurrence) is
+      begin
+         Save_Occurrence (Failure, Error);
+         Broken := True;
+      end Fail;
+
+      procedure Reset is
+      begin
+         Queue.Clear;
+         News := False;
+         Stopped := False;
+         Broken := False;
+         Held := 0;
+      end Reset;
+
+      function Stopping return Boolean is (Stopped);
+      function Failed return Boolean is (Broken);
+
+      procedure Raise_Failure is
+      begin
+         Reraise_Occurrence (Failure);
+      end Raise_Failure;
+
+   end Commands;
+
+   procedure PostCommand (Self : in out TApplication; Command : Natural) is
+      pragma Unreferenced (Self);
+   begin
+      if Command /= 0 then
+         Commands.Put ((Command, null, True));
+      end if;
+   end PostCommand;
 
    overriding procedure Draw (D : in out TDeskTop; P : TPainter) is
    begin
@@ -125,36 +284,75 @@ package body App is
       end if;
    end Dispatch;
 
-   function NextEvent (Self : in out TApplication'Class) return TEvent is
+   --  One turn of the interface: draws, waits for an event without the lock and
+   --  dispatches it.  Called with the lock held once or more.
+   procedure Step (Self : in out TApplication'Class) is
+      E     : TEvent;
+      Depth : Natural;
    begin
       Redraw (Self);
-      return E : TEvent := GetEvent do
+      Locking.Drop (Depth);
+      E := GetEvent;
+      Locking.Restore (Depth);
+      if E.What = evNothing then
+         Self.Idle;
+      else
          Dispatch (Self, E);
-      end return;
-   end NextEvent;
+         if E.What = evCommand and then E.Command /= 0 then
+            Commands.Put ((E.Command, Self.Modal, False));
+         end if;
+      end if;
+   end Step;
 
    function ExecView (Self : in out TApplication'Class;
                       D    : not null PDialog) return Natural is
-      Previous : constant PDialog := Self.Modal;
-      E        : TEvent;
+      Previous : PDialog;
+      Command  : Natural;
+      Depth    : Natural := 0;
+      In_Interface : constant Boolean := Locking.In_Interface;
    begin
+      Self.Lock;
+      Previous := Self.Modal;
       Insert (Self.DeskTop, D);
       Self.DeskTop.Current := PView (D);
       Self.Modal := D;
+      if In_Interface then
+         Commands.Hold;
+      else
+         --  even if the caller had locked, the interface must go on
+         Locking.Drop (Depth);
+         Wake;
+      end if;
       loop
-         E := NextEvent (Self);
-         exit when E.What = evCommand
-           and then E.Command in cmOK | cmCancel | cmClose;
+         Commands.Take (D, Command);
+         exit when Command /= 0;
+         if In_Interface then
+            --  called from Idle or from a view: this task runs the dialog
+            Step (Self);
+         else
+            Commands.Wait;
+            if Commands.Failed then
+               Commands.Raise_Failure;
+            end if;
+         end if;
       end loop;
+      if In_Interface then
+         Commands.Resume (D);
+      else
+         Locking.Restore (Depth);
+      end if;
       Self.Modal := Previous;
       Delete (Self.DeskTop, D);
-      return E.Command;
+      Self.Unlock;
+      return Command;
    end ExecView;
 
    procedure Insert (Self : in out TApplication'Class; W : access TView'Class) is
    begin
+      Self.Lock;
       Insert (Self.DeskTop, W);
       Self.DeskTop.Current := PView (W);
+      Self.Unlock;
    end Insert;
 
    procedure Dispose (D : in out PDialog) is
@@ -169,33 +367,81 @@ package body App is
       OnCommand : not null access procedure
                     (Self : in out TApplication'Class; Command : Natural))
    is
-      E : TEvent;
+      --  Handles one command of Run, with the lock released in OnCommand.
+      procedure Obey (Command : Natural) is
+         Depth : Natural;
+      begin
+         case Command is
+            when cmQuit => Self.Quit := True;
+            when cmClose =>
+               Self.Lock;
+               if Self.DeskTop.Current /= null then
+                  declare
+                     W : PView := Self.DeskTop.Current;
+                  begin
+                     Delete (Self.DeskTop, W);
+                     Dispose (W);
+                  end;
+               end if;
+               Self.Unlock;
+            when others =>
+               OnCommand (Self, Command);
+               Locking.Drop (Depth);   --  a Lock left behind
+               Wake;
+         end case;
+      end Obey;
+
    begin
       InitVideo;
       Layout (Self);
-      while not Self.Quit loop
-         E := NextEvent (Self);
-         if E.What = evCommand then
-            case E.Command is
-               when 0 => null;
-               when cmQuit => Self.Quit := True;
-               when cmClose =>
-                  if Self.DeskTop.Current /= null then
-                     declare
-                        W : PView := Self.DeskTop.Current;
-                     begin
-                        Delete (Self.DeskTop, W);
-                        Dispose (W);
-                     end;
-                  end if;
-               when others => OnCommand (Self, E.Command);
-            end case;
-         end if;
-      end loop;
+      Commands.Reset;
+      declare
+         task Interface_Task;
+
+         task body Interface_Task is
+            Depth : Natural;
+         begin
+            Locking.Set_Interface;
+            Locking.Lock;
+            while not Commands.Stopping loop
+               Step (Self);
+            end loop;
+            Locking.Drop (Depth);
+         exception
+            when Error : others =>
+               Locking.Drop (Depth);
+               Commands.Fail (Error);
+         end Interface_Task;
+
+         Command : Natural;
+         Depth   : Natural;
+      begin
+         while not Self.Quit loop
+            Commands.Take (null, Command);
+            if Command /= 0 then
+               Obey (Command);
+            else
+               Commands.Wait;
+               if Commands.Failed then
+                  Commands.Raise_Failure;
+               end if;
+            end if;
+         end loop;
+         Commands.Stop;
+         Wake;
+      exception
+         when others =>
+            Locking.Drop (Depth);
+            Commands.Stop;
+            Wake;
+            raise;
+      end;   --  waits for the interface task
+      Locking.Clear_Interface;
       Self.DeskTop.Done;
       DoneVideo;
    exception
       when others =>
+         Locking.Clear_Interface;
          DoneVideo;
          raise;
    end Run;

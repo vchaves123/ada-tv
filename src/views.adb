@@ -1,5 +1,6 @@
 with Ada.Unchecked_Deallocation;
 with Ada.Wide_Wide_Characters.Handling; use Ada.Wide_Wide_Characters.Handling;
+with Locking;
 
 package body Views is
 
@@ -147,6 +148,7 @@ package body Views is
 
    procedure Insert (G : in out TGroup'Class; Child : access TView'Class) is
       F : constant PView := PView (Child);
+      Hold : Locking.Guard (Changes => True);
    begin
       G.Children.Append (F);
       if G.Current = null and then F.Selectable then
@@ -156,12 +158,15 @@ package body Views is
 
    procedure Delete (G : in out TGroup'Class; Child : access TView'Class) is
       F : constant PView := PView (Child);
-      I : constant ViewVectors.Extended_Index := G.Children.Find_Index (F);
+      Hold : Locking.Guard (Changes => False);
+      I : ViewVectors.Extended_Index;
    begin
+      I := G.Children.Find_Index (F);
       if I = ViewVectors.No_Index then
          return;
       end if;
       G.Children.Delete (I);
+      Locking.Changed;
       if G.Capture = F then
          G.Capture := null;
       end if;
@@ -306,6 +311,18 @@ package body Views is
    end HandleEvent;
 
    --  TWindow --------------------------------------------------------------
+
+   procedure SetTitle (W : in out TWindow'Class; Title : Wide_Wide_String) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      W.Title := To_Unbounded_Wide_Wide_String (Title);
+   end SetTitle;
+
+   function GetTitle (W : TWindow'Class) return Wide_Wide_String is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return To_Wide_Wide_String (W.Title);
+   end GetTitle;
 
    overriding procedure Draw (W : in out TWindow; P : TPainter) is
       T     : constant Wide_Wide_String :=

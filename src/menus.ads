@@ -47,7 +47,8 @@ package Menus is
    --  Opens, navigates and closes menus; turns a choice into an evCommand.
    overriding procedure HandleEvent (M : in out TMenuBar; E : in out TEvent);
 
-   --  Appends a menu to the bar.
+   --  Appends a menu to the bar.  This and the other operations that fill the
+   --  menus and the status line lock by themselves.
    procedure NewSubMenu (M : in out TMenuBar; Name : Wide_Wide_String);
 
    --  Appends an entry to the menu being filled: the last one created by

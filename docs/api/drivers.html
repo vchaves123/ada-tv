@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drivers - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Drivers</h1>
 <p>Contract between the objects and the backend.  Coordinates are in cells, starting at 0.</p><p>Programs normally use only the types declared here; the subprograms are called by App.</p>
 <p class="meta">Source: <code>src/drivers.ads</code></p>
@@ -19,6 +19,7 @@
 <tr><td><code><a href="drivers.html#PutChar">PutChar</a></code></td><td>Puts one character in the screen buffer.</td></tr>
 <tr><td><code><a href="drivers.html#UpdateScreen">UpdateScreen</a></code></td><td>Sends to the terminal the cells that changed since the last call.</td></tr>
 <tr><td><code><a href="drivers.html#GetEvent">GetEvent</a></code></td><td>Waits for the next event.</td></tr>
+<tr><td><code><a href="drivers.html#Wake">Wake</a></code></td><td>Callable from any task: makes GetEvent return now.</td></tr>
 </table>
 <h2>Simple types and instances</h2>
 <section class="item" id="TColor">
@@ -108,6 +109,11 @@ end record;</pre>
 <section class="item" id="GetEvent">
 <h4>GetEvent</h4>
 <pre>function GetEvent return <a href="drivers.html#TEvent">TEvent</a>;</pre>
-<p>Waits for the next event.  Raises Program_Error if the terminal closes.</p>
+<p>Waits for the next event.  Returns evNothing after a call to Wake, and about every 100 ms without events.  Raises Program_Error if the terminal closes.</p>
+</section>
+<section class="item" id="Wake">
+<h4>Wake</h4>
+<pre>procedure Wake;</pre>
+<p>Callable from any task: makes GetEvent return now.</p>
 </section>
 </main></body></html>
