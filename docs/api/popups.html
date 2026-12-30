@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popups - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
+<h1>Package Popups</h1>
+<p>TMenuPopup: a menu that opens anywhere, such as the context menu of a right click.</p><p>The application receives cmContext when the right button is pressed (see App.ContextX); answer it with App.Popup.</p>
+<p class="meta">Source: <code>src/popups.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="popups.html#TMenuPopup">TMenuPopup</a></code></td><td>A box of entries.</td></tr>
+<tr><td><code><a href="popups.html#PMenuPopup">PMenuPopup</a></code></td><td>Reference to a popup menu.</td></tr>
+<tr><td><code><a href="popups.html#NewMenuPopup">NewMenuPopup</a></code></td><td>Creates an empty menu.</td></tr>
+<tr><td><code><a href="popups.html#NewItem">NewItem</a></code></td><td>Appends an entry; the menu grows to fit.</td></tr>
+<tr><td><code><a href="popups.html#Chosen">Chosen</a></code></td><td>Command of the entry chosen, or 0.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PMenuPopup">
+<h4>PMenuPopup</h4>
+<pre>type <a href="popups.html#PMenuPopup">PMenuPopup</a> is access all <a href="popups.html#TMenuPopup">TMenuPopup</a>'Class;</pre>
+<p>Reference to a popup menu.</p>
+</section>
+<article id="TMenuPopup">
+<h2>TMenuPopup</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <a href="views.html#TWindow">TWindow</a> &rsaquo; <a href="dialogs.html#TDialog">TDialog</a> &rsaquo; <b>TMenuPopup</b></p>
+<p>A box of entries.  Up, Down, Enter, the marked letter or a click choose; Esc or a click outside close it.</p>
+<pre>type <a href="popups.html#TMenuPopup">TMenuPopup</a> is new <a href="dialogs.html#TDialog">TDialog</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewMenuPopup">
+<h4>NewMenuPopup</h4>
+<pre>function NewMenuPopup return <a href="popups.html#PMenuPopup">PMenuPopup</a>;</pre>
+<p>Creates an empty menu.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="NewItem">
+<h4>NewItem</h4>
+<pre>procedure NewItem (M : in out <a href="popups.html#TMenuPopup">TMenuPopup</a>'Class; Name : Wide_Wide_String;
+                   Command : Natural);</pre>
+<p>Appends an entry; the menu grows to fit.</p>
+</section>
+<section class="item" id="Chosen">
+<h4>Chosen</h4>
+<pre>function Chosen (M : <a href="popups.html#TMenuPopup">TMenuPopup</a>'Class) return Natural;</pre>
+<p>Command of the entry chosen, or 0.</p>
+</section>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (D : in out <a href="popups.html#TMenuPopup">TMenuPopup</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the box and the entries.</p>
+<p class="meta">Overrides <a href="dialogs.html#Draw">Draw</a> of <a href="dialogs.html#TDialog">TDialog</a>.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (D : in out <a href="popups.html#TMenuPopup">TMenuPopup</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Moves and chooses.</p>
+<p class="meta">Overrides <a href="dialogs.html#HandleEvent">HandleEvent</a> of <a href="dialogs.html#TDialog">TDialog</a>.</p>
+</section>
+<section class="item" id="ClosesOutside">
+<h4>ClosesOutside</h4>
+<pre>overriding function ClosesOutside (D : <a href="popups.html#TMenuPopup">TMenuPopup</a>) return Boolean;</pre>
+<p>Always True.</p>
+<p class="meta">Overrides <a href="dialogs.html#ClosesOutside">ClosesOutside</a> of <a href="dialogs.html#TDialog">TDialog</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="dialogs.html#TDialog">TDialog</a>: <a href="dialogs.html#Valid">Valid</a>, <a href="dialogs.html#SetError">SetError</a>, <a href="dialogs.html#Closed">Closed</a>, <a href="dialogs.html#RequestPopup">RequestPopup</a></p>
+<p class="meta">Inherited from <a href="views.html#TWindow">TWindow</a>: <a href="views.html#SetFlags">SetFlags</a>, <a href="views.html#HasFlag">HasFlag</a>, <a href="views.html#IsZoomed">IsZoomed</a>, <a href="views.html#Number">Number</a>, <a href="views.html#SetNumber">SetNumber</a>, <a href="views.html#Locate">Locate</a>, <a href="views.html#Zoom">Zoom</a>, <a href="views.html#StartResize">StartResize</a>, <a href="views.html#EndResize">EndResize</a>, <a href="views.html#SetTitle">SetTitle</a>, <a href="views.html#GetTitle">GetTitle</a>, <a href="views.html#Selectable-3">Selectable</a></p>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+</main></body></html>

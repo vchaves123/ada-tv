@@ -1,5 +1,6 @@
 with Ada.Containers.Vectors;
 with Ada.Exceptions;          use Ada.Exceptions;
+with Help;                    use Help;
 with Locking;
 
 --  Run starts an interface task, the only one that reads the keyboard and draws.
@@ -174,6 +175,10 @@ package body App is
       TGroup (D).Draw (P);
    end Draw;
 
+   --  A window of the desktop that takes a number and can be arranged.
+   function Is_Plain_Window (V : PView) return Boolean is
+     (V.all in TWindow'Class and then V.all not in TDialog'Class);
+
    overriding procedure HandleEvent (D : in out TDeskTop; E : in out TEvent) is
       --  leaving a window ends its move or resize
       procedure Leave is
@@ -183,6 +188,31 @@ package body App is
          end if;
       end Leave;
    begin
+      if E.What = evKeyDown and then E.Alt and then E.CharCode in '1' .. '9'
+      then
+         declare
+            Wanted : constant Natural :=
+              Wide_Wide_Character'Pos (E.CharCode)
+              - Wide_Wide_Character'Pos ('0');
+            Target : PView;
+         begin
+            for I in 1 .. D.ChildCount loop
+               if Is_Plain_Window (D.Child (I))
+                 and then TWindow'Class (D.Child (I).all).Number = Wanted
+               then
+                  Target := D.Child (I);
+               end if;
+            end loop;
+            if Target /= null then
+               if Target /= D.Current then
+                  Leave;
+                  D.MakeFirst (Target);
+               end if;
+               E.What := evNothing;
+               return;
+            end if;
+         end;
+      end if;
       if E.What = evMouseDown then
          declare
             Target : PView;
@@ -231,13 +261,112 @@ package body App is
       Self.Status.SetBounds (0, ScreenHeight - 1, ScreenWidth, 1);
    end Layout;
 
-   --  cmZoom and cmResize, for the dialog or the current window.
+   --  Gives the lowest free number to each window that has none.
+   procedure Number_Windows (Desk : in out TDeskTop) is
+      Used : array (1 .. 9) of Boolean := (others => False);
+   begin
+      for I in 1 .. Desk.ChildCount loop
+         if Is_Plain_Window (Desk.Child (I)) then
+            declare
+               N : constant Natural :=
+                 TWindow'Class (Desk.Child (I).all).Number;
+            begin
+               if N in Used'Range then
+                  Used (N) := True;
+               end if;
+            end;
+         end if;
+      end loop;
+      for I in 1 .. Desk.ChildCount loop
+         if Is_Plain_Window (Desk.Child (I))
+           and then TWindow'Class (Desk.Child (I).all).Number = 0
+         then
+            for N in Used'Range loop
+               if not Used (N) then
+                  Used (N) := True;
+                  TWindow'Class (Desk.Child (I).all).SetNumber (N);
+                  exit;
+               end if;
+            end loop;
+         end if;
+      end loop;
+   end Number_Windows;
+
+   --  cmTile and cmCascade, for the windows that can move and grow.
+   procedure Arrange (Desk : in out TDeskTop; Command : Natural) is
+      List  : array (1 .. Desk.ChildCount) of PWindow;
+      Count : Natural := 0;
+      Wide  : constant Natural := Desk.Width;
+      High  : constant Natural := Desk.Height;
+      Cols  : Positive := 1;
+   begin
+      for I in 1 .. Desk.ChildCount loop
+         if Is_Plain_Window (Desk.Child (I)) then
+            declare
+               W : constant PWindow :=
+                 TWindow'Class (Desk.Child (I).all)'Unchecked_Access;
+            begin
+               if W.HasFlag (wfMove) and then W.HasFlag (wfGrow) then
+                  if W.IsZoomed then
+                     W.Zoom (Wide, High);
+                  end if;
+                  Count := Count + 1;
+                  List (Count) := W;
+               end if;
+            end;
+         end if;
+      end loop;
+      if Count = 0 then
+         return;
+      end if;
+      if Command = cmCascade then
+         for I in 1 .. Count loop
+            List (I).Locate (I - 1, I - 1,
+                             Wide - (Count - 1), High - (Count - 1));
+         end loop;
+         return;
+      end if;
+      while Cols * Cols < Count loop
+         Cols := Cols + 1;
+      end loop;
+      declare
+         --  the first columns get one window less when the count is uneven
+         Rows  : constant Positive := (Count + Cols - 1) / Cols;
+         Short : constant Natural := Cols * Rows - Count;
+         Next  : Positive := 1;
+      begin
+         for C in 0 .. Cols - 1 loop
+            declare
+               Here : constant Positive :=
+                 (if C < Short then Rows - 1 else Rows);
+               Left : constant Natural := C * Wide / Cols;
+            begin
+               for R in 0 .. Here - 1 loop
+                  List (Next).Locate
+                    (Left, R * High / Here,
+                     (C + 1) * Wide / Cols - Left,
+                     (R + 1) * High / Here - R * High / Here);
+                  Next := Next + 1;
+               end loop;
+            end;
+         end loop;
+      end;
+   end Arrange;
+
+   --  cmZoom and cmResize, for the dialog or the current window; cmTile and
+   --  cmCascade, for the desktop.
    procedure Window_Command (Self    : in out TApplication'Class;
                              Command : Natural) is
       V : constant PView :=
         (if Self.Modal /= null then PView (Self.Modal)
          else Self.Desk.Current);
    begin
+      if Command in cmTile | cmCascade then
+         if Self.Modal = null then
+            Arrange (Self.Desk, Command);
+         end if;
+         return;
+      end if;
       if V = null or else V.all not in TWindow'Class then
          return;
       end if;
@@ -253,6 +382,7 @@ package body App is
       Base : constant TPainter := ScreenPainter;
       P    : TPainter := Base;
    begin
+      Number_Windows (Self.Desk);
       P.Y0 := 1;
       P.Top := 1;
       P.Bottom := ScreenHeight - 1;
@@ -264,6 +394,32 @@ package body App is
       UpdateScreen;
    end Redraw;
 
+   --  Topic of the innermost focused view that has one.
+   function Focused_Topic (Self : in out TApplication'Class) return Natural is
+      V     : PView := (if Self.Modal /= null then PView (Self.Modal)
+                        else Self.Desk.Current);
+      Topic : Natural := 0;
+   begin
+      while V /= null loop
+         if V.HelpCtx /= 0 then
+            Topic := V.HelpCtx;
+         end if;
+         exit when V.all not in TGroup'Class;
+         V := TGroup'Class (V.all).Current;
+      end loop;
+      return Topic;
+   end Focused_Topic;
+
+   --  Asks for the help window, unless it is already on top.
+   procedure Show_Help (Self : in out TApplication'Class) is
+   begin
+      if Help.Available and then
+        (Self.Modal = null or else Self.Modal.all not in THelpWindow'Class)
+      then
+         RequestPopup (PDialog (NewHelpWindow (Focused_Topic (Self))));
+      end if;
+   end Show_Help;
+
    --  Takes the event to whoever must handle it; it may come back as a command.
    procedure Dispatch (Self : in out TApplication'Class; E : in out TEvent) is
       Mouse : constant Boolean :=
@@ -274,17 +430,38 @@ package body App is
          return;
       end if;
 
+      --  no view sees the right button
+      if E.What = evMouseDown and then E.Right then
+         if Self.Modal = null and then not Self.Bar.IsOpen then
+            Self.Click_X := Natural'Max (0, E.X);
+            Self.Click_Y := Natural'Max (0, E.Y);
+            E := (What => evCommand, Command => cmContext, others => <>);
+         else
+            E.What := evNothing;
+         end if;
+         return;
+      end if;
+
       if Self.Modal /= null then
          if Mouse then
             E.Y := E.Y - Self.Desk.Y;
             --  clicks outside the dialog are ignored
             if E.What in evMouseDown | evMouseWheel
               and then not Self.Modal.Contains (E.X, E.Y)
+              and then not (E.What = evMouseDown
+                            and then Self.Modal.ClosesOutside)
             then
                return;
             end if;
             E.X := E.X - Self.Modal.X;
             E.Y := E.Y - Self.Modal.Y;
+         end if;
+         if E.What = evMouseDown and then Self.Modal.ClosesOutside
+           and then (E.X not in 0 .. Self.Modal.Width - 1
+                     or else E.Y not in 0 .. Self.Modal.Height - 1)
+         then
+            E := (What => evCommand, Command => cmCancel, others => <>);
+            return;
          end if;
          Self.Modal.HandleEvent (E);
          Self.Modal.MoveTo
@@ -327,7 +504,32 @@ package body App is
          Self.Idle;
       else
          Dispatch (Self, E);
-         if E.What = evCommand and then E.Command in cmZoom | cmResize then
+         --  F1 that no view used
+         if E.What = evKeyDown and then E.KeyCode = kbF1 then
+            E := (What => evCommand, Command => cmHelp, others => <>);
+         end if;
+         if E.What = evCommand and then E.Command = cmHelp
+           and then CommandEnabled (cmHelp)
+         then
+            Show_Help (Self);
+            E.What := evNothing;
+         end if;
+         declare
+            --  a list asked for by a control
+            Popup : PDialog := TakePopup;
+         begin
+            if Popup /= null then
+               Popup.MoveTo (Popup.X, Popup.Y - Self.Desk.Y);
+               Self.PostCommand
+                 (Popup.Closed (Self.ExecView (Popup)));
+               Dispose (Popup);
+            end if;
+         end;
+         if E.What = evCommand and then not CommandEnabled (E.Command) then
+            null;
+         elsif E.What = evCommand
+           and then E.Command in cmZoom | cmResize | cmTile | cmCascade
+         then
             Window_Command (Self, E.Command);
          elsif E.What = evCommand and then E.Command /= 0 then
             Commands.Put ((E.Command, Self.Modal, False));
@@ -356,8 +558,16 @@ package body App is
       end if;
       loop
          Commands.Take (D, Command);
-         exit when Command /= 0;
-         if In_Interface then
+         if Command /= 0 then
+            declare
+               Accepted : Boolean;
+            begin
+               Self.Lock;
+               Accepted := D.Valid (Command);
+               Self.Unlock;
+               exit when Accepted;
+            end;
+         elsif In_Interface then
             --  called from Idle or from a view: this task runs the dialog
             Step (Self);
          else
@@ -377,6 +587,27 @@ package body App is
       Self.Unlock;
       return Command;
    end ExecView;
+
+   function ContextX (Self : TApplication'Class) return Natural is
+     (Self.Click_X);
+
+   function ContextY (Self : TApplication'Class) return Natural is
+     (Self.Click_Y);
+
+   procedure Popup (Self : in out TApplication'Class; Menu : PMenuPopup;
+                    X, Y : Integer) is
+      D : PDialog := PDialog (Menu);
+   begin
+      --  kept on the screen
+      D.MoveTo
+        (Integer'Max (0, Integer'Min (X, ScreenWidth - D.Width)),
+         Integer'Max (0, Integer'Min (Y - Self.Desk.Y,
+                                      Self.Desk.Height - D.Height)));
+      if Self.ExecView (D) = cmOK then
+         Self.PostCommand (Menu.Chosen);
+      end if;
+      Dispose (D);
+   end Popup;
 
    procedure Insert (Self : in out TApplication'Class; W : access TView'Class) is
    begin
@@ -404,7 +635,7 @@ package body App is
       begin
          case Command is
             when cmQuit => Self.Quit := True;
-            when cmZoom | cmResize =>        --  sent with PostCommand
+            when cmZoom | cmResize | cmTile | cmCascade =>  --  PostCommand
                Self.Lock;
                Window_Command (Self, Command);
                Self.Unlock;

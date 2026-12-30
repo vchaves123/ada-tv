@@ -1,8 +1,84 @@
+with Ada.Containers.Ordered_Sets;
 with Ada.Unchecked_Deallocation;
 with Ada.Wide_Wide_Characters.Handling; use Ada.Wide_Wide_Characters.Handling;
 with Locking;
 
 package body Views is
+
+   package Command_Sets is new Ada.Containers.Ordered_Sets (Natural);
+   Disabled : Command_Sets.Set;
+
+   function LinkedView (V : TView) return PView is
+      pragma Unreferenced (V);
+   begin
+      return null;
+   end LinkedView;
+
+   procedure EnableCommand (Command : Natural) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      Disabled.Exclude (Command);
+   end EnableCommand;
+
+   procedure DisableCommand (Command : Natural) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      if Command /= 0 then
+         Disabled.Include (Command);
+      end if;
+   end DisableCommand;
+
+   function CommandEnabled (Command : Natural) return Boolean is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return not Disabled.Contains (Command);
+   end CommandEnabled;
+
+   function ScreenX (V : TView'Class) return Integer is (V.Seen_X);
+   function ScreenY (V : TView'Class) return Integer is (V.Seen_Y);
+   function HelpCtx (V : TView'Class) return Natural is (V.Topic);
+
+   procedure SetHelpCtx (V : in out TView'Class; Topic : Natural) is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      V.Topic := Topic;
+   end SetHelpCtx;
+
+   function IsZoomed (W : TWindow'Class) return Boolean is (W.Zoomed);
+
+   function Number (W : TWindow'Class) return Natural is (W.Num);
+
+   procedure SetNumber (W : in out TWindow'Class; Number : Natural) is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      W.Num := Number;
+   end SetNumber;
+
+   function ClassicPalette return TPalette is
+      Result : TPalette;
+   begin
+      for Fg in TColor loop
+         for Bg in TColor loop
+            Result (Fg, Bg) := (Fg, Bg);
+         end loop;
+      end loop;
+      Result (ShadowColor, LightGray) := (Black, LightGray);
+      return Result;
+   end ClassicPalette;
+
+   Palette_In_Use : TPalette := ClassicPalette;
+
+   function GetPalette return TPalette is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return Palette_In_Use;
+   end GetPalette;
+
+   procedure SetPalette (Palette : TPalette) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      Palette_In_Use := Palette;
+   end SetPalette;
 
    function ScreenPainter return TPainter is
      ((X0 => 0, Y0 => 0, Left => 0, Top => 0,
@@ -16,7 +92,8 @@ package body Views is
       if SX >= P.Left and then SX < P.Right
         and then SY >= P.Top and then SY < P.Bottom
       then
-         PutChar (SX, SY, Ch, Fg, Bg);
+         PutChar (SX, SY, Ch,
+                  Palette_In_Use (Fg, Bg).Fg, Palette_In_Use (Fg, Bg).Bg);
       end if;
    end WriteChar;
 
@@ -282,7 +359,11 @@ package body Views is
       Q.Top    := Integer'Max (P.Top, Q.Y0);
       Q.Right  := Integer'Min (P.Right, Q.X0 + Child.Size_X);
       Q.Bottom := Integer'Min (P.Bottom, Q.Y0 + Child.Size_Y);
-      Q.Focused := P.Focused and then G.Focus_View = Child;
+      Q.Focused := P.Focused and then G.Focus_View /= null
+        and then (G.Focus_View = Child
+                  or else G.Focus_View = Child.LinkedView);
+      Child.Seen_X := Q.X0;
+      Child.Seen_Y := Q.Y0;
       Child.Draw (Q);
    end DrawChild;
 
@@ -317,7 +398,9 @@ package body Views is
                end if;
             end loop;
             if G.Capture /= null then
-               if G.Capture.Selectable then
+               if G.Capture.LinkedView /= null then
+                  G.Focus_View := G.Capture.LinkedView;
+               elsif G.Capture.Selectable then
                   G.Focus_View := G.Capture;
                end if;
                Forward (G.Capture, E);
@@ -365,7 +448,9 @@ package body Views is
                      if F /= G.Focus_View then
                         F.HandleEvent (E);
                         if E.What /= evKeyDown then
-                           if F.Selectable then
+                           if F.LinkedView /= null then
+                              G.Focus_View := F.LinkedView;
+                           elsif F.Selectable then
                               G.Focus_View := F;
                            end if;
                            exit;
@@ -554,6 +639,12 @@ package body Views is
                 Frame, LightGray);
       if W.Allowed (wfZoom) then
          WriteStr (P, W.Size_X - 5, 0, (if W.Zoomed then "[▼]" else "[▲]"),
+                   Frame, LightGray);
+      end if;
+      if W.Num in 1 .. 9 and then W.Size_X >= 20 then
+         WriteStr (P, W.Size_X - (if W.Allowed (wfZoom) then 7 else 4), 0,
+                   (1 => Wide_Wide_Character'Val
+                      (Wide_Wide_Character'Pos ('0') + W.Num)),
                    Frame, LightGray);
       end if;
       if W.Allowed (wfGrow) and then P.Focused then

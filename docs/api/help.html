@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
+<h1>Package Help</h1>
+<p>Help topics, shown by F1 in a window with the list of topics and the text.</p><p>Register the topics at start and give views their topic with Views.SetHelpCtx; F1 opens the topic of the focused view.</p>
+<p class="meta">Source: <code>src/help.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="help.html#Register">Register</a></code></td><td>Adds or replaces a topic.</td></tr>
+<tr><td><code><a href="help.html#Available">Available</a></code></td><td>True if some topic was registered.</td></tr>
+<tr><td><code><a href="help.html#THelpWindow">THelpWindow</a></code></td><td>THelpWindow: the dialog that shows Topic, or the first one.</td></tr>
+<tr><td><code><a href="help.html#PHelpWindow">PHelpWindow</a></code></td><td>Reference to a help window.</td></tr>
+<tr><td><code><a href="help.html#NewHelpWindow">NewHelpWindow</a></code></td><td>Creates a help window; run it with App.ExecView.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PHelpWindow">
+<h4>PHelpWindow</h4>
+<pre>type <a href="help.html#PHelpWindow">PHelpWindow</a> is access all <a href="help.html#THelpWindow">THelpWindow</a>'Class;</pre>
+<p>Reference to a help window.</p>
+</section>
+<article id="THelpWindow">
+<h2>THelpWindow</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <a href="views.html#TWindow">TWindow</a> &rsaquo; <a href="dialogs.html#TDialog">TDialog</a> &rsaquo; <b>THelpWindow</b></p>
+<p>THelpWindow: the dialog that shows Topic, or the first one.</p>
+<pre>type <a href="help.html#THelpWindow">THelpWindow</a> is new <a href="dialogs.html#TDialog">TDialog</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewHelpWindow">
+<h4>NewHelpWindow</h4>
+<pre>function NewHelpWindow (Topic : Natural := 0) return <a href="help.html#PHelpWindow">PHelpWindow</a>;</pre>
+<p>Creates a help window; run it with App.ExecView.  Null without topics.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (D : in out <a href="help.html#THelpWindow">THelpWindow</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Shows the text of the topic chosen in the list.</p>
+<p class="meta">Overrides <a href="dialogs.html#HandleEvent">HandleEvent</a> of <a href="dialogs.html#TDialog">TDialog</a>.</p>
+</section>
+<section class="item" id="Done">
+<h4>Done</h4>
+<pre>overriding procedure Done (D : in out <a href="help.html#THelpWindow">THelpWindow</a>);</pre>
+<p>Disposes the controls.</p>
+<p class="meta">Overrides <a href="views.html#Done-2">Done</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="dialogs.html#TDialog">TDialog</a>: <a href="dialogs.html#Draw">Draw</a>, <a href="dialogs.html#Valid">Valid</a>, <a href="dialogs.html#SetError">SetError</a>, <a href="dialogs.html#ClosesOutside">ClosesOutside</a>, <a href="dialogs.html#Closed">Closed</a>, <a href="dialogs.html#RequestPopup">RequestPopup</a></p>
+<p class="meta">Inherited from <a href="views.html#TWindow">TWindow</a>: <a href="views.html#SetFlags">SetFlags</a>, <a href="views.html#HasFlag">HasFlag</a>, <a href="views.html#IsZoomed">IsZoomed</a>, <a href="views.html#Number">Number</a>, <a href="views.html#SetNumber">SetNumber</a>, <a href="views.html#Locate">Locate</a>, <a href="views.html#Zoom">Zoom</a>, <a href="views.html#StartResize">StartResize</a>, <a href="views.html#EndResize">EndResize</a>, <a href="views.html#SetTitle">SetTitle</a>, <a href="views.html#GetTitle">GetTitle</a>, <a href="views.html#Selectable-3">Selectable</a></p>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<h2>Other subprograms</h2>
+<section class="item" id="Register">
+<h4>Register</h4>
+<pre>procedure Register (Topic : Positive; Title, Text : Wide_Wide_String);</pre>
+<p>Adds or replaces a topic.  Lines are separated by line feeds; they are not wrapped.</p>
+</section>
+<section class="item" id="Available">
+<h4>Available</h4>
+<pre>function Available return Boolean;</pre>
+<p>True if some topic was registered.</p>
+</section>
+</main></body></html>

@@ -9,24 +9,28 @@ from memory of the Borland library and still has to be checked against its docum
 `TStaticText`, `TButton`, `TInputLine`, `TCluster`, `TCheckBoxes`, `TRadioButtons`,
 `TListBox` (with multiple selection, our addition), `TOutline`, `TNode`, `TMenuBar` (with
 submenus and separators), `TStatusLine`, `TProgressBar` (our addition),
-`MessageBox`, `InputBox`.
+`MessageBox`, `InputBox`, `TLabel`, `TParamText`, `TSortedListBox`, `TMultiCheckBoxes`,
+`THistory`, `TValidator` with its filter, range, lookup, string lookup and picture kinds,
+`TScrollBar`, `TScroller`, `TEditor`, `TMemo`, `TFileEditor`, `TEditWindow`, `TFileDialog`,
+`TChDirDialog`, `TMenuPopup`, `THelpWindow`, `TColorDialog`, command enabling.
 
 Present only as part of another object: `TFrame`, `TBackground`, `TMenuView`, `TMenuBox`,
-`TScrollBar`, `TListViewer`, `TOutlineViewer`, `TProgram`.
+`TListViewer`, `TOutlineViewer`, `TProgram`, `TIndicator` (the edit window shows the
+position), and the parts of the file dialogs (`TFileList`, `TDirListBox`, `TFileInfoPane`).
 
-## To do, in order
+## Simpler than the original
 
-1. Done: `TTerminal`, `Idle` and work in tasks (see [the design](design/background-work.md)).
-2. Done: `MessageBox` and `InputBox`.
-3. Validators: `TValidator`, `TFilterValidator`, `TRangeValidator`, `TLookupValidator`,
-   `TStringLookupValidator`, `TPXPictureValidator`.
-4. `TCommandSet`: enable and disable commands for buttons and menus at once.
-5. `TFileDialog` and `TChDirDialog` with their parts.
-6. A clock view (in Turbo Vision it was a demo gadget, `TClockView`).
-7. `TScrollBar` and `TScroller` as separate objects, `TLabel`, `TParamText`,
-   `TSortedListBox`, `TMultiCheckBoxes`.
-8. `THistory`, palettes, the help viewer, and texts that can be translated.
-9. `TEditor`, `TMemo`, `TFileEditor`, `TEditWindow`, `TIndicator`.
+- Picture validator: no optional groups or alternatives.
+- History: not saved between runs.
+- Help: topics registered by the program, no help files or cross references.
+- Colors: themes and the background of each area, not a palette per control.
+- Editor: no search and replace; selection with Ctrl+B or the mouse.
+
+## To do
+
+- A clock view (in Turbo Vision it was a demo gadget, `TClockView`).
+- Search and replace in the editor.
+- Texts that can be translated.
 
 ## Not planned
 

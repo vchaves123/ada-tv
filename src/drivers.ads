@@ -27,7 +27,8 @@ package Drivers is
       kbEnter, kbEsc, kbTab, kbShiftTab, kbBack, kbDel,
       kbUp, kbDown, kbLeft, kbRight, kbHome, kbEnd, kbPgUp, kbPgDn,
       kbF1, kbF2, kbF3, kbF4, kbF5, kbF6, kbF7, kbF8, kbF9, kbF10,
-      kbNoKey);       --  no key
+      kbNoKey,        --  no key
+      kbCtrl);        --  Ctrl and a letter, given in CharCode in lower case
 
    --  An input event or a command.  Only the components that make sense for
    --  What are filled in.
@@ -39,6 +40,7 @@ package Drivers is
       X, Y     : Integer := 0;    --  mouse position, relative to the receiver
       Command  : Natural := 0;    --  evCommand: the command
       Wheel    : Integer := 0;    --  evMouseWheel: -1 up, 1 down
+      Right    : Boolean := False;  --  evMouseDown: it was the right button
    end record;
 
    --  Takes over the terminal: alternate screen, hidden cursor and mouse reports.

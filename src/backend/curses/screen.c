@@ -37,10 +37,12 @@ enum { EV_NONE, EV_KEY, EV_MOUSE_DOWN, EV_MOUSE_MOVE, EV_MOUSE_UP, EV_WHEEL,
 enum { KB_CHAR, KB_ENTER, KB_ESC, KB_TAB, KB_SHIFT_TAB, KB_BACK, KB_DEL,
        KB_UP, KB_DOWN, KB_LEFT, KB_RIGHT, KB_HOME, KB_END, KB_PGUP, KB_PGDN,
        KB_F1 };
+/* after KB_F10 and kbNoKey */
+enum { KB_CTRL = KB_F1 + 11 };
 
 /* Same layout as TRaw in drivers.adb. */
 struct tv_event {
-    int kind, key, ch, alt, x, y, wheel;
+    int kind, key, ch, alt, x, y, wheel, right;
 };
 
 #define ESC_WAIT_MS   50        /* how long a key may follow ESC */
@@ -519,8 +521,13 @@ static int sgr_mouse(struct tv_event *e)
         e->wheel = p[0] % 4 == 0 ? -1 : 1;
         return 1;
     }
+    if (p[0] == 2 && c == 'M') {
+        e->kind = EV_MOUSE_DOWN;    /* the right button only says it went down */
+        e->right = 1;
+        return 1;
+    }
     if (p[0] % 4 != 0 || p[0] >= 64)
-        return 0;               /* left button only */
+        return 0;               /* left button, else */
     e->kind = c == 'm' ? EV_MOUSE_UP
               : (p[0] / 32) % 2 == 1 ? EV_MOUSE_MOVE : EV_MOUSE_DOWN;
     return 1;
@@ -631,6 +638,10 @@ static int keyboard(struct tv_event *e, int c)
         break;
     }
     c = character(c);
+    if (c > 0 && c <= 26) {     /* Ctrl and a letter */
+        e->ch = 'a' + c - 1;
+        return key(e, KB_CTRL);
+    }
     if (c < 32)
         return 0;
     e->ch = c;
@@ -696,6 +707,14 @@ static int console_mouse(struct tv_event *e)
         return w.value != 0;
     case WSCONS_EVENT_MOUSE_DOWN:
     case WSCONS_EVENT_MOUSE_UP:
+        if (w.value == 2 && w.type == WSCONS_EVENT_MOUSE_DOWN) {
+            pointer_shown = 1;
+            e->kind = EV_MOUSE_DOWN;
+            e->right = 1;
+            e->x = pointer_x;
+            e->y = pointer_y;
+            return 1;
+        }
         if (w.value != 0)
             return 0;           /* left button only */
         button_down = w.type == WSCONS_EVENT_MOUSE_DOWN;

@@ -46,7 +46,8 @@ Layers, bottom up:
   the console uses Latin-1 and VT100 lines, `/dev/wsmouse` and keyboard map changes.
 - `Views`: `TView`, `TGroup`, `TWindow`, clipped drawing (`TPainter`) and event routing.
 - `Dialogs` (`TDialog` and its controls), `Outline` (`TOutline`, a tree of `TNode`), `Terminals`,
-  `Progress_Bars`, `Msg_Box` (`MessageBox`, `InputBox`) and `Menus`.
+  `Progress_Bars`, `Scrollers`, `Validators`, `Editors`, `Popups`, `File_Dialogs`, `Help`,
+  `Color_Dialogs`, `Msg_Box` (`MessageBox`, `InputBox`) and `Menus`.
 - `App`: `TDeskTop` and `TApplication`, the interface loop (redraw everything, read one event,
   dispatch) and modal dialogs.
 

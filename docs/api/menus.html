@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menus - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
 <h1>Package Menus</h1>
 <p>TMenuBar and TStatusLine.</p><p>TApplication already has one of each; a program only adds entries to them.</p>
 <p class="meta">Source: <code>src/menus.ads</code></p>
@@ -80,7 +80,7 @@
 <pre>procedure EndSubMenu (M : in out <a href="menus.html#TMenuBar">TMenuBar</a>);</pre>
 <p>Ends the submenu being filled and goes back to the menu that holds it.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TStatusLine">
 <h2>TStatusLine</h2>
@@ -108,6 +108,6 @@
                         CharCode : Wide_Wide_Character := ' ');</pre>
 <p>Appends an entry.  Give KeyCode for a key such as kbF2, or Alt and CharCode for Alt+letter.  Command 0 makes an entry that only informs.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 </main></body></html>

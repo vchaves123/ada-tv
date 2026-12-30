@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Views - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
 <h1>Package Views</h1>
 <p>Base of the visual objects: TView, TGroup and TWindow.</p><p>Every object on screen is a TView.  A TGroup is a view that owns other views, and a TWindow is a framed group.</p>
 <p class="meta">Source: <code>src/views.ads</code></p>
@@ -16,7 +16,17 @@
 <tr><td><code><a href="views.html#cmResize">cmResize</a></code></td><td>Starts moving and resizing the current window with the keyboard.</td></tr>
 <tr><td><code><a href="views.html#cmYes">cmYes</a></code></td><td>Answers Yes in a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmNo">cmNo</a></code></td><td>Answers No in a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmTile">cmTile</a></code></td><td>Arranges the windows side by side.</td></tr>
+<tr><td><code><a href="views.html#cmCascade">cmCascade</a></code></td><td>Arranges the windows one over the other, showing every title.</td></tr>
+<tr><td><code><a href="views.html#cmContext">cmContext</a></code></td><td>The right button was pressed where no dialog is open; see App.ContextX.</td></tr>
+<tr><td><code><a href="views.html#cmHelp">cmHelp</a></code></td><td>Opens the help window on the topic of the focused view.</td></tr>
 <tr><td><code><a href="views.html#cmUser">cmUser</a></code></td><td>First command free for applications.</td></tr>
+<tr><td><code><a href="views.html#TColorPair">TColorPair</a></code></td><td>The two colors of a cell.</td></tr>
+<tr><td><code><a href="views.html#TPalette">TPalette</a></code></td><td>What each pair of colors asked by a view looks like on screen.</td></tr>
+<tr><td><code><a href="views.html#ShadowColor">ShadowColor</a></code></td><td>Text color reserved for shadows, on LightGray: it shows black in the classic colors, and a theme can change it apart from black text.</td></tr>
+<tr><td><code><a href="views.html#ClassicPalette">ClassicPalette</a></code></td><td>The colors as the views ask them.</td></tr>
+<tr><td><code><a href="views.html#GetPalette">GetPalette</a></code></td><td>Palette in use.</td></tr>
+<tr><td><code><a href="views.html#SetPalette">SetPalette</a></code></td><td>Changes the colors of everything on screen.</td></tr>
 <tr><td><code><a href="views.html#TPainter">TPainter</a></code></td><td>Where to draw: view origin on screen, clipping and whether it has focus.</td></tr>
 <tr><td><code><a href="views.html#ScreenPainter">ScreenPainter</a></code></td><td>Painter covering the whole screen.</td></tr>
 <tr><td><code><a href="views.html#WriteStr">WriteStr</a></code></td><td>Writes Str at X, Y of the view, clipped to the painter.</td></tr>
@@ -40,6 +50,14 @@
 <tr><td><code><a href="views.html#SetGrowMode">SetGrowMode</a></code></td><td>Sets how the view follows its window.</td></tr>
 <tr><td><code><a href="views.html#SetBounds">SetBounds</a></code></td><td>Places and sizes the view; the children of a group stay as they are (see Locate for windows).</td></tr>
 <tr><td><code><a href="views.html#MoveTo">MoveTo</a></code></td><td>Moves the view.</td></tr>
+<tr><td><code><a href="views.html#ScreenX">ScreenX</a></code></td><td>Column on screen where the view was drawn last.</td></tr>
+<tr><td><code><a href="views.html#ScreenY">ScreenY</a></code></td><td>Row on screen where the view was drawn last.</td></tr>
+<tr><td><code><a href="views.html#HelpCtx">HelpCtx</a></code></td><td>Help topic of the view, 0 for none; see package Help.</td></tr>
+<tr><td><code><a href="views.html#SetHelpCtx">SetHelpCtx</a></code></td><td>Sets the help topic.</td></tr>
+<tr><td><code><a href="views.html#LinkedView">LinkedView</a></code></td><td>View that takes the focus in place of this one, such as the field of a label; null for most views.</td></tr>
+<tr><td><code><a href="views.html#EnableCommand">EnableCommand</a></code></td><td>Lets the command be chosen again.</td></tr>
+<tr><td><code><a href="views.html#DisableCommand">DisableCommand</a></code></td><td>Menus, status line and buttons show the command dimmed and do not send it.</td></tr>
+<tr><td><code><a href="views.html#CommandEnabled">CommandEnabled</a></code></td><td>True unless the command was disabled.</td></tr>
 <tr><td><code><a href="views.html#Draw">Draw</a></code></td><td>Draws the view.</td></tr>
 <tr><td><code><a href="views.html#HandleEvent">HandleEvent</a></code></td><td>Handles an event.</td></tr>
 <tr><td><code><a href="views.html#Selectable">Selectable</a></code></td><td>True if the view can receive the focus.</td></tr>
@@ -62,6 +80,9 @@
 <tr><td><code><a href="views.html#PWindow">PWindow</a></code></td><td>Reference to a window.</td></tr>
 <tr><td><code><a href="views.html#SetFlags">SetFlags</a></code></td><td>Sets what the user may do to the window.</td></tr>
 <tr><td><code><a href="views.html#HasFlag">HasFlag</a></code></td><td>True if the user may do that to the window.</td></tr>
+<tr><td><code><a href="views.html#IsZoomed">IsZoomed</a></code></td><td>True if the window fills the desktop.</td></tr>
+<tr><td><code><a href="views.html#Number">Number</a></code></td><td>Number shown on the frame, 0 for none.</td></tr>
+<tr><td><code><a href="views.html#SetNumber">SetNumber</a></code></td><td>Replaces the number; the application gives one to each new window.</td></tr>
 <tr><td><code><a href="views.html#Locate">Locate</a></code></td><td>Moves and resizes the window; the children with a GrowMode follow.</td></tr>
 <tr><td><code><a href="views.html#Zoom">Zoom</a></code></td><td>Fills a desktop of that size, or goes back.</td></tr>
 <tr><td><code><a href="views.html#StartResize">StartResize</a></code></td><td>Starts moving and resizing with the keyboard, within that desktop size: arrows change, Tab swaps move and size, Enter keeps and Esc undoes.</td></tr>
@@ -111,12 +132,42 @@
 <pre>cmNo     : constant := 8;</pre>
 <p>Answers No in a modal dialog.</p>
 </section>
+<section class="item" id="cmTile">
+<h4>cmTile</h4>
+<pre>cmTile    : constant := 9;</pre>
+<p>Arranges the windows side by side.</p>
+</section>
+<section class="item" id="cmCascade">
+<h4>cmCascade</h4>
+<pre>cmCascade : constant := 10;</pre>
+<p>Arranges the windows one over the other, showing every title.</p>
+</section>
+<section class="item" id="cmContext">
+<h4>cmContext</h4>
+<pre>cmContext : constant := 11;</pre>
+<p>The right button was pressed where no dialog is open; see App.ContextX.</p>
+</section>
+<section class="item" id="cmHelp">
+<h4>cmHelp</h4>
+<pre>cmHelp    : constant := 12;</pre>
+<p>Opens the help window on the topic of the focused view.  F1.</p>
+</section>
 <section class="item" id="cmUser">
 <h4>cmUser</h4>
 <pre>cmUser   : constant := 100;</pre>
 <p>First command free for applications.</p>
 </section>
+<section class="item" id="ShadowColor">
+<h4>ShadowColor</h4>
+<pre>ShadowColor : constant <a href="drivers.html#TColor">TColor</a> := Brown;</pre>
+<p>Text color reserved for shadows, on LightGray: it shows black in the classic colors, and a theme can change it apart from black text.</p>
+</section>
 <h2>Simple types and instances</h2>
+<section class="item" id="TPalette">
+<h4>TPalette</h4>
+<pre>type <a href="views.html#TPalette">TPalette</a> is array (<a href="drivers.html#TColor">TColor</a>, <a href="drivers.html#TColor">TColor</a>) of <a href="views.html#TColorPair">TColorPair</a>;</pre>
+<p>What each pair of colors asked by a view looks like on screen.</p>
+</section>
 <section class="item" id="TGrowFlag">
 <h4>TGrowFlag</h4>
 <pre>type <a href="views.html#TGrowFlag">TGrowFlag</a> is (gfGrowLoX, gfGrowLoY, gfGrowHiX, gfGrowHiY);</pre>
@@ -147,6 +198,16 @@
 <pre>type <a href="views.html#PWindow">PWindow</a> is access all <a href="views.html#TWindow">TWindow</a>'Class;</pre>
 <p>Reference to a window.</p>
 </section>
+<article id="TColorPair">
+<h2>TColorPair</h2>
+<p>The two colors of a cell.</p>
+<pre>type <a href="views.html#TColorPair">TColorPair</a> is record
+   Fg, Bg : <a href="drivers.html#TColor">TColor</a>;
+end record;</pre>
+<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
+<tr><td><code>Fg, Bg</code></td><td><code><a href="drivers.html#TColor">TColor</a></code></td><td></td></tr>
+</table>
+</article>
 <article id="TPainter">
 <h2>TPainter</h2>
 <p>Where to draw: view origin on screen, clipping and whether it has focus.</p>
@@ -192,7 +253,7 @@ end record;</pre>
 </article>
 <article id="TView">
 <h2>TView</h2>
-<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="progress_bars.html#TProgressBar">TProgressBar</a>, <a href="terminals.html#TTerminal">TTerminal</a>, <a href="views.html#TGroup">TGroup</a></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TLabel">TLabel</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#THistory">THistory</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="editors.html#TEditor">TEditor</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="progress_bars.html#TProgressBar">TProgressBar</a>, <a href="scrollers.html#TScrollBar">TScrollBar</a>, <a href="scrollers.html#TScroller">TScroller</a>, <a href="terminals.html#TTerminal">TTerminal</a>, <a href="views.html#TGroup">TGroup</a></p>
 <p>Base of every visual object: a rectangle that draws itself and receives events.</p>
 <pre>type <a href="views.html#TView">TView</a> is tagged private;</pre>
 <h3>Subprograms</h3>
@@ -236,6 +297,31 @@ end record;</pre>
 <h4>MoveTo</h4>
 <pre>procedure MoveTo (V : in out <a href="views.html#TView">TView</a>'Class; X, Y : Integer);</pre>
 <p>Moves the view.  Locks by itself.</p>
+</section>
+<section class="item" id="ScreenX">
+<h4>ScreenX</h4>
+<pre>function ScreenX (V : <a href="views.html#TView">TView</a>'Class) return Integer;</pre>
+<p>Column on screen where the view was drawn last.</p>
+</section>
+<section class="item" id="ScreenY">
+<h4>ScreenY</h4>
+<pre>function ScreenY (V : <a href="views.html#TView">TView</a>'Class) return Integer;</pre>
+<p>Row on screen where the view was drawn last.</p>
+</section>
+<section class="item" id="HelpCtx">
+<h4>HelpCtx</h4>
+<pre>function HelpCtx (V : <a href="views.html#TView">TView</a>'Class) return Natural;</pre>
+<p>Help topic of the view, 0 for none; see package Help.</p>
+</section>
+<section class="item" id="SetHelpCtx">
+<h4>SetHelpCtx</h4>
+<pre>procedure SetHelpCtx (V : in out <a href="views.html#TView">TView</a>'Class; Topic : Natural);</pre>
+<p>Sets the help topic.  Locks by itself.</p>
+</section>
+<section class="item" id="LinkedView">
+<h4>LinkedView</h4>
+<pre>function LinkedView (V : <a href="views.html#TView">TView</a>) return <a href="views.html#PView">PView</a>;</pre>
+<p>View that takes the focus in place of this one, such as the field of a label; null for most views.</p>
 </section>
 <section class="item" id="Draw">
 <h4>Draw</h4>
@@ -344,12 +430,12 @@ end record;</pre>
 <pre>procedure DrawChild (G : <a href="views.html#TGroup">TGroup</a>'Class; P : <a href="views.html#TPainter">TPainter</a>; Child : <a href="views.html#PView">PView</a>);</pre>
 <p>Draws one child, clipped to the group.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TWindow">
 <h2>TWindow</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <b>TWindow</b></p>
-<p class="meta">Direct subclasses: <a href="dialogs.html#TDialog">TDialog</a></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TDialog">TDialog</a>, <a href="editors.html#TEditWindow">TEditWindow</a></p>
 <p>A group with a frame and a title.  Its flags say what the user may do.</p>
 <pre>type <a href="views.html#TWindow">TWindow</a> is new <a href="views.html#TGroup">TGroup</a> with private;</pre>
 <h3>Constructors</h3>
@@ -369,6 +455,21 @@ end record;</pre>
 <h4>HasFlag</h4>
 <pre>function HasFlag (W : <a href="views.html#TWindow">TWindow</a>'Class; Flag : <a href="views.html#TWindowFlag">TWindowFlag</a>) return Boolean;</pre>
 <p>True if the user may do that to the window.</p>
+</section>
+<section class="item" id="IsZoomed">
+<h4>IsZoomed</h4>
+<pre>function IsZoomed (W : <a href="views.html#TWindow">TWindow</a>'Class) return Boolean;</pre>
+<p>True if the window fills the desktop.</p>
+</section>
+<section class="item" id="Number">
+<h4>Number</h4>
+<pre>function Number (W : <a href="views.html#TWindow">TWindow</a>'Class) return Natural;</pre>
+<p>Number shown on the frame, 0 for none.  Alt and the digit bring the window to the front.</p>
+</section>
+<section class="item" id="SetNumber">
+<h4>SetNumber</h4>
+<pre>procedure SetNumber (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Number : Natural);</pre>
+<p>Replaces the number; the application gives one to each new window. Locks by itself.</p>
 </section>
 <section class="item" id="Locate">
 <h4>Locate</h4>
@@ -419,9 +520,24 @@ end record;</pre>
 <p class="meta">Overrides <a href="views.html#Selectable-2">Selectable</a> of <a href="views.html#TGroup">TGroup</a>.</p>
 </section>
 <p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <h2>Other subprograms</h2>
+<section class="item" id="ClassicPalette">
+<h4>ClassicPalette</h4>
+<pre>function ClassicPalette return <a href="views.html#TPalette">TPalette</a>;</pre>
+<p>The colors as the views ask them.</p>
+</section>
+<section class="item" id="GetPalette">
+<h4>GetPalette</h4>
+<pre>function GetPalette return <a href="views.html#TPalette">TPalette</a>;</pre>
+<p>Palette in use.</p>
+</section>
+<section class="item" id="SetPalette">
+<h4>SetPalette</h4>
+<pre>procedure SetPalette (Palette : <a href="views.html#TPalette">TPalette</a>);</pre>
+<p>Changes the colors of everything on screen.  Locks by itself.</p>
+</section>
 <section class="item" id="ScreenPainter">
 <h4>ScreenPainter</h4>
 <pre>function ScreenPainter return <a href="views.html#TPainter">TPainter</a>;</pre>
@@ -449,5 +565,20 @@ end record;</pre>
 <pre>procedure WheelScroll (Wheel, Height, Count : Integer;
                        Position, Top : in out Positive);</pre>
 <p>Scrolls Top by one wheel notch, keeping Position visible.</p>
+</section>
+<section class="item" id="EnableCommand">
+<h4>EnableCommand</h4>
+<pre>procedure EnableCommand (Command : Natural);</pre>
+<p>Lets the command be chosen again.  Locks by itself.</p>
+</section>
+<section class="item" id="DisableCommand">
+<h4>DisableCommand</h4>
+<pre>procedure DisableCommand (Command : Natural);</pre>
+<p>Menus, status line and buttons show the command dimmed and do not send it.  Locks by itself.</p>
+</section>
+<section class="item" id="CommandEnabled">
+<h4>CommandEnabled</h4>
+<pre>function CommandEnabled (Command : Natural) return Boolean;</pre>
+<p>True unless the command was disabled.</p>
 </section>
 </main></body></html>

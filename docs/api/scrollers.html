@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrollers - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
+<h1>Package Scrollers</h1>
+<p>TScrollBar and TScroller: a scroll bar of its own and a scrollable view of text lines.</p>
+<p class="meta">Source: <code>src/scrollers.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="scrollers.html#TScrollBar">TScrollBar</a></code></td><td>A scroll bar, vertical when taller than one row, else horizontal.</td></tr>
+<tr><td><code><a href="scrollers.html#PScrollBar">PScrollBar</a></code></td><td>Reference to a scroll bar.</td></tr>
+<tr><td><code><a href="scrollers.html#NewScrollBar">NewScrollBar</a></code></td><td>Creates a bar of Length cells with the range 0 ..</td></tr>
+<tr><td><code><a href="scrollers.html#SetRange">SetRange</a></code></td><td>Sets the lowest and highest values.</td></tr>
+<tr><td><code><a href="scrollers.html#SetValue">SetValue</a></code></td><td>Moves the thumb, kept inside the range.</td></tr>
+<tr><td><code><a href="scrollers.html#Value">Value</a></code></td><td>Position of the thumb.</td></tr>
+<tr><td><code><a href="scrollers.html#TScroller">TScroller</a></code></td><td>Lines of text larger than the view.</td></tr>
+<tr><td><code><a href="scrollers.html#PScroller">PScroller</a></code></td><td>Reference to a scroller.</td></tr>
+<tr><td><code><a href="scrollers.html#NewScroller">NewScroller</a></code></td><td>Creates an empty scroller.</td></tr>
+<tr><td><code><a href="scrollers.html#SetScrollBars">SetScrollBars</a></code></td><td>Gives it its bars; either may be null.</td></tr>
+<tr><td><code><a href="scrollers.html#AddLine">AddLine</a></code></td><td>Appends a line.</td></tr>
+<tr><td><code><a href="scrollers.html#Clear">Clear</a></code></td><td>Removes all the lines.</td></tr>
+<tr><td><code><a href="scrollers.html#ScrollTo">ScrollTo</a></code></td><td>Shows column Column and line Line at the top left corner, from 0.</td></tr>
+<tr><td><code><a href="scrollers.html#TopLine">TopLine</a></code></td><td>First line shown, from 0.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PScrollBar">
+<h4>PScrollBar</h4>
+<pre>type <a href="scrollers.html#PScrollBar">PScrollBar</a> is access all <a href="scrollers.html#TScrollBar">TScrollBar</a>'Class;</pre>
+<p>Reference to a scroll bar.</p>
+</section>
+<section class="item" id="PScroller">
+<h4>PScroller</h4>
+<pre>type <a href="scrollers.html#PScroller">PScroller</a> is access all <a href="scrollers.html#TScroller">TScroller</a>'Class;</pre>
+<p>Reference to a scroller.</p>
+</section>
+<article id="TScrollBar">
+<h2>TScrollBar</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TScrollBar</b></p>
+<p>A scroll bar, vertical when taller than one row, else horizontal.</p>
+<pre>type <a href="scrollers.html#TScrollBar">TScrollBar</a> is new <a href="views.html#TView">TView</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewScrollBar">
+<h4>NewScrollBar</h4>
+<pre>function NewScrollBar (X, Y : Integer; Length : Positive;
+                       Vertical : Boolean := True) return <a href="scrollers.html#PScrollBar">PScrollBar</a>;</pre>
+<p>Creates a bar of Length cells with the range 0 .. 0.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (B : in out <a href="scrollers.html#TScrollBar">TScrollBar</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the arrows, the track and the thumb.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (B : in out <a href="scrollers.html#TScrollBar">TScrollBar</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Arrows move one step; the track jumps and drags; the wheel moves three.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="SetRange">
+<h4>SetRange</h4>
+<pre>procedure SetRange (B : in out <a href="scrollers.html#TScrollBar">TScrollBar</a>'Class; Low, High : Integer);</pre>
+<p>Sets the lowest and highest values.  Locks by itself.</p>
+</section>
+<section class="item" id="SetValue">
+<h4>SetValue</h4>
+<pre>procedure SetValue (B : in out <a href="scrollers.html#TScrollBar">TScrollBar</a>'Class; Value : Integer);</pre>
+<p>Moves the thumb, kept inside the range.  Locks by itself.</p>
+</section>
+<section class="item" id="Value">
+<h4>Value</h4>
+<pre>function Value (B : <a href="scrollers.html#TScrollBar">TScrollBar</a>'Class) return Integer;</pre>
+<p>Position of the thumb.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TScroller">
+<h2>TScroller</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TScroller</b></p>
+<p>Lines of text larger than the view.  Keys: arrows, PgUp, PgDn, Home, End; the wheel scrolls.  Insert the scroll bars after the scroller.</p>
+<pre>type <a href="scrollers.html#TScroller">TScroller</a> is new <a href="views.html#TView">TView</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewScroller">
+<h4>NewScroller</h4>
+<pre>function NewScroller (X, Y : Integer; Width, Height : Positive)
+  return <a href="scrollers.html#PScroller">PScroller</a>;</pre>
+<p>Creates an empty scroller.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw-2">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (S : in out <a href="scrollers.html#TScroller">TScroller</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the visible lines and updates the scroll bars.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent-2">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (S : in out <a href="scrollers.html#TScroller">TScroller</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Scrolls with the keyboard and the wheel.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Selectable">
+<h4>Selectable</h4>
+<pre>overriding function Selectable (S : <a href="scrollers.html#TScroller">TScroller</a>) return Boolean;</pre>
+<p>Always True.</p>
+<p class="meta">Overrides <a href="views.html#Selectable">Selectable</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="SetScrollBars">
+<h4>SetScrollBars</h4>
+<pre>procedure SetScrollBars (S : in out <a href="scrollers.html#TScroller">TScroller</a>'Class;
+                         Horizontal, Vertical : <a href="scrollers.html#PScrollBar">PScrollBar</a>);</pre>
+<p>Gives it its bars; either may be null.  Locks by itself.</p>
+</section>
+<section class="item" id="AddLine">
+<h4>AddLine</h4>
+<pre>procedure AddLine (S : in out <a href="scrollers.html#TScroller">TScroller</a>'Class; Line : Wide_Wide_String);</pre>
+<p>Appends a line.  Locks by itself.</p>
+</section>
+<section class="item" id="Clear">
+<h4>Clear</h4>
+<pre>procedure Clear (S : in out <a href="scrollers.html#TScroller">TScroller</a>'Class);</pre>
+<p>Removes all the lines.  Locks by itself.</p>
+</section>
+<section class="item" id="ScrollTo">
+<h4>ScrollTo</h4>
+<pre>procedure ScrollTo (S : in out <a href="scrollers.html#TScroller">TScroller</a>'Class; Column, Line : Integer);</pre>
+<p>Shows column Column and line Line at the top left corner, from 0.  Locks by itself.</p>
+</section>
+<section class="item" id="TopLine">
+<h4>TopLine</h4>
+<pre>function TopLine (S : <a href="scrollers.html#TScroller">TScroller</a>'Class) return Natural;</pre>
+<p>First line shown, from 0.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+</main></body></html>

@@ -1,6 +1,7 @@
 with App;     use App;
 with Dialogs; use Dialogs;
 with Drivers; use Drivers;
+with Gallery;
 with Msg_Box; use Msg_Box;
 with Outline; use Outline;
 with Progress_Bars; use Progress_Bars;
@@ -25,10 +26,21 @@ procedure Demo is
    cmDebian     : constant := cmUser + 6;
    cmJob        : constant := cmUser + 7;
    cmRename     : constant := cmUser + 8;
+   cmToggleJob  : constant := cmUser + 9;
+   --  the Widgets menu
+   cmForm       : constant := cmUser + 10;
+   cmLists      : constant := cmUser + 11;
+   cmViewer     : constant := cmUser + 12;
+   cmNotes      : constant := cmUser + 13;
+   cmEdit       : constant := cmUser + 14;
+   cmPopup      : constant := cmUser + 15;
+   cmOpen       : constant := cmUser + 16;
+   cmChDir      : constant := cmUser + 17;
+   cmColors     : constant := cmUser + 18;
 
    --  Shown in the status line, to tell which build a screenshot comes from.
    --  Raise it each time a demo is handed out for testing.
-   Build : constant Wide_Wide_String := "12";
+   Build : constant Wide_Wide_String := "15";
 
    Application : TApplication;
 
@@ -111,16 +123,16 @@ procedure Demo is
                     else To_Wide_Wide_String (Chosen));
          end ChosenSystems;
       begin
-         D.Insert (NewStaticText (3, 2, "Name:"));
          D.Insert (Name);
-         D.Insert (NewStaticText (3, 4, "Password:"));
+         D.Insert (NewLabel (3, 2, "Na~m~e:", Name));
          D.Insert (Password);
-         D.Insert (NewStaticText (3, 6, "Services"));
+         D.Insert (NewLabel (3, 4, "~P~assword:", Password));
          D.Insert (ServiceBoxes);
-         D.Insert (NewStaticText (3, 10, "Network"));
+         D.Insert (NewLabel (3, 6, "Ser~v~ices", ServiceBoxes));
          D.Insert (NetworkRadios);
-         D.Insert (NewStaticText (28, 6, "Systems"));
+         D.Insert (NewLabel (3, 10, "Net~w~ork", NetworkRadios));
          D.Insert (SystemList);
+         D.Insert (NewLabel (28, 6, "S~y~stems", SystemList));
          D.Insert (NewButton (15, 15, "~O~K", cmOK, IsDefault => True));
          D.Insert (NewButton (31, 15, "~C~ancel", cmCancel));
 
@@ -286,10 +298,28 @@ procedure Demo is
          when cmTree       => SystemTree (Application);
          when cmJob        => Job (Application);
          when cmRename     => Rename (Application);
+         when cmToggleJob  =>
+            if CommandEnabled (cmJob) then
+               DisableCommand (cmJob);
+            else
+               EnableCommand (cmJob);
+            end if;
          when cmNetBSD     => ShowChoice (Application, "NetBSD");
          when cmFreeBSD    => ShowChoice (Application, "FreeBSD");
          when cmAlmaLinux  => ShowChoice (Application, "AlmaLinux");
          when cmDebian     => ShowChoice (Application, "Debian");
+         when cmForm       => Gallery.Form (Application);
+         when cmLists      => Gallery.Lists (Application);
+         when cmViewer     => Gallery.Viewer (Application);
+         when cmNotes      => Gallery.Notes (Application);
+         when cmEdit       => Gallery.Edit (Application, "notes.txt");
+         when cmPopup      => Gallery.Context (Application, 30, 8);
+         when cmOpen       => Gallery.Open (Application);
+         when cmChDir      => Gallery.Change_Directory (Application);
+         when cmColors     => Gallery.Colors (Application);
+         when cmContext    =>
+            Gallery.Context
+              (Application, Application.ContextX, Application.ContextY);
          when others       => null;
       end case;
    end HandleCommand;
@@ -300,6 +330,7 @@ begin
    Application.MenuBar.NewItem ("~T~ree             F3", cmTree);
    Application.MenuBar.NewItem ("~J~ob              F4", cmJob);
    Application.MenuBar.NewItem ("~R~ename...", cmRename);
+   Application.MenuBar.NewItem ("~D~isable/enable Job", cmToggleJob);
    Application.MenuBar.BeginSubMenu ("~S~ystems");
    Application.MenuBar.NewItem ("~N~etBSD", cmNetBSD);
    Application.MenuBar.NewItem ("~F~reeBSD", cmFreeBSD);
@@ -315,8 +346,24 @@ begin
    Application.MenuBar.NewItem ("~Z~oom         F5", cmZoom);
    Application.MenuBar.NewItem ("~S~ize/move    F8", cmResize);
    Application.MenuBar.NewItem ("~C~lose", cmClose);
+   Application.MenuBar.NewSeparator;
+   Application.MenuBar.NewItem ("~T~ile", cmTile);
+   Application.MenuBar.NewItem ("C~a~scade", cmCascade);
+   Application.MenuBar.NewSubMenu ("W~i~dgets");
+   Application.MenuBar.NewItem ("~F~orm with validators", cmForm);
+   Application.MenuBar.NewItem ("~L~ists", cmLists);
+   Application.MenuBar.NewItem ("~V~iewer with scroll bars", cmViewer);
+   Application.MenuBar.NewItem ("~M~emo", cmNotes);
+   Application.MenuBar.NewItem ("~E~dit notes.txt", cmEdit);
+   Application.MenuBar.NewItem ("~P~opup menu", cmPopup);
+   Application.MenuBar.NewSeparator;
+   Application.MenuBar.NewItem ("~O~pen file...", cmOpen);
+   Application.MenuBar.NewItem ("Change ~d~irectory...", cmChDir);
+   Application.MenuBar.NewItem ("~C~olors...", cmColors);
    Application.MenuBar.NewSubMenu ("~H~elp");
+   Application.MenuBar.NewItem ("~H~elp          F1", cmHelp);
    Application.MenuBar.NewItem ("~A~bout", cmAbout);
+   Gallery.Register_Help;
 
    Application.StatusLine.NewStatusKey ("~F2~ New", cmNewMachine,
                                         KeyCode => kbF2);

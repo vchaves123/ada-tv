@@ -3,41 +3,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API reference - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
 <h1>ada-tv API reference</h1>
 <p>A text mode UI library in Ada on the Turbo Vision model.</p>
 <h2>Packages</h2><table><tr><th>Package</th><th>Contents</th></tr>
 <tr><td><a href="app.html">App</a></td><td>TDeskTop and TApplication: screen, event loop and modal dialogs.</td></tr>
+<tr><td><a href="color_dialogs.html">Color_Dialogs</a></td><td>TColorDialog: chooses a color theme and the background of the main areas.</td></tr>
 <tr><td><a href="dialogs.html">Dialogs</a></td><td>TDialog and its controls: TStaticText, TButton, TInputLine, TCheckBoxes, TRadioButtons and TListBox.</td></tr>
 <tr><td><a href="drivers.html">Drivers</a></td><td>Contract between the objects and the backend.</td></tr>
+<tr><td><a href="editors.html">Editors</a></td><td>Text editing: TMemo in a dialog, TEditor, TFileEditor and TEditWindow.</td></tr>
+<tr><td><a href="file_dialogs.html">File_Dialogs</a></td><td>TFileDialog, to choose a file, and TChDirDialog, to choose a directory.</td></tr>
+<tr><td><a href="help.html">Help</a></td><td>Help topics, shown by F1 in a window with the list of topics and the text.</td></tr>
 <tr><td><a href="locking.html">Locking</a></td><td>The one lock over the views, shared by the interface task and the others.</td></tr>
 <tr><td><a href="menus.html">Menus</a></td><td>TMenuBar and TStatusLine.</td></tr>
 <tr><td><a href="msg_box.html">Msg_Box</a></td><td>MessageBox and InputBox, after the Turbo Vision MsgBox unit.</td></tr>
 <tr><td><a href="outline.html">Outline</a></td><td>TOutline: a tree of TNode whose branches open and close.</td></tr>
+<tr><td><a href="popups.html">Popups</a></td><td>TMenuPopup: a menu that opens anywhere, such as the context menu of a right click.</td></tr>
 <tr><td><a href="progress_bars.html">Progress_Bars</a></td><td>TProgressBar: how much of a job is done.</td></tr>
+<tr><td><a href="scrollers.html">Scrollers</a></td><td>TScrollBar and TScroller: a scroll bar of its own and a scrollable view of text lines.</td></tr>
 <tr><td><a href="terminals.html">Terminals</a></td><td>TTerminal: a read only view of program output, after Turbo Vision.</td></tr>
+<tr><td><a href="validators.html">Validators</a></td><td>TValidator and its kinds: what may be typed in an input line, and what is accepted when its dialog is closed.</td></tr>
 <tr><td><a href="views.html">Views</a></td><td>Base of the visual objects: TView, TGroup and TWindow.</td></tr>
 </table><h2>Class hierarchy</h2><ul>
 <li><a href="app.html#TApplication">TApplication</a></li>
+<li><a href="validators.html#TValidator">TValidator</a><ul>
+<li><a href="validators.html#TFilterValidator">TFilterValidator</a></li>
+<li><a href="validators.html#TRangeValidator">TRangeValidator</a></li>
+<li><a href="validators.html#TLookupValidator">TLookupValidator</a><ul>
+<li><a href="validators.html#TStringLookupValidator">TStringLookupValidator</a></li>
+</ul>
+</li>
+<li><a href="validators.html#TPXPictureValidator">TPXPictureValidator</a></li>
+</ul>
+</li>
 <li><a href="views.html#TView">TView</a><ul>
-<li><a href="dialogs.html#TStaticText">TStaticText</a></li>
+<li><a href="dialogs.html#TStaticText">TStaticText</a><ul>
+<li><a href="dialogs.html#TParamText">TParamText</a></li>
+</ul>
+</li>
+<li><a href="dialogs.html#TLabel">TLabel</a></li>
 <li><a href="dialogs.html#TButton">TButton</a></li>
 <li><a href="dialogs.html#TInputLine">TInputLine</a></li>
+<li><a href="dialogs.html#THistory">THistory</a></li>
 <li><a href="dialogs.html#TCluster">TCluster</a><ul>
 <li><a href="dialogs.html#TCheckBoxes">TCheckBoxes</a></li>
 <li><a href="dialogs.html#TRadioButtons">TRadioButtons</a></li>
+<li><a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a></li>
 </ul>
 </li>
-<li><a href="dialogs.html#TListBox">TListBox</a></li>
+<li><a href="dialogs.html#TListBox">TListBox</a><ul>
+<li><a href="dialogs.html#TSortedListBox">TSortedListBox</a></li>
+</ul>
+</li>
+<li><a href="editors.html#TEditor">TEditor</a><ul>
+<li><a href="editors.html#TMemo">TMemo</a></li>
+<li><a href="editors.html#TFileEditor">TFileEditor</a></li>
+</ul>
+</li>
 <li><a href="menus.html#TMenuBar">TMenuBar</a></li>
 <li><a href="menus.html#TStatusLine">TStatusLine</a></li>
 <li><a href="outline.html#TOutline">TOutline</a></li>
 <li><a href="progress_bars.html#TProgressBar">TProgressBar</a></li>
+<li><a href="scrollers.html#TScrollBar">TScrollBar</a></li>
+<li><a href="scrollers.html#TScroller">TScroller</a></li>
 <li><a href="terminals.html#TTerminal">TTerminal</a></li>
 <li><a href="views.html#TGroup">TGroup</a><ul>
 <li><a href="app.html#TDeskTop">TDeskTop</a></li>
 <li><a href="views.html#TWindow">TWindow</a><ul>
-<li><a href="dialogs.html#TDialog">TDialog</a></li>
+<li><a href="dialogs.html#TDialog">TDialog</a><ul>
+<li><a href="color_dialogs.html#TColorDialog">TColorDialog</a></li>
+<li><a href="file_dialogs.html#TFileDialog">TFileDialog</a><ul>
+<li><a href="file_dialogs.html#TChDirDialog">TChDirDialog</a></li>
+</ul>
+</li>
+<li><a href="help.html#THelpWindow">THelpWindow</a></li>
+<li><a href="popups.html#TMenuPopup">TMenuPopup</a></li>
+</ul>
+</li>
+<li><a href="editors.html#TEditWindow">TEditWindow</a></li>
 </ul>
 </li>
 </ul>
@@ -46,29 +89,48 @@
 </li>
 </ul><h2>Index</h2><table><tr><th>Name</th><th>Where</th><th>Description</th></tr>
 <tr><td><code><a href="outline.html#AddChild">AddChild</a></code></td><td>Outline.TNode</td><td>Appends a child.</td></tr>
+<tr><td><code><a href="dialogs.html#AddHistory">AddHistory</a></code></td><td>Dialogs</td><td>Adds a text to the history Id, newest first.</td></tr>
 <tr><td><code><a href="dialogs.html#AddItem">AddItem</a></code></td><td>Dialogs.TListBox</td><td>Appends an item.</td></tr>
+<tr><td><code><a href="scrollers.html#AddLine">AddLine</a></code></td><td>Scrollers.TScroller</td><td>Appends a line.</td></tr>
 <tr><td><code><a href="outline.html#AddRoot">AddRoot</a></code></td><td>Outline.TOutline</td><td>Appends a node to the first level.</td></tr>
+<tr><td><code><a href="help.html#Available">Available</a></code></td><td>Help</td><td>True if some topic was registered.</td></tr>
 <tr><td><code><a href="menus.html#BeginSubMenu">BeginSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Appends an entry that opens a submenu.</td></tr>
 <tr><td><code><a href="dialogs.html#Box">Box</a></code></td><td>Dialogs.TCluster</td><td>Text of the mark drawn before the item.</td></tr>
 <tr><td><code><a href="locking.html#Changed">Changed</a></code></td><td>Locking</td><td>Asks for a redraw.</td></tr>
 <tr><td><code><a href="views.html#ChildCount">ChildCount</a></code></td><td>Views.TGroup</td><td>Number of children.</td></tr>
 <tr><td><code><a href="views.html#Child">Child</a></code></td><td>Views.TGroup</td><td>Child from 1, at the bottom, to ChildCount, on top.</td></tr>
+<tr><td><code><a href="popups.html#Chosen">Chosen</a></code></td><td>Popups.TMenuPopup</td><td>Command of the entry chosen, or 0.</td></tr>
+<tr><td><code><a href="views.html#ClassicPalette">ClassicPalette</a></code></td><td>Views</td><td>The colors as the views ask them.</td></tr>
 <tr><td><code><a href="locking.html#Clear_Interface">Clear_Interface</a></code></td><td>Locking</td><td>Says that there is no interface task.</td></tr>
+<tr><td><code><a href="scrollers.html#Clear">Clear</a></code></td><td>Scrollers.TScroller</td><td>Removes all the lines.</td></tr>
 <tr><td><code><a href="terminals.html#Clear">Clear</a></code></td><td>Terminals.TTerminal</td><td>Removes all the text.</td></tr>
+<tr><td><code><a href="dialogs.html#Closed">Closed</a></code></td><td>Dialogs.TDialog</td><td>Called when a dialog opened with RequestPopup closes; returns a command to send to the application, or 0.</td></tr>
+<tr><td><code><a href="dialogs.html#ClosesOutside">ClosesOutside</a></code></td><td>Dialogs.TDialog</td><td>True for pop-up dialogs, which a click outside cancels.</td></tr>
 <tr><td><code><a href="views.html#cmCancel">cmCancel</a></code></td><td>Views</td><td>Cancels a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmCascade">cmCascade</a></code></td><td>Views</td><td>Arranges the windows one over the other, showing every title.</td></tr>
 <tr><td><code><a href="views.html#cmClose">cmClose</a></code></td><td>Views</td><td>Closes a window.</td></tr>
+<tr><td><code><a href="views.html#cmContext">cmContext</a></code></td><td>Views</td><td>The right button was pressed where no dialog is open; see App.ContextX.</td></tr>
+<tr><td><code><a href="views.html#cmHelp">cmHelp</a></code></td><td>Views</td><td>Opens the help window on the topic of the focused view.</td></tr>
 <tr><td><code><a href="views.html#cmNo">cmNo</a></code></td><td>Views</td><td>Answers No in a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmOK">cmOK</a></code></td><td>Views</td><td>Accepts a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmQuit">cmQuit</a></code></td><td>Views</td><td>Ends the application.</td></tr>
 <tr><td><code><a href="views.html#cmResize">cmResize</a></code></td><td>Views</td><td>Starts moving and resizing the current window with the keyboard.</td></tr>
+<tr><td><code><a href="views.html#cmTile">cmTile</a></code></td><td>Views</td><td>Arranges the windows side by side.</td></tr>
 <tr><td><code><a href="views.html#cmUser">cmUser</a></code></td><td>Views</td><td>First command free for applications.</td></tr>
 <tr><td><code><a href="views.html#cmYes">cmYes</a></code></td><td>Views</td><td>Answers Yes in a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmZoom">cmZoom</a></code></td><td>Views</td><td>Makes the current window fill the desktop, or restores it.</td></tr>
+<tr><td><code><a href="views.html#CommandEnabled">CommandEnabled</a></code></td><td>Views</td><td>True unless the command was disabled.</td></tr>
 <tr><td><code><a href="views.html#Contains">Contains</a></code></td><td>Views.TView</td><td>True if the point, in the owner's coordinates, is inside the view.</td></tr>
+<tr><td><code><a href="app.html#ContextX">ContextX</a></code></td><td>App.TApplication</td><td>Column of the last right click, on the screen.</td></tr>
+<tr><td><code><a href="app.html#ContextY">ContextY</a></code></td><td>App.TApplication</td><td>Row of the last right click, on the screen.</td></tr>
 <tr><td><code><a href="views.html#CStrLen">CStrLen</a></code></td><td>Views</td><td>Width on screen of a string with ~ marks; the marks do not count.</td></tr>
 <tr><td><code><a href="views.html#Current">Current</a></code></td><td>Views.TGroup</td><td>The focused child, or null.</td></tr>
+<tr><td><code><a href="editors.html#CursorColumn">CursorColumn</a></code></td><td>Editors.TEditor</td><td>Column of the cursor, from 1.</td></tr>
+<tr><td><code><a href="editors.html#CursorLine">CursorLine</a></code></td><td>Editors.TEditor</td><td>Line of the cursor, from 1.</td></tr>
 <tr><td><code><a href="views.html#Delete">Delete</a></code></td><td>Views.TGroup</td><td>Removes a child without destroying it.</td></tr>
 <tr><td><code><a href="app.html#DeskTop">DeskTop</a></code></td><td>App.TApplication</td><td>Where windows are inserted.</td></tr>
+<tr><td><code><a href="file_dialogs.html#Directory">Directory</a></code></td><td>File_Dialogs.TFileDialog</td><td>Directory being shown.</td></tr>
+<tr><td><code><a href="views.html#DisableCommand">DisableCommand</a></code></td><td>Views</td><td>Menus, status line and buttons show the command dimmed and do not send it.</td></tr>
 <tr><td><code><a href="app.html#Dispose">Dispose</a></code></td><td>App</td><td>Destroys a dialog and its controls and sets D to null.</td></tr>
 <tr><td><code><a href="views.html#Dispose">Dispose</a></code></td><td>Views.TView</td><td>Calls Done, frees the view and sets V to null.</td></tr>
 <tr><td><code><a href="drivers.html#DoneVideo">DoneVideo</a></code></td><td>Drivers</td><td>Gives the terminal back as it was.</td></tr>
@@ -77,17 +139,25 @@
 <tr><td><code><a href="views.html#DrawScrollBar">DrawScrollBar</a></code></td><td>Views.TPainter</td><td>Vertical scroll bar of lists, in column X.</td></tr>
 <tr><td><code><a href="views.html#Draw">Draw</a></code></td><td>Views.TView</td><td>Draws the view.</td></tr>
 <tr><td><code><a href="locking.html#Drop">Drop</a></code></td><td>Locking</td><td>Releases the lock however many times it was seized, and says how many.</td></tr>
+<tr><td><code><a href="editors.html#Editor">Editor</a></code></td><td>Editors.TEditWindow</td><td>The editor of the window.</td></tr>
+<tr><td><code><a href="views.html#EnableCommand">EnableCommand</a></code></td><td>Views</td><td>Lets the command be chosen again.</td></tr>
 <tr><td><code><a href="views.html#EndResize">EndResize</a></code></td><td>Views.TWindow</td><td>Ends it, keeping the new bounds or not.</td></tr>
 <tr><td><code><a href="menus.html#EndSubMenu">EndSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Ends the submenu being filled and goes back to the menu that holds it.</td></tr>
+<tr><td><code><a href="validators.html#ErrorMessage">ErrorMessage</a></code></td><td>Validators.TValidator</td><td>Shown when the text is not acceptable.</td></tr>
 <tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>App.TApplication</td><td>Opens the dialog as modal and returns the command that closed it: cmOK, cmCancel, cmClose, cmYes or cmNo.</td></tr>
 <tr><td><code><a href="outline.html#Expand">Expand</a></code></td><td>Outline.TNode</td><td>Opens the node, or closes it with Expanded =&gt; False.</td></tr>
+<tr><td><code><a href="editors.html#FileName">FileName</a></code></td><td>Editors.TFileEditor</td><td>Name of the file, empty before Load or SaveAs.</td></tr>
+<tr><td><code><a href="file_dialogs.html#FileName">FileName</a></code></td><td>File_Dialogs.TFileDialog</td><td>Full name of the file accepted.</td></tr>
 <tr><td><code><a href="views.html#FillRect">FillRect</a></code></td><td>Views.TPainter</td><td>Fills a rectangle with the character Ch.</td></tr>
+<tr><td><code><a href="validators.html#Fill">Fill</a></code></td><td>Validators.TValidator</td><td>Adds the next fixed characters of the picture and applies !.</td></tr>
 <tr><td><code><a href="dialogs.html#FocusedItem">FocusedItem</a></code></td><td>Dialogs.TListBox</td><td>Item under the cursor, 0 if the list is empty.</td></tr>
 <tr><td><code><a href="outline.html#FocusedNode">FocusedNode</a></code></td><td>Outline.TOutline</td><td>Node under the cursor, or null when the outline is empty.</td></tr>
 <tr><td><code><a href="dialogs.html#FocusItem">FocusItem</a></code></td><td>Dialogs.TListBox</td><td>Moves the cursor to an item, kept inside the list, and shows it.</td></tr>
 <tr><td><code><a href="dialogs.html#GetData">GetData</a></code></td><td>Dialogs.TInputLine</td><td>Contents of the input line.</td></tr>
 <tr><td><code><a href="drivers.html#GetEvent">GetEvent</a></code></td><td>Drivers</td><td>Waits for the next event.</td></tr>
+<tr><td><code><a href="views.html#GetPalette">GetPalette</a></code></td><td>Views</td><td>Palette in use.</td></tr>
 <tr><td><code><a href="progress_bars.html#GetProgress">GetProgress</a></code></td><td>Progress_Bars.TProgressBar</td><td>The value last set.</td></tr>
+<tr><td><code><a href="editors.html#GetText">GetText</a></code></td><td>Editors.TEditor</td><td>The whole text, with a line feed between lines.</td></tr>
 <tr><td><code><a href="outline.html#GetText">GetText</a></code></td><td>Outline.TNode</td><td>Label of the node.</td></tr>
 <tr><td><code><a href="dialogs.html#GetText">GetText</a></code></td><td>Dialogs.TStaticText</td><td>Text shown.</td></tr>
 <tr><td><code><a href="views.html#GetTitle">GetTitle</a></code></td><td>Views.TWindow</td><td>Text on the top frame.</td></tr>
@@ -97,23 +167,33 @@
 <tr><td><code><a href="outline.html#HasChildren">HasChildren</a></code></td><td>Outline.TNode</td><td>True if the node has at least one child.</td></tr>
 <tr><td><code><a href="views.html#HasFlag">HasFlag</a></code></td><td>Views.TWindow</td><td>True if the user may do that to the window.</td></tr>
 <tr><td><code><a href="views.html#Height">Height</a></code></td><td>Views.TView</td><td>Rows taken by the view.</td></tr>
+<tr><td><code><a href="views.html#HelpCtx">HelpCtx</a></code></td><td>Views.TView</td><td>Help topic of the view, 0 for none; see package Help.</td></tr>
 <tr><td><code><a href="app.html#Idle">Idle</a></code></td><td>App.TApplication</td><td>Called by the interface task when there is no event, and about every 100 ms while nothing happens.</td></tr>
 <tr><td><code><a href="locking.html#In_Interface">In_Interface</a></code></td><td>Locking</td><td>True in the interface task.</td></tr>
 <tr><td><code><a href="drivers.html#InitVideo">InitVideo</a></code></td><td>Drivers</td><td>Takes over the terminal: alternate screen, hidden cursor and mouse reports.</td></tr>
 <tr><td><code><a href="msg_box.html#InputBox">InputBox</a></code></td><td>Msg_Box</td><td>Asks for one line of text, starting with Value and at most Limit characters long.</td></tr>
+<tr><td><code><a href="editors.html#InsertText">InsertText</a></code></td><td>Editors.TEditor</td><td>Types a text at the cursor, replacing the selection.</td></tr>
 <tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>App.TApplication</td><td>Puts a window on the desktop and gives it the focus.</td></tr>
 <tr><td><code><a href="views.html#Insert">Insert</a></code></td><td>Views.TGroup</td><td>Adds a child on top.</td></tr>
 <tr><td><code><a href="outline.html#IsExpanded">IsExpanded</a></code></td><td>Outline.TNode</td><td>True if the children of the node are visible.</td></tr>
 <tr><td><code><a href="views.html#IsHotKey">IsHotKey</a></code></td><td>Views</td><td>True if CharCode is the letter marked with ~ in Str, ignoring case.</td></tr>
 <tr><td><code><a href="menus.html#IsOpen">IsOpen</a></code></td><td>Menus.TMenuBar</td><td>True while a menu is open.</td></tr>
 <tr><td><code><a href="dialogs.html#IsSelected">IsSelected</a></code></td><td>Dialogs.TListBox</td><td>True if the item of a multiple selection list is marked.</td></tr>
+<tr><td><code><a href="validators.html#IsValidInput">IsValidInput</a></code></td><td>Validators.TValidator</td><td>True while the text may still become valid; a key that would break it is refused.</td></tr>
+<tr><td><code><a href="validators.html#IsValid">IsValid</a></code></td><td>Validators.TValidator</td><td>True if the finished text is acceptable.</td></tr>
+<tr><td><code><a href="dialogs.html#IsValid">IsValid</a></code></td><td>Dialogs.TInputLine</td><td>True if there is no validator or it accepts the contents.</td></tr>
+<tr><td><code><a href="views.html#IsZoomed">IsZoomed</a></code></td><td>Views.TWindow</td><td>True if the window fills the desktop.</td></tr>
 <tr><td><code><a href="dialogs.html#ItemCount">ItemCount</a></code></td><td>Dialogs.TListBox</td><td>Number of items.</td></tr>
 <tr><td><code><a href="dialogs.html#ItemSets">ItemSets</a></code></td><td>Dialogs</td><td>Set of item indexes.</td></tr>
 <tr><td><code><a href="dialogs.html#ItemText">ItemText</a></code></td><td>Dialogs.TListBox</td><td>Text of an item from 1 to ItemCount.</td></tr>
+<tr><td><code><a href="views.html#LinkedView">LinkedView</a></code></td><td>Views.TView</td><td>View that takes the focus in place of this one, such as the field of a label; null for most views.</td></tr>
+<tr><td><code><a href="editors.html#Load">Load</a></code></td><td>Editors.TFileEditor</td><td>Reads a file.</td></tr>
 <tr><td><code><a href="views.html#Locate">Locate</a></code></td><td>Views.TWindow</td><td>Moves and resizes the window; the children with a GrowMode follow.</td></tr>
 <tr><td><code><a href="app.html#Lock">Lock</a></code></td><td>App.TApplication</td><td>The interface runs in a task of its own and OnCommand in the caller of Run, so the screen keeps working while OnCommand is busy.</td></tr>
 <tr><td><code><a href="locking.html#Lock">Lock</a></code></td><td>Locking</td><td>Seizes the lock, waiting for it.</td></tr>
+<tr><td><code><a href="validators.html#Lookup">Lookup</a></code></td><td>Validators.TLookupValidator</td><td>True if the text is known.</td></tr>
 <tr><td><code><a href="views.html#MakeFirst">MakeFirst</a></code></td><td>Views.TGroup</td><td>Puts a child on top of the others and gives it the focus.</td></tr>
+<tr><td><code><a href="color_dialogs.html#MakePalette">MakePalette</a></code></td><td>Color_Dialogs</td><td>The colors of a theme.</td></tr>
 <tr><td><code><a href="dialogs.html#Mark">Mark</a></code></td><td>Dialogs.TCluster</td><td>True if the item is marked.</td></tr>
 <tr><td><code><a href="app.html#MenuBar">MenuBar</a></code></td><td>App.TApplication</td><td>The menu at the top.</td></tr>
 <tr><td><code><a href="msg_box.html#MessageBox">MessageBox</a></code></td><td>Msg_Box</td><td>Shows Msg, wrapped to fit, and returns the command of the button chosen.</td></tr>
@@ -127,50 +207,97 @@
 <tr><td><code><a href="msg_box.html#mfWarning">mfWarning</a></code></td><td>Msg_Box</td><td>Titled &quot;Warning&quot;.</td></tr>
 <tr><td><code><a href="msg_box.html#mfYesButton">mfYesButton</a></code></td><td>Msg_Box</td><td>A Yes button, which returns cmYes.</td></tr>
 <tr><td><code><a href="msg_box.html#mfYesNoCancel">mfYesNoCancel</a></code></td><td>Msg_Box</td><td>Yes, No and Cancel buttons.</td></tr>
+<tr><td><code><a href="editors.html#Modified">Modified</a></code></td><td>Editors.TEditor</td><td>True if the text changed since SetText or the last save.</td></tr>
 <tr><td><code><a href="views.html#MoveTo">MoveTo</a></code></td><td>Views.TView</td><td>Moves the view.</td></tr>
 <tr><td><code><a href="dialogs.html#NewButton">NewButton</a></code></td><td>Dialogs.TButton</td><td>Creates a button.</td></tr>
+<tr><td><code><a href="file_dialogs.html#NewChDirDialog">NewChDirDialog</a></code></td><td>File_Dialogs.TChDirDialog</td><td>Creates the dialog, starting at Directory or at the current one.</td></tr>
 <tr><td><code><a href="dialogs.html#NewCheckBoxes">NewCheckBoxes</a></code></td><td>Dialogs.TCheckBoxes</td><td>Creates check boxes, all unchecked, one row per string.</td></tr>
+<tr><td><code><a href="color_dialogs.html#NewColorDialog">NewColorDialog</a></code></td><td>Color_Dialogs.TColorDialog</td><td>Creates the dialog; run it with App.ExecView.</td></tr>
 <tr><td><code><a href="dialogs.html#NewDialog">NewDialog</a></code></td><td>Dialogs.TDialog</td><td>Creates a dialog.</td></tr>
+<tr><td><code><a href="editors.html#NewEditor">NewEditor</a></code></td><td>Editors.TEditor</td><td>Creates an empty editor.</td></tr>
+<tr><td><code><a href="editors.html#NewEditWindow">NewEditWindow</a></code></td><td>Editors.TEditWindow</td><td>Creates a window that edits the file Name.</td></tr>
+<tr><td><code><a href="file_dialogs.html#NewFileDialog">NewFileDialog</a></code></td><td>File_Dialogs.TFileDialog</td><td>Creates the dialog.</td></tr>
+<tr><td><code><a href="validators.html#NewFilterValidator">NewFilterValidator</a></code></td><td>Validators.TValidator</td><td>Accepts the characters of Chars; &quot;a-z&quot; style ranges are not expanded.</td></tr>
+<tr><td><code><a href="help.html#NewHelpWindow">NewHelpWindow</a></code></td><td>Help.THelpWindow</td><td>Creates a help window; run it with App.ExecView.</td></tr>
+<tr><td><code><a href="dialogs.html#NewHistory">NewHistory</a></code></td><td>Dialogs.THistory</td><td>Creates the button of Link, in column X.</td></tr>
 <tr><td><code><a href="dialogs.html#NewInputLine">NewInputLine</a></code></td><td>Dialogs.TInputLine</td><td>Creates an empty input line with Width visible columns.</td></tr>
 <tr><td><code><a href="menus.html#NewItem">NewItem</a></code></td><td>Menus.TMenuBar</td><td>Appends an entry to the menu being filled: the last one created by NewSubMenu or BeginSubMenu.</td></tr>
+<tr><td><code><a href="popups.html#NewItem">NewItem</a></code></td><td>Popups.TMenuPopup</td><td>Appends an entry; the menu grows to fit.</td></tr>
+<tr><td><code><a href="dialogs.html#NewLabel">NewLabel</a></code></td><td>Dialogs.TLabel</td><td>Creates a label for Link, which goes in the same dialog.</td></tr>
 <tr><td><code><a href="dialogs.html#NewListBox">NewListBox</a></code></td><td>Dialogs.TListBox</td><td>Creates a list box.</td></tr>
 <tr><td><code><a href="dialogs.html#NewList">NewList</a></code></td><td>Dialogs.TListBox</td><td>Replaces all the items, unmarked, and goes to the first one.</td></tr>
+<tr><td><code><a href="editors.html#NewMemo">NewMemo</a></code></td><td>Editors.TMemo</td><td>Creates an empty memo.</td></tr>
+<tr><td><code><a href="popups.html#NewMenuPopup">NewMenuPopup</a></code></td><td>Popups.TMenuPopup</td><td>Creates an empty menu.</td></tr>
+<tr><td><code><a href="dialogs.html#NewMultiCheckBoxes">NewMultiCheckBoxes</a></code></td><td>Dialogs.TMultiCheckBoxes</td><td>Creates them, all in the first state.</td></tr>
 <tr><td><code><a href="outline.html#NewNode">NewNode</a></code></td><td>Outline.TNode</td><td>Creates a node without children.</td></tr>
 <tr><td><code><a href="outline.html#NewOutline">NewOutline</a></code></td><td>Outline.TOutline</td><td>Creates an empty outline.</td></tr>
+<tr><td><code><a href="dialogs.html#NewParamText">NewParamText</a></code></td><td>Dialogs.TParamText</td><td>Creates a text with parameters, Width columns wide.</td></tr>
 <tr><td><code><a href="progress_bars.html#NewProgressBar">NewProgressBar</a></code></td><td>Progress_Bars.TProgressBar</td><td>Creates an empty bar of Width cells; Total is the value that fills it.</td></tr>
+<tr><td><code><a href="validators.html#NewPXPictureValidator">NewPXPictureValidator</a></code></td><td>Validators.TValidator</td><td>Creates a validator for a picture.</td></tr>
 <tr><td><code><a href="dialogs.html#NewRadioButtons">NewRadioButtons</a></code></td><td>Dialogs.TRadioButtons</td><td>Creates radio buttons with the first one chosen, one row per string.</td></tr>
+<tr><td><code><a href="validators.html#NewRangeValidator">NewRangeValidator</a></code></td><td>Validators.TValidator</td><td>Creates a validator for Low ..</td></tr>
+<tr><td><code><a href="scrollers.html#NewScrollBar">NewScrollBar</a></code></td><td>Scrollers.TScrollBar</td><td>Creates a bar of Length cells with the range 0 ..</td></tr>
+<tr><td><code><a href="scrollers.html#NewScroller">NewScroller</a></code></td><td>Scrollers.TScroller</td><td>Creates an empty scroller.</td></tr>
 <tr><td><code><a href="menus.html#NewSeparator">NewSeparator</a></code></td><td>Menus.TMenuBar</td><td>Appends a horizontal line to the menu being filled.</td></tr>
+<tr><td><code><a href="dialogs.html#NewSortedListBox">NewSortedListBox</a></code></td><td>Dialogs.TSortedListBox</td><td>Creates a sorted list.</td></tr>
 <tr><td><code><a href="dialogs.html#NewStaticText">NewStaticText</a></code></td><td>Dialogs.TStaticText</td><td>Creates a text as wide as Text.</td></tr>
 <tr><td><code><a href="menus.html#NewStatusKey">NewStatusKey</a></code></td><td>Menus.TStatusLine</td><td>Appends an entry.</td></tr>
+<tr><td><code><a href="validators.html#NewStringLookupValidator">NewStringLookupValidator</a></code></td><td>Validators.TValidator</td><td>Creates a validator for the words of the list.</td></tr>
 <tr><td><code><a href="menus.html#NewSubMenu">NewSubMenu</a></code></td><td>Menus.TMenuBar</td><td>Appends a menu to the bar.</td></tr>
 <tr><td><code><a href="terminals.html#NewTerminal">NewTerminal</a></code></td><td>Terminals.TTerminal</td><td>Creates a terminal that keeps about BufSize characters.</td></tr>
 <tr><td><code><a href="views.html#NewWindow">NewWindow</a></code></td><td>Views.TWindow</td><td>Creates a window at X, Y of the desktop.</td></tr>
+<tr><td><code><a href="views.html#Number">Number</a></code></td><td>Views.TWindow</td><td>Number shown on the frame, 0 for none.</td></tr>
 <tr><td><code><a href="dialogs.html#PButton">PButton</a></code></td><td>Dialogs</td><td>Reference to a button.</td></tr>
+<tr><td><code><a href="file_dialogs.html#PChDirDialog">PChDirDialog</a></code></td><td>File_Dialogs</td><td>Reference to a directory dialog.</td></tr>
 <tr><td><code><a href="dialogs.html#PCheckBoxes">PCheckBoxes</a></code></td><td>Dialogs</td><td>Reference to check boxes.</td></tr>
+<tr><td><code><a href="color_dialogs.html#PColorDialog">PColorDialog</a></code></td><td>Color_Dialogs</td><td>Reference to a color dialog.</td></tr>
 <tr><td><code><a href="app.html#PDeskTop">PDeskTop</a></code></td><td>App</td><td>Reference to a desktop.</td></tr>
 <tr><td><code><a href="dialogs.html#PDialog">PDialog</a></code></td><td>Dialogs</td><td>Reference to a dialog.</td></tr>
+<tr><td><code><a href="editors.html#PEditor">PEditor</a></code></td><td>Editors</td><td>Reference to an editor.</td></tr>
+<tr><td><code><a href="editors.html#PEditWindow">PEditWindow</a></code></td><td>Editors</td><td>Reference to an edit window.</td></tr>
+<tr><td><code><a href="file_dialogs.html#PFileDialog">PFileDialog</a></code></td><td>File_Dialogs</td><td>Reference to a file dialog.</td></tr>
+<tr><td><code><a href="editors.html#PFileEditor">PFileEditor</a></code></td><td>Editors</td><td>Reference to a file editor.</td></tr>
+<tr><td><code><a href="help.html#PHelpWindow">PHelpWindow</a></code></td><td>Help</td><td>Reference to a help window.</td></tr>
+<tr><td><code><a href="dialogs.html#PHistory">PHistory</a></code></td><td>Dialogs</td><td>Reference to a history button.</td></tr>
 <tr><td><code><a href="dialogs.html#PInputLine">PInputLine</a></code></td><td>Dialogs</td><td>Reference to an input line.</td></tr>
+<tr><td><code><a href="dialogs.html#PLabel">PLabel</a></code></td><td>Dialogs</td><td>Reference to a label.</td></tr>
 <tr><td><code><a href="views.html#PlaceCursor">PlaceCursor</a></code></td><td>Views.TPainter</td><td>Shows the text cursor at X, Y of the view, if the painter covers it.</td></tr>
 <tr><td><code><a href="dialogs.html#PListBox">PListBox</a></code></td><td>Dialogs</td><td>Reference to a list box.</td></tr>
+<tr><td><code><a href="editors.html#PMemo">PMemo</a></code></td><td>Editors</td><td>Reference to a memo.</td></tr>
 <tr><td><code><a href="menus.html#PMenuBar">PMenuBar</a></code></td><td>Menus</td><td>Reference to a menu bar.</td></tr>
+<tr><td><code><a href="popups.html#PMenuPopup">PMenuPopup</a></code></td><td>Popups</td><td>Reference to a popup menu.</td></tr>
+<tr><td><code><a href="dialogs.html#PMultiCheckBoxes">PMultiCheckBoxes</a></code></td><td>Dialogs</td><td>Reference to multi state check boxes.</td></tr>
 <tr><td><code><a href="outline.html#PNode">PNode</a></code></td><td>Outline</td><td>Reference to a node.</td></tr>
+<tr><td><code><a href="app.html#Popup">Popup</a></code></td><td>App.TApplication</td><td>Opens the menu with its corner at column X and row Y of the screen, and sends the command chosen to the application.</td></tr>
 <tr><td><code><a href="app.html#PostCommand">PostCommand</a></code></td><td>App.TApplication</td><td>Callable from any task: Run receives Command.</td></tr>
 <tr><td><code><a href="outline.html#POutline">POutline</a></code></td><td>Outline</td><td>Reference to an outline.</td></tr>
+<tr><td><code><a href="dialogs.html#PParamText">PParamText</a></code></td><td>Dialogs</td><td>Reference to a text with parameters.</td></tr>
 <tr><td><code><a href="progress_bars.html#PProgressBar">PProgressBar</a></code></td><td>Progress_Bars</td><td>Reference to a progress bar.</td></tr>
 <tr><td><code><a href="dialogs.html#PRadioButtons">PRadioButtons</a></code></td><td>Dialogs</td><td>Reference to radio buttons.</td></tr>
 <tr><td><code><a href="dialogs.html#Press">Press</a></code></td><td>Dialogs.TCluster</td><td>What a click or Space does to the item.</td></tr>
+<tr><td><code><a href="scrollers.html#PScrollBar">PScrollBar</a></code></td><td>Scrollers</td><td>Reference to a scroll bar.</td></tr>
+<tr><td><code><a href="scrollers.html#PScroller">PScroller</a></code></td><td>Scrollers</td><td>Reference to a scroller.</td></tr>
+<tr><td><code><a href="dialogs.html#PSortedListBox">PSortedListBox</a></code></td><td>Dialogs</td><td>Reference to a sorted list.</td></tr>
 <tr><td><code><a href="dialogs.html#PStaticText">PStaticText</a></code></td><td>Dialogs</td><td>Reference to a static text.</td></tr>
 <tr><td><code><a href="menus.html#PStatusLine">PStatusLine</a></code></td><td>Menus</td><td>Reference to a status line.</td></tr>
 <tr><td><code><a href="terminals.html#PTerminal">PTerminal</a></code></td><td>Terminals</td><td>Reference to a terminal.</td></tr>
 <tr><td><code><a href="drivers.html#PutChar">PutChar</a></code></td><td>Drivers</td><td>Puts one character in the screen buffer.</td></tr>
+<tr><td><code><a href="validators.html#PValidator">PValidator</a></code></td><td>Validators</td><td>Reference to a validator of any kind.</td></tr>
 <tr><td><code><a href="views.html#PView">PView</a></code></td><td>Views</td><td>Reference to a view of any kind.</td></tr>
 <tr><td><code><a href="views.html#PWindow">PWindow</a></code></td><td>Views</td><td>Reference to a window.</td></tr>
+<tr><td><code><a href="help.html#Register">Register</a></code></td><td>Help</td><td>Adds or replaces a topic.</td></tr>
+<tr><td><code><a href="dialogs.html#RequestPopup">RequestPopup</a></code></td><td>Dialogs.TDialog</td><td>Asks the application to open D over what is on screen, then call its Closed and dispose it.</td></tr>
 <tr><td><code><a href="locking.html#Restore">Restore</a></code></td><td>Locking</td><td>Takes back what Drop released.</td></tr>
 <tr><td><code><a href="app.html#Run">Run</a></code></td><td>App.TApplication</td><td>Takes over the terminal and runs until cmQuit.</td></tr>
+<tr><td><code><a href="editors.html#SaveAs">SaveAs</a></code></td><td>Editors.TFileEditor</td><td>Saves with another name.</td></tr>
+<tr><td><code><a href="editors.html#Save">Save</a></code></td><td>Editors.TFileEditor</td><td>Writes the file.</td></tr>
 <tr><td><code><a href="drivers.html#ScreenHeight">ScreenHeight</a></code></td><td>Drivers</td><td>Number of rows of the screen.</td></tr>
 <tr><td><code><a href="views.html#ScreenPainter">ScreenPainter</a></code></td><td>Views</td><td>Painter covering the whole screen.</td></tr>
 <tr><td><code><a href="drivers.html#ScreenWidth">ScreenWidth</a></code></td><td>Drivers</td><td>Number of columns of the screen.</td></tr>
+<tr><td><code><a href="views.html#ScreenX">ScreenX</a></code></td><td>Views.TView</td><td>Column on screen where the view was drawn last.</td></tr>
+<tr><td><code><a href="views.html#ScreenY">ScreenY</a></code></td><td>Views.TView</td><td>Row on screen where the view was drawn last.</td></tr>
 <tr><td><code><a href="views.html#ScrollBarTarget">ScrollBarTarget</a></code></td><td>Views</td><td>New position for a click or drag on row Y of the bar.</td></tr>
+<tr><td><code><a href="scrollers.html#ScrollTo">ScrollTo</a></code></td><td>Scrollers.TScroller</td><td>Shows column Column and line Line at the top left corner, from 0.</td></tr>
 <tr><td><code><a href="views.html#Selectable">Selectable</a></code></td><td>Views.TView</td><td>True if the view can receive the focus.</td></tr>
 <tr><td><code><a href="dialogs.html#Selected">Selected</a></code></td><td>Dialogs.TRadioButtons</td><td>Index of the chosen item, starting at 1.</td></tr>
 <tr><td><code><a href="views.html#SelectNext">SelectNext</a></code></td><td>Views.TGroup</td><td>Moves the focus to the next selectable child (Step = 1) or to the previous one (Step = -1).</td></tr>
@@ -179,45 +306,86 @@
 <tr><td><code><a href="views.html#SetCurrent">SetCurrent</a></code></td><td>Views.TGroup</td><td>Gives the focus to a child.</td></tr>
 <tr><td><code><a href="drivers.html#SetCursor">SetCursor</a></code></td><td>Drivers</td><td>Puts the text cursor at X, Y for the next UpdateScreen; without a call it stays hidden.</td></tr>
 <tr><td><code><a href="dialogs.html#SetData">SetData</a></code></td><td>Dialogs.TInputLine</td><td>Replaces the contents, cut at MaxLen, and puts the cursor at the end.</td></tr>
+<tr><td><code><a href="dialogs.html#SetError">SetError</a></code></td><td>Dialogs.TDialog</td><td>Shows a message on the bottom of the frame until the next key or click; for Valid.</td></tr>
 <tr><td><code><a href="views.html#SetFlags">SetFlags</a></code></td><td>Views.TWindow</td><td>Sets what the user may do to the window.</td></tr>
 <tr><td><code><a href="views.html#SetGrowMode">SetGrowMode</a></code></td><td>Views.TView</td><td>Sets how the view follows its window.</td></tr>
+<tr><td><code><a href="views.html#SetHelpCtx">SetHelpCtx</a></code></td><td>Views.TView</td><td>Sets the help topic.</td></tr>
 <tr><td><code><a href="dialogs.html#SetMark">SetMark</a></code></td><td>Dialogs.TCluster</td><td>Checks or unchecks an item from the program.</td></tr>
+<tr><td><code><a href="views.html#SetNumber">SetNumber</a></code></td><td>Views.TWindow</td><td>Replaces the number; the application gives one to each new window.</td></tr>
+<tr><td><code><a href="views.html#SetPalette">SetPalette</a></code></td><td>Views</td><td>Changes the colors of everything on screen.</td></tr>
+<tr><td><code><a href="dialogs.html#SetParam">SetParam</a></code></td><td>Dialogs.TParamText</td><td>Sets parameter 1 to 9.</td></tr>
 <tr><td><code><a href="progress_bars.html#SetProgress">SetProgress</a></code></td><td>Progress_Bars.TProgressBar</td><td>Sets how much is done, up to Total.</td></tr>
+<tr><td><code><a href="scrollers.html#SetRange">SetRange</a></code></td><td>Scrollers.TScrollBar</td><td>Sets the lowest and highest values.</td></tr>
+<tr><td><code><a href="scrollers.html#SetScrollBars">SetScrollBars</a></code></td><td>Scrollers.TScroller</td><td>Gives it its bars; either may be null.</td></tr>
+<tr><td><code><a href="editors.html#SetScrollBar">SetScrollBar</a></code></td><td>Editors.TEditor</td><td>A vertical scroll bar that follows the text, or null.</td></tr>
 <tr><td><code><a href="dialogs.html#SetSelected">SetSelected</a></code></td><td>Dialogs.TListBox</td><td>Marks or unmarks an item.</td></tr>
+<tr><td><code><a href="dialogs.html#SetState">SetState</a></code></td><td>Dialogs.TMultiCheckBoxes</td><td>Sets it.</td></tr>
+<tr><td><code><a href="editors.html#SetText">SetText</a></code></td><td>Editors.TEditor</td><td>Replaces the text; lines are separated by line feeds.</td></tr>
 <tr><td><code><a href="outline.html#SetText">SetText</a></code></td><td>Outline.TNode</td><td>Replaces the label.</td></tr>
 <tr><td><code><a href="dialogs.html#SetText">SetText</a></code></td><td>Dialogs.TStaticText</td><td>Replaces the text; the width follows it.</td></tr>
 <tr><td><code><a href="views.html#SetTitle">SetTitle</a></code></td><td>Views.TWindow</td><td>Replaces the title.</td></tr>
 <tr><td><code><a href="dialogs.html#SetTitle">SetTitle</a></code></td><td>Dialogs.TButton</td><td>Replaces the label; the width follows it.</td></tr>
+<tr><td><code><a href="dialogs.html#SetValidator">SetValidator</a></code></td><td>Dialogs.TInputLine</td><td>Restricts what can be typed and accepted.</td></tr>
+<tr><td><code><a href="scrollers.html#SetValue">SetValue</a></code></td><td>Scrollers.TScrollBar</td><td>Moves the thumb, kept inside the range.</td></tr>
 <tr><td><code><a href="dialogs.html#SetValue">SetValue</a></code></td><td>Dialogs.TCluster</td><td>Replaces it.</td></tr>
+<tr><td><code><a href="views.html#ShadowColor">ShadowColor</a></code></td><td>Views</td><td>Text color reserved for shadows, on LightGray: it shows black in the classic colors, and a theme can change it apart from black text.</td></tr>
 <tr><td><code><a href="views.html#StartResize">StartResize</a></code></td><td>Views.TWindow</td><td>Starts moving and resizing with the keyboard, within that desktop size: arrows change, Tab swaps move and size, Enter keeps and Esc undoes.</td></tr>
+<tr><td><code><a href="dialogs.html#State">State</a></code></td><td>Dialogs.TMultiCheckBoxes</td><td>State of an item, from 0.</td></tr>
 <tr><td><code><a href="app.html#StatusLine">StatusLine</a></code></td><td>App.TApplication</td><td>The shortcuts at the bottom.</td></tr>
 <tr><td><code><a href="dialogs.html#StringVectors">StringVectors</a></code></td><td>Dialogs</td><td>List of strings: labels of check boxes and radio buttons, items of lists.</td></tr>
+<tr><td><code><a href="dialogs.html#TakePopup">TakePopup</a></code></td><td>Dialogs</td><td>The dialog asked for, or null; for the application.</td></tr>
 <tr><td><code><a href="app.html#TApplication">TApplication</a></code></td><td>App</td><td>The whole program: desktop, menu bar and status line.</td></tr>
 <tr><td><code><a href="dialogs.html#TButton">TButton</a></code></td><td>Dialogs</td><td>A button that sends a command.</td></tr>
+<tr><td><code><a href="file_dialogs.html#TChDirDialog">TChDirDialog</a></code></td><td>File_Dialogs</td><td>The same dialog showing directories only.</td></tr>
 <tr><td><code><a href="dialogs.html#TCheckBoxes">TCheckBoxes</a></code></td><td>Dialogs</td><td>Independent options, up to 30 items.</td></tr>
 <tr><td><code><a href="dialogs.html#TCluster">TCluster</a></code></td><td>Dialogs</td><td>Base of TCheckBoxes and TRadioButtons: a column of items, one per row.</td></tr>
+<tr><td><code><a href="color_dialogs.html#TColorDialog">TColorDialog</a></code></td><td>Color_Dialogs</td><td>A dialog with the themes, the areas and the colors.</td></tr>
+<tr><td><code><a href="views.html#TColorPair">TColorPair</a></code></td><td>Views</td><td>The two colors of a cell.</td></tr>
 <tr><td><code><a href="drivers.html#TColor">TColor</a></code></td><td>Drivers</td><td>The sixteen text mode colors.</td></tr>
 <tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>App</td><td>The area between the menu bar and the status line, where windows live.</td></tr>
 <tr><td><code><a href="dialogs.html#TDialog">TDialog</a></code></td><td>Dialogs</td><td>Window where Enter presses the default button and Esc cancels.</td></tr>
+<tr><td><code><a href="editors.html#TEditor">TEditor</a></code></td><td>Editors</td><td>A text of several lines.</td></tr>
+<tr><td><code><a href="editors.html#TEditWindow">TEditWindow</a></code></td><td>Editors</td><td>A window with a file editor and a scroll bar.</td></tr>
 <tr><td><code><a href="drivers.html#TEventKind">TEventKind</a></code></td><td>Drivers</td><td>Kind of an event.</td></tr>
 <tr><td><code><a href="drivers.html#TEvent">TEvent</a></code></td><td>Drivers</td><td>An input event or a command.</td></tr>
+<tr><td><code><a href="file_dialogs.html#TFileDialog">TFileDialog</a></code></td><td>File_Dialogs</td><td>A name field, the directories and the files of a directory.</td></tr>
+<tr><td><code><a href="editors.html#TFileEditor">TFileEditor</a></code></td><td>Editors</td><td>An editor of a file in UTF-8.</td></tr>
+<tr><td><code><a href="validators.html#TFilterValidator">TFilterValidator</a></code></td><td>Validators</td><td>Only the given characters can be typed.</td></tr>
 <tr><td><code><a href="views.html#TGroup">TGroup</a></code></td><td>Views</td><td>A view that contains other views and routes events to them.</td></tr>
 <tr><td><code><a href="views.html#TGrowFlag">TGrowFlag</a></code></td><td>Views</td><td>How a view follows a change of size of its window, as in Turbo Vision: its left, top, right (gfGrowHiX) or bottom (gfGrowHiY) side moves along.</td></tr>
 <tr><td><code><a href="views.html#TGrowMode">TGrowMode</a></code></td><td>Views</td><td>The grow flags of one view.</td></tr>
+<tr><td><code><a href="help.html#THelpWindow">THelpWindow</a></code></td><td>Help</td><td>THelpWindow: the dialog that shows Topic, or the first one.</td></tr>
+<tr><td><code><a href="dialogs.html#THistory">THistory</a></code></td><td>Dialogs</td><td>The button beside an input line that shows what was typed before in the fields with the same Id.</td></tr>
 <tr><td><code><a href="dialogs.html#TInputLine">TInputLine</a></code></td><td>Dialogs</td><td>A one line text field.</td></tr>
 <tr><td><code><a href="drivers.html#TKey">TKey</a></code></td><td>Drivers</td><td>Key of an evKeyDown event.</td></tr>
+<tr><td><code><a href="dialogs.html#TLabel">TLabel</a></code></td><td>Dialogs</td><td>A label of another control: Alt and its marked letter, or a click, give the focus to that control.</td></tr>
 <tr><td><code><a href="dialogs.html#TListBox">TListBox</a></code></td><td>Dialogs</td><td>A list with a scroll bar.</td></tr>
+<tr><td><code><a href="validators.html#TLookupValidator">TLookupValidator</a></code></td><td>Validators</td><td>Accepts a text found by Lookup.</td></tr>
+<tr><td><code><a href="editors.html#TMemo">TMemo</a></code></td><td>Editors</td><td>An editor inside a dialog: Tab moves on to the next control.</td></tr>
 <tr><td><code><a href="menus.html#TMenuBar">TMenuBar</a></code></td><td>Menus</td><td>The bar at the top of the screen.</td></tr>
+<tr><td><code><a href="popups.html#TMenuPopup">TMenuPopup</a></code></td><td>Popups</td><td>A box of entries.</td></tr>
 <tr><td><code><a href="msg_box.html#TMessageFlag">TMessageFlag</a></code></td><td>Msg_Box</td><td>One choice in the options of MessageBox: the kind, which names the box, or a button.</td></tr>
 <tr><td><code><a href="msg_box.html#TMessageOptions">TMessageOptions</a></code></td><td>Msg_Box</td><td>The options of one box; join the constants below with &quot;or&quot;.</td></tr>
+<tr><td><code><a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a></code></td><td>Dialogs</td><td>Check boxes with more than two states, shown by the characters of States.</td></tr>
 <tr><td><code><a href="outline.html#TNode">TNode</a></code></td><td>Outline</td><td>One entry of the tree.</td></tr>
+<tr><td><code><a href="scrollers.html#TopLine">TopLine</a></code></td><td>Scrollers.TScroller</td><td>First line shown, from 0.</td></tr>
 <tr><td><code><a href="outline.html#TOutline">TOutline</a></code></td><td>Outline</td><td>The tree view.</td></tr>
 <tr><td><code><a href="views.html#TPainter">TPainter</a></code></td><td>Views</td><td>Where to draw: view origin on screen, clipping and whether it has focus.</td></tr>
+<tr><td><code><a href="views.html#TPalette">TPalette</a></code></td><td>Views</td><td>What each pair of colors asked by a view looks like on screen.</td></tr>
+<tr><td><code><a href="dialogs.html#TParamText">TParamText</a></code></td><td>Dialogs</td><td>A static text with places for values: {1} to {9} in the text show the parameters set with SetParam.</td></tr>
 <tr><td><code><a href="progress_bars.html#TProgressBar">TProgressBar</a></code></td><td>Progress_Bars</td><td>A bar filled in proportion to the work done, with the percentage in the middle.</td></tr>
+<tr><td><code><a href="validators.html#TPXPictureValidator">TPXPictureValidator</a></code></td><td>Validators</td><td>A picture such as &quot;(##) ####-####&quot;: # is a digit, ? a letter, ! a letter turned to upper case by Fill, @ any character; the others stand for themselves.</td></tr>
 <tr><td><code><a href="dialogs.html#TRadioButtons">TRadioButtons</a></code></td><td>Dialogs</td><td>Options where exactly one is chosen.</td></tr>
+<tr><td><code><a href="validators.html#TRangeValidator">TRangeValidator</a></code></td><td>Validators</td><td>A whole number between two limits.</td></tr>
+<tr><td><code><a href="scrollers.html#TScrollBar">TScrollBar</a></code></td><td>Scrollers</td><td>A scroll bar, vertical when taller than one row, else horizontal.</td></tr>
+<tr><td><code><a href="scrollers.html#TScroller">TScroller</a></code></td><td>Scrollers</td><td>Lines of text larger than the view.</td></tr>
+<tr><td><code><a href="dialogs.html#TSortedListBox">TSortedListBox</a></code></td><td>Dialogs</td><td>A list kept in alphabetical order; typing goes to the item that starts with what was typed.</td></tr>
 <tr><td><code><a href="dialogs.html#TStaticText">TStaticText</a></code></td><td>Dialogs</td><td>A line of text that cannot be edited or focused.</td></tr>
 <tr><td><code><a href="menus.html#TStatusLine">TStatusLine</a></code></td><td>Menus</td><td>The line at the bottom of the screen, with global shortcuts.</td></tr>
+<tr><td><code><a href="validators.html#TStringLookupValidator">TStringLookupValidator</a></code></td><td>Validators</td><td>Accepts one of a list of texts.</td></tr>
 <tr><td><code><a href="terminals.html#TTerminal">TTerminal</a></code></td><td>Terminals</td><td>It follows the last line unless the user has scrolled up, and drops the oldest lines when the buffer is full.</td></tr>
+<tr><td><code><a href="color_dialogs.html#TTheme">TTheme</a></code></td><td>Color_Dialogs</td><td>Themes of MakePalette.</td></tr>
+<tr><td><code><a href="validators.html#TValidator">TValidator</a></code></td><td>Validators</td><td>Base of the validators.</td></tr>
 <tr><td><code><a href="views.html#TView">TView</a></code></td><td>Views</td><td>Base of every visual object: a rectangle that draws itself and receives events.</td></tr>
 <tr><td><code><a href="views.html#TWindowFlags">TWindowFlags</a></code></td><td>Views</td><td>The flags of one window.</td></tr>
 <tr><td><code><a href="views.html#TWindowFlag">TWindowFlag</a></code></td><td>Views</td><td>What the user may do to a window, as in Turbo Vision: drag it by the title row (wfMove), resize it by the bottom right corner (wfGrow), close it (wfClose) and make it fill the desktop (wfZoom).</td></tr>
@@ -225,10 +393,13 @@
 <tr><td><code><a href="app.html#Unlock">Unlock</a></code></td><td>App.TApplication</td><td>Ends a Lock and shows the changes.</td></tr>
 <tr><td><code><a href="locking.html#Unlock">Unlock</a></code></td><td>Locking</td><td>Ends one Lock.</td></tr>
 <tr><td><code><a href="drivers.html#UpdateScreen">UpdateScreen</a></code></td><td>Drivers</td><td>Sends to the terminal the cells that changed since the last call.</td></tr>
+<tr><td><code><a href="dialogs.html#Valid">Valid</a></code></td><td>Dialogs.TDialog</td><td>Called before the dialog closes with Command; False keeps it open.</td></tr>
+<tr><td><code><a href="scrollers.html#Value">Value</a></code></td><td>Scrollers.TScrollBar</td><td>Position of the thumb.</td></tr>
 <tr><td><code><a href="dialogs.html#Value">Value</a></code></td><td>Dialogs.TCluster</td><td>One bit per item for check boxes, the chosen index for radio buttons.</td></tr>
 <tr><td><code><a href="drivers.html#Wake">Wake</a></code></td><td>Drivers</td><td>Callable from any task: makes GetEvent return now.</td></tr>
 <tr><td><code><a href="views.html#WheelScroll">WheelScroll</a></code></td><td>Views</td><td>Scrolls Top by one wheel notch, keeping Position visible.</td></tr>
 <tr><td><code><a href="views.html#Width">Width</a></code></td><td>Views.TView</td><td>Columns taken by the view.</td></tr>
+<tr><td><code><a href="validators.html#Word_Vectors">Word_Vectors</a></code></td><td>Validators</td><td>A list of accepted texts.</td></tr>
 <tr><td><code><a href="views.html#WriteCStr">WriteCStr</a></code></td><td>Views.TPainter</td><td>Writes &quot;E~x~it&quot;: the part between ~ uses the highlight color.</td></tr>
 <tr><td><code><a href="terminals.html#WriteLine">WriteLine</a></code></td><td>Terminals.TTerminal</td><td>Write followed by a line feed.</td></tr>
 <tr><td><code><a href="views.html#WriteStr">WriteStr</a></code></td><td>Views.TPainter</td><td>Writes Str at X, Y of the view, clipped to the painter.</td></tr>

@@ -5,7 +5,7 @@ package body Drivers is
 
    --  Same layout as struct tv_event.
    type TRaw is record
-      Kind, Key, Ch, Alt, X, Y, Wheel : int;
+      Kind, Key, Ch, Alt, X, Y, Wheel, Right : int;
    end record with Convention => C;
 
    function C_Start return int with Import, Convention => C, External_Name => "tv_start";
@@ -99,8 +99,9 @@ package body Drivers is
          when evKeyDown =>
             return (What     => evKeyDown,
                     KeyCode  => TKey'Val (R.Key),
-                    CharCode => (if R.Key = 0 then Wide_Wide_Character'Val (R.Ch)
-                                 else ' '),
+                    CharCode =>
+                      (if R.Ch /= 0 then Wide_Wide_Character'Val (R.Ch)
+                       else ' '),
                     Alt      => R.Alt /= 0,
                     others   => <>);
          when evMouseDown | evMouseMove | evMouseUp | evMouseWheel =>
@@ -108,6 +109,7 @@ package body Drivers is
                     X     => Integer (R.X),
                     Y     => Integer (R.Y),
                     Wheel => Integer (R.Wheel),
+                    Right => R.Right /= 0,
                     others => <>);
          when others =>
             return (others => <>);

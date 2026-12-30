@@ -57,8 +57,10 @@ changing a specification, run:
 
 ## Keys
 
-F2 new machine, F3 tree, F4 job with a progress bar and a log, F10 menu, F6 next window, Tab/Shift-Tab change field,
-Alt+letter triggers a shortcut, Enter/Esc confirm or cancel the dialog, Alt-X exits.
+In the demo: F2 new machine, F3 tree, F4 job with a progress bar and a log; the Widgets menu
+opens the other controls.  Everywhere: F1 help, F10 menu, F6 next window, Alt+1 to Alt+9 a
+window by its number, Tab/Shift-Tab change field, Alt+letter triggers a shortcut, Enter/Esc
+confirm or cancel the dialog, Alt-X exits.
 
 Tab moves between controls; inside check boxes and radio buttons the arrows move and
 Space marks.  The focused item or button is highlighted.
@@ -76,10 +78,15 @@ closes everything.
 | TListBox | arrows, PgUp, PgDn, Home, End; Space marks (multiple selection)         |
 | TOutline | the same moves; Right or `+` opens, Left or `-` closes (Left again goes |
 |          | to the parent), Enter opens or closes; on a leaf, Enter goes to OK      |
+| TEditor  | arrows, Home, End, PgUp, PgDn; Ctrl+B starts and ends a selection,      |
+|          | Ctrl+A all, Ctrl+C/X/V copy, cut, paste, Ctrl+Z undo, Ctrl+Y delete     |
+|          | line; Ctrl+S saves a file editor                                        |
+| THistory | Down in the field, or a click on its button                             |
 
 Mouse: a click marks an item of a multiple selection list and opens or closes a node on
 its `+`/`-`.  The wheel scrolls the list or tree under the pointer.  On the scroll bar,
-`▲`/`▼` move one item, a click on the track jumps, and `■` can be dragged.
+`▲`/`▼` move one item, a click on the track jumps, and `■` can be dragged.  The right button
+opens the context menu of programs that have one.
 
 ## Work in the background
 
@@ -107,6 +114,19 @@ own, and `OnCommand` runs in the caller.  So:
 | TInputLine, TListBox     | Dialogs                                |
 | TCheckBoxes              | Dialogs (up to 30 items)               |
 | TRadioButtons            | Dialogs                                |
+| TMultiCheckBoxes         | Dialogs                                |
+| TSortedListBox           | Dialogs                                |
+| TLabel, TParamText       | Dialogs (`{1}` to `{9}` in the text)   |
+| THistory                 | Dialogs (kept while the program runs)  |
+| TValidator and its kinds | Validators (simpler picture syntax)    |
+| TScrollBar, TScroller    | Scrollers                              |
+| TEditor, TMemo           | Editors                                |
+| TFileEditor, TEditWindow | Editors                                |
+| TFileDialog, TChDirDialog | File_Dialogs                          |
+| TMenuPopup               | Popups                                 |
+| THelpWindow              | Help (topics in the program)           |
+| TColorDialog, palettes   | Color_Dialogs, Views (themes)          |
+| Command sets             | Views (`DisableCommand`)               |
 | TOutline, TNode          | Outline                                |
 | TMenuBar, TStatusLine    | Menus                                  |
 | TTerminal                | Terminals                              |
@@ -116,8 +136,9 @@ own, and `OnCommand` runs in the caller.  So:
 
 ## Not there yet
 
-Separate TScrollBar and TScroller, editor/memo, THistory, right mouse button, combo box.  The full comparison
-with Turbo Vision and the order of work are in [docs/ROADMAP.md](docs/ROADMAP.md).
+A clock view, a combo box, translatable texts, help with cross references and files,
+palettes per control, Shift+arrows selection.  The comparison with Turbo Vision is in
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Tested
 

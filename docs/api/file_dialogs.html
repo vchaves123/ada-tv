@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File_Dialogs - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
+<h1>Package File_Dialogs</h1>
+<p>TFileDialog, to choose a file, and TChDirDialog, to choose a directory.</p><p>Run them with App.ExecView, read FileName and dispose them:</p><p>D : PDialog := PDialog (NewFileDialog (&quot;Open&quot;)); if Application.ExecView (D) = cmOK then Name := PFileDialog (D).FileName; end if; Dispose (D);</p>
+<p class="meta">Source: <code>src/file_dialogs.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="file_dialogs.html#TFileDialog">TFileDialog</a></code></td><td>A name field, the directories and the files of a directory.</td></tr>
+<tr><td><code><a href="file_dialogs.html#PFileDialog">PFileDialog</a></code></td><td>Reference to a file dialog.</td></tr>
+<tr><td><code><a href="file_dialogs.html#NewFileDialog">NewFileDialog</a></code></td><td>Creates the dialog.</td></tr>
+<tr><td><code><a href="file_dialogs.html#FileName">FileName</a></code></td><td>Full name of the file accepted.</td></tr>
+<tr><td><code><a href="file_dialogs.html#Directory">Directory</a></code></td><td>Directory being shown.</td></tr>
+<tr><td><code><a href="file_dialogs.html#TChDirDialog">TChDirDialog</a></code></td><td>The same dialog showing directories only.</td></tr>
+<tr><td><code><a href="file_dialogs.html#PChDirDialog">PChDirDialog</a></code></td><td>Reference to a directory dialog.</td></tr>
+<tr><td><code><a href="file_dialogs.html#NewChDirDialog">NewChDirDialog</a></code></td><td>Creates the dialog, starting at Directory or at the current one.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PFileDialog">
+<h4>PFileDialog</h4>
+<pre>type <a href="file_dialogs.html#PFileDialog">PFileDialog</a> is access all <a href="file_dialogs.html#TFileDialog">TFileDialog</a>'Class;</pre>
+<p>Reference to a file dialog.</p>
+</section>
+<section class="item" id="PChDirDialog">
+<h4>PChDirDialog</h4>
+<pre>type <a href="file_dialogs.html#PChDirDialog">PChDirDialog</a> is access all <a href="file_dialogs.html#TChDirDialog">TChDirDialog</a>'Class;</pre>
+<p>Reference to a directory dialog.</p>
+</section>
+<article id="TFileDialog">
+<h2>TFileDialog</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <a href="views.html#TWindow">TWindow</a> &rsaquo; <a href="dialogs.html#TDialog">TDialog</a> &rsaquo; <b>TFileDialog</b></p>
+<p class="meta">Direct subclasses: <a href="file_dialogs.html#TChDirDialog">TChDirDialog</a></p>
+<p>A name field, the directories and the files of a directory.  Enter on a directory opens it; a name with * or ? filters the files.</p>
+<pre>type <a href="file_dialogs.html#TFileDialog">TFileDialog</a> is new <a href="dialogs.html#TDialog">TDialog</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewFileDialog">
+<h4>NewFileDialog</h4>
+<pre>function NewFileDialog (Title      : Wide_Wide_String;
+                        Pattern    : Wide_Wide_String := &quot;*&quot;;
+                        Directory  : Wide_Wide_String := &quot;&quot;;
+                        Must_Exist : Boolean := True) return <a href="file_dialogs.html#PFileDialog">PFileDialog</a>;</pre>
+<p>Creates the dialog.  Pattern filters the files; Directory is where it starts, the current one if empty.  With Must_Exist, only an existing file is accepted.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="FileName">
+<h4>FileName</h4>
+<pre>function FileName (D : <a href="file_dialogs.html#TFileDialog">TFileDialog</a>'Class) return Wide_Wide_String;</pre>
+<p>Full name of the file accepted.</p>
+</section>
+<section class="item" id="Directory">
+<h4>Directory</h4>
+<pre>function Directory (D : <a href="file_dialogs.html#TFileDialog">TFileDialog</a>'Class) return Wide_Wide_String;</pre>
+<p>Directory being shown.</p>
+</section>
+<section class="item" id="HandleEvent">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (D : in out <a href="file_dialogs.html#TFileDialog">TFileDialog</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Copies the entry under the cursor of the list to the name field.</p>
+<p class="meta">Overrides <a href="dialogs.html#HandleEvent">HandleEvent</a> of <a href="dialogs.html#TDialog">TDialog</a>.</p>
+</section>
+<section class="item" id="Valid">
+<h4>Valid</h4>
+<pre>overriding function Valid (D : in out <a href="file_dialogs.html#TFileDialog">TFileDialog</a>; Command : Natural)
+  return Boolean;</pre>
+<p>Opens directories and filters; True when a file was accepted.</p>
+<p class="meta">Overrides <a href="dialogs.html#Valid">Valid</a> of <a href="dialogs.html#TDialog">TDialog</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="dialogs.html#TDialog">TDialog</a>: <a href="dialogs.html#Draw">Draw</a>, <a href="dialogs.html#SetError">SetError</a>, <a href="dialogs.html#ClosesOutside">ClosesOutside</a>, <a href="dialogs.html#Closed">Closed</a>, <a href="dialogs.html#RequestPopup">RequestPopup</a></p>
+<p class="meta">Inherited from <a href="views.html#TWindow">TWindow</a>: <a href="views.html#SetFlags">SetFlags</a>, <a href="views.html#HasFlag">HasFlag</a>, <a href="views.html#IsZoomed">IsZoomed</a>, <a href="views.html#Number">Number</a>, <a href="views.html#SetNumber">SetNumber</a>, <a href="views.html#Locate">Locate</a>, <a href="views.html#Zoom">Zoom</a>, <a href="views.html#StartResize">StartResize</a>, <a href="views.html#EndResize">EndResize</a>, <a href="views.html#SetTitle">SetTitle</a>, <a href="views.html#GetTitle">GetTitle</a>, <a href="views.html#Selectable-3">Selectable</a></p>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TChDirDialog">
+<h2>TChDirDialog</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <a href="views.html#TWindow">TWindow</a> &rsaquo; <a href="dialogs.html#TDialog">TDialog</a> &rsaquo; <a href="file_dialogs.html#TFileDialog">TFileDialog</a> &rsaquo; <b>TChDirDialog</b></p>
+<p>The same dialog showing directories only.  Enter on one opens it; the OK button accepts the directory shown, read with Directory.</p>
+<pre>type <a href="file_dialogs.html#TChDirDialog">TChDirDialog</a> is new <a href="file_dialogs.html#TFileDialog">TFileDialog</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewChDirDialog">
+<h4>NewChDirDialog</h4>
+<pre>function NewChDirDialog (Title     : Wide_Wide_String;
+                         Directory : Wide_Wide_String := &quot;&quot;)
+  return <a href="file_dialogs.html#PChDirDialog">PChDirDialog</a>;</pre>
+<p>Creates the dialog, starting at Directory or at the current one.</p>
+</section>
+<p class="meta">Inherited from <a href="file_dialogs.html#TFileDialog">TFileDialog</a>: <a href="file_dialogs.html#FileName">FileName</a>, <a href="file_dialogs.html#Directory">Directory</a>, <a href="file_dialogs.html#HandleEvent">HandleEvent</a>, <a href="file_dialogs.html#Valid">Valid</a></p>
+<p class="meta">Inherited from <a href="dialogs.html#TDialog">TDialog</a>: <a href="dialogs.html#Draw">Draw</a>, <a href="dialogs.html#SetError">SetError</a>, <a href="dialogs.html#ClosesOutside">ClosesOutside</a>, <a href="dialogs.html#Closed">Closed</a>, <a href="dialogs.html#RequestPopup">RequestPopup</a></p>
+<p class="meta">Inherited from <a href="views.html#TWindow">TWindow</a>: <a href="views.html#SetFlags">SetFlags</a>, <a href="views.html#HasFlag">HasFlag</a>, <a href="views.html#IsZoomed">IsZoomed</a>, <a href="views.html#Number">Number</a>, <a href="views.html#SetNumber">SetNumber</a>, <a href="views.html#Locate">Locate</a>, <a href="views.html#Zoom">Zoom</a>, <a href="views.html#StartResize">StartResize</a>, <a href="views.html#EndResize">EndResize</a>, <a href="views.html#SetTitle">SetTitle</a>, <a href="views.html#GetTitle">GetTitle</a>, <a href="views.html#Selectable-3">Selectable</a></p>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+</main></body></html>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dialogs - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
 <h1>Package Dialogs</h1>
 <p>TDialog and its controls: TStaticText, TButton, TInputLine, TCheckBoxes, TRadioButtons and TListBox.</p><p>Each control has a New... function that creates it at a position relative to its dialog or window.  Insert it with Views.Insert, which transfers the ownership.</p>
 <p class="meta">Source: <code>src/dialogs.ads</code></p>
@@ -11,12 +11,25 @@
 <tr><td><code><a href="dialogs.html#StringVectors">StringVectors</a></code></td><td>List of strings: labels of check boxes and radio buttons, items of lists.</td></tr>
 <tr><td><code><a href="dialogs.html#TDialog">TDialog</a></code></td><td>Window where Enter presses the default button and Esc cancels.</td></tr>
 <tr><td><code><a href="dialogs.html#PDialog">PDialog</a></code></td><td>Reference to a dialog.</td></tr>
+<tr><td><code><a href="dialogs.html#Valid">Valid</a></code></td><td>Called before the dialog closes with Command; False keeps it open.</td></tr>
+<tr><td><code><a href="dialogs.html#SetError">SetError</a></code></td><td>Shows a message on the bottom of the frame until the next key or click; for Valid.</td></tr>
+<tr><td><code><a href="dialogs.html#ClosesOutside">ClosesOutside</a></code></td><td>True for pop-up dialogs, which a click outside cancels.</td></tr>
+<tr><td><code><a href="dialogs.html#Closed">Closed</a></code></td><td>Called when a dialog opened with RequestPopup closes; returns a command to send to the application, or 0.</td></tr>
+<tr><td><code><a href="dialogs.html#RequestPopup">RequestPopup</a></code></td><td>Asks the application to open D over what is on screen, then call its Closed and dispose it.</td></tr>
+<tr><td><code><a href="dialogs.html#TakePopup">TakePopup</a></code></td><td>The dialog asked for, or null; for the application.</td></tr>
 <tr><td><code><a href="dialogs.html#NewDialog">NewDialog</a></code></td><td>Creates a dialog.</td></tr>
 <tr><td><code><a href="dialogs.html#TStaticText">TStaticText</a></code></td><td>A line of text that cannot be edited or focused.</td></tr>
 <tr><td><code><a href="dialogs.html#PStaticText">PStaticText</a></code></td><td>Reference to a static text.</td></tr>
 <tr><td><code><a href="dialogs.html#SetText">SetText</a></code></td><td>Replaces the text; the width follows it.</td></tr>
 <tr><td><code><a href="dialogs.html#GetText">GetText</a></code></td><td>Text shown.</td></tr>
 <tr><td><code><a href="dialogs.html#NewStaticText">NewStaticText</a></code></td><td>Creates a text as wide as Text.</td></tr>
+<tr><td><code><a href="dialogs.html#TLabel">TLabel</a></code></td><td>A label of another control: Alt and its marked letter, or a click, give the focus to that control.</td></tr>
+<tr><td><code><a href="dialogs.html#PLabel">PLabel</a></code></td><td>Reference to a label.</td></tr>
+<tr><td><code><a href="dialogs.html#NewLabel">NewLabel</a></code></td><td>Creates a label for Link, which goes in the same dialog.</td></tr>
+<tr><td><code><a href="dialogs.html#TParamText">TParamText</a></code></td><td>A static text with places for values: {1} to {9} in the text show the parameters set with SetParam.</td></tr>
+<tr><td><code><a href="dialogs.html#PParamText">PParamText</a></code></td><td>Reference to a text with parameters.</td></tr>
+<tr><td><code><a href="dialogs.html#SetParam">SetParam</a></code></td><td>Sets parameter 1 to 9.</td></tr>
+<tr><td><code><a href="dialogs.html#NewParamText">NewParamText</a></code></td><td>Creates a text with parameters, Width columns wide.</td></tr>
 <tr><td><code><a href="dialogs.html#TButton">TButton</a></code></td><td>A button that sends a command.</td></tr>
 <tr><td><code><a href="dialogs.html#PButton">PButton</a></code></td><td>Reference to a button.</td></tr>
 <tr><td><code><a href="dialogs.html#SetTitle">SetTitle</a></code></td><td>Replaces the label; the width follows it.</td></tr>
@@ -24,6 +37,12 @@
 <tr><td><code><a href="dialogs.html#TInputLine">TInputLine</a></code></td><td>A one line text field.</td></tr>
 <tr><td><code><a href="dialogs.html#PInputLine">PInputLine</a></code></td><td>Reference to an input line.</td></tr>
 <tr><td><code><a href="dialogs.html#NewInputLine">NewInputLine</a></code></td><td>Creates an empty input line with Width visible columns.</td></tr>
+<tr><td><code><a href="dialogs.html#SetValidator">SetValidator</a></code></td><td>Restricts what can be typed and accepted.</td></tr>
+<tr><td><code><a href="dialogs.html#IsValid">IsValid</a></code></td><td>True if there is no validator or it accepts the contents.</td></tr>
+<tr><td><code><a href="dialogs.html#THistory">THistory</a></code></td><td>The button beside an input line that shows what was typed before in the fields with the same Id.</td></tr>
+<tr><td><code><a href="dialogs.html#PHistory">PHistory</a></code></td><td>Reference to a history button.</td></tr>
+<tr><td><code><a href="dialogs.html#NewHistory">NewHistory</a></code></td><td>Creates the button of Link, in column X.</td></tr>
+<tr><td><code><a href="dialogs.html#AddHistory">AddHistory</a></code></td><td>Adds a text to the history Id, newest first.</td></tr>
 <tr><td><code><a href="dialogs.html#GetData">GetData</a></code></td><td>Contents of the input line.</td></tr>
 <tr><td><code><a href="dialogs.html#SetData">SetData</a></code></td><td>Replaces the contents, cut at MaxLen, and puts the cursor at the end.</td></tr>
 <tr><td><code><a href="dialogs.html#TCluster">TCluster</a></code></td><td>Base of TCheckBoxes and TRadioButtons: a column of items, one per row.</td></tr>
@@ -40,10 +59,18 @@
 <tr><td><code><a href="dialogs.html#PRadioButtons">PRadioButtons</a></code></td><td>Reference to radio buttons.</td></tr>
 <tr><td><code><a href="dialogs.html#NewRadioButtons">NewRadioButtons</a></code></td><td>Creates radio buttons with the first one chosen, one row per string.</td></tr>
 <tr><td><code><a href="dialogs.html#Selected">Selected</a></code></td><td>Index of the chosen item, starting at 1.</td></tr>
+<tr><td><code><a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a></code></td><td>Check boxes with more than two states, shown by the characters of States.</td></tr>
+<tr><td><code><a href="dialogs.html#PMultiCheckBoxes">PMultiCheckBoxes</a></code></td><td>Reference to multi state check boxes.</td></tr>
+<tr><td><code><a href="dialogs.html#State">State</a></code></td><td>State of an item, from 0.</td></tr>
+<tr><td><code><a href="dialogs.html#SetState">SetState</a></code></td><td>Sets it.</td></tr>
+<tr><td><code><a href="dialogs.html#NewMultiCheckBoxes">NewMultiCheckBoxes</a></code></td><td>Creates them, all in the first state.</td></tr>
 <tr><td><code><a href="dialogs.html#ItemSets">ItemSets</a></code></td><td>Set of item indexes.</td></tr>
 <tr><td><code><a href="dialogs.html#TListBox">TListBox</a></code></td><td>A list with a scroll bar.</td></tr>
 <tr><td><code><a href="dialogs.html#PListBox">PListBox</a></code></td><td>Reference to a list box.</td></tr>
 <tr><td><code><a href="dialogs.html#NewListBox">NewListBox</a></code></td><td>Creates a list box.</td></tr>
+<tr><td><code><a href="dialogs.html#TSortedListBox">TSortedListBox</a></code></td><td>A list kept in alphabetical order; typing goes to the item that starts with what was typed.</td></tr>
+<tr><td><code><a href="dialogs.html#PSortedListBox">PSortedListBox</a></code></td><td>Reference to a sorted list.</td></tr>
+<tr><td><code><a href="dialogs.html#NewSortedListBox">NewSortedListBox</a></code></td><td>Creates a sorted list.</td></tr>
 <tr><td><code><a href="dialogs.html#NewList">NewList</a></code></td><td>Replaces all the items, unmarked, and goes to the first one.</td></tr>
 <tr><td><code><a href="dialogs.html#AddItem">AddItem</a></code></td><td>Appends an item.</td></tr>
 <tr><td><code><a href="dialogs.html#FocusItem">FocusItem</a></code></td><td>Moves the cursor to an item, kept inside the list, and shows it.</td></tr>
@@ -70,6 +97,16 @@
 <pre>type <a href="dialogs.html#PStaticText">PStaticText</a> is access all <a href="dialogs.html#TStaticText">TStaticText</a>'Class;</pre>
 <p>Reference to a static text.</p>
 </section>
+<section class="item" id="PLabel">
+<h4>PLabel</h4>
+<pre>type <a href="dialogs.html#PLabel">PLabel</a> is access all <a href="dialogs.html#TLabel">TLabel</a>'Class;</pre>
+<p>Reference to a label.</p>
+</section>
+<section class="item" id="PParamText">
+<h4>PParamText</h4>
+<pre>type <a href="dialogs.html#PParamText">PParamText</a> is access all <a href="dialogs.html#TParamText">TParamText</a>'Class;</pre>
+<p>Reference to a text with parameters.</p>
+</section>
 <section class="item" id="PButton">
 <h4>PButton</h4>
 <pre>type <a href="dialogs.html#PButton">PButton</a> is access all <a href="dialogs.html#TButton">TButton</a>'Class;</pre>
@@ -79,6 +116,11 @@
 <h4>PInputLine</h4>
 <pre>type <a href="dialogs.html#PInputLine">PInputLine</a> is access all <a href="dialogs.html#TInputLine">TInputLine</a>'Class;</pre>
 <p>Reference to an input line.</p>
+</section>
+<section class="item" id="PHistory">
+<h4>PHistory</h4>
+<pre>type <a href="dialogs.html#PHistory">PHistory</a> is access all <a href="dialogs.html#THistory">THistory</a>'Class;</pre>
+<p>Reference to a history button.</p>
 </section>
 <section class="item" id="PCheckBoxes">
 <h4>PCheckBoxes</h4>
@@ -90,6 +132,11 @@
 <pre>type <a href="dialogs.html#PRadioButtons">PRadioButtons</a> is access all <a href="dialogs.html#TRadioButtons">TRadioButtons</a>'Class;</pre>
 <p>Reference to radio buttons.</p>
 </section>
+<section class="item" id="PMultiCheckBoxes">
+<h4>PMultiCheckBoxes</h4>
+<pre>type <a href="dialogs.html#PMultiCheckBoxes">PMultiCheckBoxes</a> is access all <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a>'Class;</pre>
+<p>Reference to multi state check boxes.</p>
+</section>
 <section class="item" id="ItemSets">
 <h4>ItemSets</h4>
 <pre>package ItemSets is new Ada.Containers.Ordered_Sets (Positive);</pre>
@@ -100,11 +147,17 @@
 <pre>type <a href="dialogs.html#PListBox">PListBox</a> is access all <a href="dialogs.html#TListBox">TListBox</a>'Class;</pre>
 <p>Reference to a list box.</p>
 </section>
+<section class="item" id="PSortedListBox">
+<h4>PSortedListBox</h4>
+<pre>type <a href="dialogs.html#PSortedListBox">PSortedListBox</a> is access all <a href="dialogs.html#TSortedListBox">TSortedListBox</a>'Class;</pre>
+<p>Reference to a sorted list.</p>
+</section>
 <article id="TDialog">
 <h2>TDialog</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <a href="views.html#TWindow">TWindow</a> &rsaquo; <b>TDialog</b></p>
+<p class="meta">Direct subclasses: <a href="color_dialogs.html#TColorDialog">TColorDialog</a>, <a href="file_dialogs.html#TFileDialog">TFileDialog</a>, <a href="help.html#THelpWindow">THelpWindow</a>, <a href="popups.html#TMenuPopup">TMenuPopup</a></p>
 <p>Window where Enter presses the default button and Esc cancels.</p>
-<pre>type <a href="dialogs.html#TDialog">TDialog</a> is new <a href="views.html#TWindow">TWindow</a> with null record;</pre>
+<pre>type <a href="dialogs.html#TDialog">TDialog</a> is new <a href="views.html#TWindow">TWindow</a> with private;</pre>
 <h3>Constructors</h3>
 <section class="item" id="NewDialog">
 <h4>NewDialog</h4>
@@ -119,13 +172,45 @@
 <p>Behaves as a window, then handles Enter and Esc if no control did.</p>
 <p class="meta">Overrides <a href="views.html#HandleEvent-3">HandleEvent</a> of <a href="views.html#TWindow">TWindow</a>.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TWindow">TWindow</a>: <a href="views.html#SetFlags">SetFlags</a>, <a href="views.html#HasFlag">HasFlag</a>, <a href="views.html#Locate">Locate</a>, <a href="views.html#Zoom">Zoom</a>, <a href="views.html#StartResize">StartResize</a>, <a href="views.html#EndResize">EndResize</a>, <a href="views.html#SetTitle">SetTitle</a>, <a href="views.html#GetTitle">GetTitle</a>, <a href="views.html#Draw-3">Draw</a>, <a href="views.html#Selectable-3">Selectable</a></p>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (D : in out <a href="dialogs.html#TDialog">TDialog</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the window and, after a refused OK, why it was refused.</p>
+<p class="meta">Overrides <a href="views.html#Draw-3">Draw</a> of <a href="views.html#TWindow">TWindow</a>.</p>
+</section>
+<section class="item" id="Valid">
+<h4>Valid</h4>
+<pre>function Valid (D : in out <a href="dialogs.html#TDialog">TDialog</a>; Command : Natural) return Boolean;</pre>
+<p>Called before the dialog closes with Command; False keeps it open.  By default cmOK and cmYes need every input line to satisfy its validator.</p>
+</section>
+<section class="item" id="SetError">
+<h4>SetError</h4>
+<pre>procedure SetError (D : in out <a href="dialogs.html#TDialog">TDialog</a>'Class; Message : Wide_Wide_String);</pre>
+<p>Shows a message on the bottom of the frame until the next key or click; for Valid.</p>
+</section>
+<section class="item" id="ClosesOutside">
+<h4>ClosesOutside</h4>
+<pre>function ClosesOutside (D : <a href="dialogs.html#TDialog">TDialog</a>) return Boolean;</pre>
+<p>True for pop-up dialogs, which a click outside cancels.</p>
+</section>
+<section class="item" id="Closed">
+<h4>Closed</h4>
+<pre>function Closed (D : in out <a href="dialogs.html#TDialog">TDialog</a>; Command : Natural) return Natural;</pre>
+<p>Called when a dialog opened with RequestPopup closes; returns a command to send to the application, or 0.</p>
+</section>
+<section class="item" id="RequestPopup">
+<h4>RequestPopup</h4>
+<pre>procedure RequestPopup (D : <a href="dialogs.html#PDialog">PDialog</a>);</pre>
+<p>Asks the application to open D over what is on screen, then call its Closed and dispose it.  Controls use it for their lists.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TWindow">TWindow</a>: <a href="views.html#SetFlags">SetFlags</a>, <a href="views.html#HasFlag">HasFlag</a>, <a href="views.html#IsZoomed">IsZoomed</a>, <a href="views.html#Number">Number</a>, <a href="views.html#SetNumber">SetNumber</a>, <a href="views.html#Locate">Locate</a>, <a href="views.html#Zoom">Zoom</a>, <a href="views.html#StartResize">StartResize</a>, <a href="views.html#EndResize">EndResize</a>, <a href="views.html#SetTitle">SetTitle</a>, <a href="views.html#GetTitle">GetTitle</a>, <a href="views.html#Selectable-3">Selectable</a></p>
 <p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TStaticText">
 <h2>TStaticText</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TStaticText</b></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TParamText">TParamText</a></p>
 <p>A line of text that cannot be edited or focused.</p>
 <pre>type <a href="dialogs.html#TStaticText">TStaticText</a> is new <a href="views.html#TView">TView</a> with private;</pre>
 <h3>Constructors</h3>
@@ -136,7 +221,7 @@
 <p>Creates a text as wide as Text.</p>
 </section>
 <h3>Subprograms</h3>
-<section class="item" id="Draw">
+<section class="item" id="Draw-2">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (V : in out <a href="dialogs.html#TStaticText">TStaticText</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
 <p>Draws the text.</p>
@@ -152,7 +237,68 @@
 <pre>function GetText (V : <a href="dialogs.html#TStaticText">TStaticText</a>'Class) return Wide_Wide_String;</pre>
 <p>Text shown.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#HandleEvent">HandleEvent</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#HandleEvent">HandleEvent</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TLabel">
+<h2>TLabel</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TLabel</b></p>
+<p>A label of another control: Alt and its marked letter, or a click, give the focus to that control.</p>
+<pre>type <a href="dialogs.html#TLabel">TLabel</a> is new <a href="views.html#TView">TView</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewLabel">
+<h4>NewLabel</h4>
+<pre>function NewLabel (X, Y : Integer; Text : Wide_Wide_String;
+                   Link : access <a href="views.html#TView">TView</a>'Class) return <a href="dialogs.html#PLabel">PLabel</a>;</pre>
+<p>Creates a label for Link, which goes in the same dialog.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw-3">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (V : in out <a href="dialogs.html#TLabel">TLabel</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the text, brighter while the linked control has the focus.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent-2">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#TLabel">TLabel</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Takes the click and Alt+letter.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="LinkedView">
+<h4>LinkedView</h4>
+<pre>overriding function LinkedView (V : <a href="dialogs.html#TLabel">TLabel</a>) return <a href="views.html#PView">PView</a>;</pre>
+<p>The control the label belongs to.</p>
+<p class="meta">Overrides <a href="views.html#LinkedView">LinkedView</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TParamText">
+<h2>TParamText</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="dialogs.html#TStaticText">TStaticText</a> &rsaquo; <b>TParamText</b></p>
+<p>A static text with places for values: {1} to {9} in the text show the parameters set with SetParam.</p>
+<pre>type <a href="dialogs.html#TParamText">TParamText</a> is new <a href="dialogs.html#TStaticText">TStaticText</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewParamText">
+<h4>NewParamText</h4>
+<pre>function NewParamText (X, Y : Integer; Width : Positive;
+                       Text : Wide_Wide_String) return <a href="dialogs.html#PParamText">PParamText</a>;</pre>
+<p>Creates a text with parameters, Width columns wide.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw-4">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (V : in out <a href="dialogs.html#TParamText">TParamText</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the text with the parameters in place.</p>
+<p class="meta">Overrides <a href="dialogs.html#Draw-2">Draw</a> of <a href="dialogs.html#TStaticText">TStaticText</a>.</p>
+</section>
+<section class="item" id="SetParam">
+<h4>SetParam</h4>
+<pre>procedure SetParam (V : in out <a href="dialogs.html#TParamText">TParamText</a>'Class; Index : Positive;
+                    Value : Wide_Wide_String);</pre>
+<p>Sets parameter 1 to 9.  Locks by itself.</p>
+</section>
+<p class="meta">Inherited from <a href="dialogs.html#TStaticText">TStaticText</a>: <a href="dialogs.html#SetText">SetText</a>, <a href="dialogs.html#GetText">GetText</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#HandleEvent">HandleEvent</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TButton">
 <h2>TButton</h2>
@@ -168,13 +314,13 @@
 <p>Creates a button.  Its width follows the title, with at least 10 columns, and it takes 2 rows.</p>
 </section>
 <h3>Subprograms</h3>
-<section class="item" id="Draw-2">
+<section class="item" id="Draw-5">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (V : in out <a href="dialogs.html#TButton">TButton</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
 <p>Draws the button and its shadow; marks it when focused.</p>
 <p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
 </section>
-<section class="item" id="HandleEvent-2">
+<section class="item" id="HandleEvent-3">
 <h4>HandleEvent</h4>
 <pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#TButton">TButton</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
 <p>Turns a press into an evCommand with the button's command.</p>
@@ -183,7 +329,7 @@
 <section class="item" id="Selectable">
 <h4>Selectable</h4>
 <pre>overriding function Selectable (V : <a href="dialogs.html#TButton">TButton</a>) return Boolean;</pre>
-<p>Always True.</p>
+<p>True while its command is enabled.</p>
 <p class="meta">Overrides <a href="views.html#Selectable">Selectable</a> of <a href="views.html#TView">TView</a>.</p>
 </section>
 <section class="item" id="SetTitle">
@@ -191,7 +337,7 @@
 <pre>procedure SetTitle (V : in out <a href="dialogs.html#TButton">TButton</a>'Class; Title : Wide_Wide_String);</pre>
 <p>Replaces the label; the width follows it.  Locks by itself.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TInputLine">
 <h2>TInputLine</h2>
@@ -207,13 +353,13 @@
 <p>Creates an empty input line with Width visible columns.</p>
 </section>
 <h3>Subprograms</h3>
-<section class="item" id="Draw-3">
+<section class="item" id="Draw-6">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (V : in out <a href="dialogs.html#TInputLine">TInputLine</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
 <p>Draws the visible part of the text and the cursor.</p>
 <p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
 </section>
-<section class="item" id="HandleEvent-3">
+<section class="item" id="HandleEvent-4">
 <h4>HandleEvent</h4>
 <pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#TInputLine">TInputLine</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
 <p>Edits the text: characters, Backspace, Del, Left, Right, Home, End and clicks to place the cursor.</p>
@@ -225,6 +371,23 @@
 <p>Always True.</p>
 <p class="meta">Overrides <a href="views.html#Selectable">Selectable</a> of <a href="views.html#TView">TView</a>.</p>
 </section>
+<section class="item" id="SetValidator">
+<h4>SetValidator</h4>
+<pre>procedure SetValidator (V : in out <a href="dialogs.html#TInputLine">TInputLine</a>'Class;
+                        Validator : <a href="validators.html#PValidator">PValidator</a>);</pre>
+<p>Restricts what can be typed and accepted.  The input line becomes the owner of the validator.  Locks by itself.</p>
+</section>
+<section class="item" id="IsValid">
+<h4>IsValid</h4>
+<pre>function IsValid (V : <a href="dialogs.html#TInputLine">TInputLine</a>'Class) return Boolean;</pre>
+<p>True if there is no validator or it accepts the contents.</p>
+</section>
+<section class="item" id="Done">
+<h4>Done</h4>
+<pre>overriding procedure Done (V : in out <a href="dialogs.html#TInputLine">TInputLine</a>);</pre>
+<p>Frees the validator.</p>
+<p class="meta">Overrides <a href="views.html#Done">Done</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
 <section class="item" id="GetData">
 <h4>GetData</h4>
 <pre>function GetData (V : <a href="dialogs.html#TInputLine">TInputLine</a>'Class) return Wide_Wide_String;</pre>
@@ -235,12 +398,39 @@
 <pre>procedure SetData (V : in out <a href="dialogs.html#TInputLine">TInputLine</a>'Class; Data : Wide_Wide_String);</pre>
 <p>Replaces the contents, cut at MaxLen, and puts the cursor at the end. Locks by itself.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="THistory">
+<h2>THistory</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>THistory</b></p>
+<p>The button beside an input line that shows what was typed before in the fields with the same Id.  Down in the field does the same.</p>
+<pre>type <a href="dialogs.html#THistory">THistory</a> is new <a href="views.html#TView">TView</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewHistory">
+<h4>NewHistory</h4>
+<pre>function NewHistory (X, Y : Integer; Link : <a href="dialogs.html#PInputLine">PInputLine</a>; Id : Positive)
+  return <a href="dialogs.html#PHistory">PHistory</a>;</pre>
+<p>Creates the button of Link, in column X.  Insert it in the same dialog.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Draw-7">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (V : in out <a href="dialogs.html#THistory">THistory</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the button.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="HandleEvent-5">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#THistory">THistory</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>A click opens the list.</p>
+<p class="meta">Overrides <a href="views.html#HandleEvent">HandleEvent</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TCluster">
 <h2>TCluster</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TCluster</b></p>
-<p class="meta">Direct subclasses: <a href="dialogs.html#TCheckBoxes">TCheckBoxes</a>, <a href="dialogs.html#TRadioButtons">TRadioButtons</a></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TCheckBoxes">TCheckBoxes</a>, <a href="dialogs.html#TRadioButtons">TRadioButtons</a>, <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a></p>
 <p>Base of TCheckBoxes and TRadioButtons: a column of items, one per row.</p>
 <pre>type <a href="dialogs.html#TCluster">TCluster</a> is abstract new <a href="views.html#TView">TView</a> with private;</pre>
 <h3>Subprograms</h3>
@@ -270,13 +460,13 @@
   is abstract;</pre>
 <p>Text of the mark drawn before the item.</p>
 </section>
-<section class="item" id="Draw-4">
+<section class="item" id="Draw-8">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (V : in out <a href="dialogs.html#TCluster">TCluster</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
 <p>Draws the items; highlights the current one when focused.</p>
 <p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
 </section>
-<section class="item" id="HandleEvent-4">
+<section class="item" id="HandleEvent-6">
 <h4>HandleEvent</h4>
 <pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#TCluster">TCluster</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
 <p>Up and Down move, Space, a click or Alt+letter presses an item.</p>
@@ -294,7 +484,7 @@
                    Value : Boolean);</pre>
 <p>Checks or unchecks an item from the program.  For radio buttons, True chooses the item and False does nothing.  Items out of range are ignored. Locks by itself, as do Mark and Press.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TCheckBoxes">
 <h2>TCheckBoxes</h2>
@@ -328,8 +518,8 @@
 <p>&quot;[X]&quot; or &quot;[ ]&quot;.</p>
 <p class="meta">Overrides <a href="dialogs.html#Box">Box</a> of <a href="dialogs.html#TCluster">TCluster</a>.</p>
 </section>
-<p class="meta">Inherited from <a href="dialogs.html#TCluster">TCluster</a>: <a href="dialogs.html#Value">Value</a>, <a href="dialogs.html#SetValue">SetValue</a>, <a href="dialogs.html#Draw-4">Draw</a>, <a href="dialogs.html#HandleEvent-4">HandleEvent</a>, <a href="dialogs.html#Selectable-3">Selectable</a>, <a href="dialogs.html#SetMark">SetMark</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="dialogs.html#TCluster">TCluster</a>: <a href="dialogs.html#Value">Value</a>, <a href="dialogs.html#SetValue">SetValue</a>, <a href="dialogs.html#Draw-8">Draw</a>, <a href="dialogs.html#HandleEvent-6">HandleEvent</a>, <a href="dialogs.html#Selectable-3">Selectable</a>, <a href="dialogs.html#SetMark">SetMark</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TRadioButtons">
 <h2>TRadioButtons</h2>
@@ -369,12 +559,62 @@
 <pre>function Selected (V : <a href="dialogs.html#TRadioButtons">TRadioButtons</a>'Class) return Positive;</pre>
 <p>Index of the chosen item, starting at 1.  Locks by itself.</p>
 </section>
-<p class="meta">Inherited from <a href="dialogs.html#TCluster">TCluster</a>: <a href="dialogs.html#Value">Value</a>, <a href="dialogs.html#SetValue">SetValue</a>, <a href="dialogs.html#Draw-4">Draw</a>, <a href="dialogs.html#HandleEvent-4">HandleEvent</a>, <a href="dialogs.html#Selectable-3">Selectable</a>, <a href="dialogs.html#SetMark">SetMark</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="dialogs.html#TCluster">TCluster</a>: <a href="dialogs.html#Value">Value</a>, <a href="dialogs.html#SetValue">SetValue</a>, <a href="dialogs.html#Draw-8">Draw</a>, <a href="dialogs.html#HandleEvent-6">HandleEvent</a>, <a href="dialogs.html#Selectable-3">Selectable</a>, <a href="dialogs.html#SetMark">SetMark</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<article id="TMultiCheckBoxes">
+<h2>TMultiCheckBoxes</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="dialogs.html#TCluster">TCluster</a> &rsaquo; <b>TMultiCheckBoxes</b></p>
+<p>Check boxes with more than two states, shown by the characters of States.</p>
+<pre>type <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a> is new <a href="dialogs.html#TCluster">TCluster</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewMultiCheckBoxes">
+<h4>NewMultiCheckBoxes</h4>
+<pre>function NewMultiCheckBoxes (X, Y : Integer; Width : Positive;
+                             Strings : StringVectors.Vector;
+                             States : Wide_Wide_String)
+  return <a href="dialogs.html#PMultiCheckBoxes">PMultiCheckBoxes</a>;</pre>
+<p>Creates them, all in the first state.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="Mark-4">
+<h4>Mark</h4>
+<pre>overriding function Mark (V : <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a>; Item : Positive)
+  return Boolean;</pre>
+<p>True if the state of the item is not the first one.</p>
+<p class="meta">Overrides <a href="dialogs.html#Mark">Mark</a> of <a href="dialogs.html#TCluster">TCluster</a>.</p>
+</section>
+<section class="item" id="Press-4">
+<h4>Press</h4>
+<pre>overriding procedure Press (V : in out <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a>; Item : Positive);</pre>
+<p>Goes to the next state, then back to the first.</p>
+<p class="meta">Overrides <a href="dialogs.html#Press">Press</a> of <a href="dialogs.html#TCluster">TCluster</a>.</p>
+</section>
+<section class="item" id="Box-4">
+<h4>Box</h4>
+<pre>overriding function Box (V : <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a>; Item : Positive)
+  return Wide_Wide_String;</pre>
+<p>The character of the state between brackets.</p>
+<p class="meta">Overrides <a href="dialogs.html#Box">Box</a> of <a href="dialogs.html#TCluster">TCluster</a>.</p>
+</section>
+<section class="item" id="State">
+<h4>State</h4>
+<pre>function State (V : <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a>'Class; Item : Positive) return Natural;</pre>
+<p>State of an item, from 0.</p>
+</section>
+<section class="item" id="SetState">
+<h4>SetState</h4>
+<pre>procedure SetState (V : in out <a href="dialogs.html#TMultiCheckBoxes">TMultiCheckBoxes</a>'Class; Item : Positive;
+                    State : Natural);</pre>
+<p>Sets it.  Locks by itself.</p>
+</section>
+<p class="meta">Inherited from <a href="dialogs.html#TCluster">TCluster</a>: <a href="dialogs.html#Value">Value</a>, <a href="dialogs.html#SetValue">SetValue</a>, <a href="dialogs.html#Draw-8">Draw</a>, <a href="dialogs.html#HandleEvent-6">HandleEvent</a>, <a href="dialogs.html#Selectable-3">Selectable</a>, <a href="dialogs.html#SetMark">SetMark</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TListBox">
 <h2>TListBox</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TListBox</b></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TSortedListBox">TSortedListBox</a></p>
 <p>A list with a scroll bar.  Keys: Up, Down, PgUp, PgDn, Home, End, and Space to mark in a multiple selection list.</p>
 <pre>type <a href="dialogs.html#TListBox">TListBox</a> is new <a href="views.html#TView">TView</a> with private;</pre>
 <h3>Constructors</h3>
@@ -386,13 +626,13 @@
 <p>Creates a list box.  The last column of Width is the scroll bar.</p>
 </section>
 <h3>Subprograms</h3>
-<section class="item" id="Draw-5">
+<section class="item" id="Draw-9">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (V : in out <a href="dialogs.html#TListBox">TListBox</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
 <p>Draws the visible items and the scroll bar.</p>
 <p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
 </section>
-<section class="item" id="HandleEvent-5">
+<section class="item" id="HandleEvent-7">
 <h4>HandleEvent</h4>
 <pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#TListBox">TListBox</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
 <p>Handles the keys, clicks, the wheel and the scroll bar.</p>
@@ -446,6 +686,41 @@
                        Value : Boolean);</pre>
 <p>Marks or unmarks an item.  Items out of range are ignored.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
+<article id="TSortedListBox">
+<h2>TSortedListBox</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="dialogs.html#TListBox">TListBox</a> &rsaquo; <b>TSortedListBox</b></p>
+<p>A list kept in alphabetical order; typing goes to the item that starts with what was typed.</p>
+<pre>type <a href="dialogs.html#TSortedListBox">TSortedListBox</a> is new <a href="dialogs.html#TListBox">TListBox</a> with private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewSortedListBox">
+<h4>NewSortedListBox</h4>
+<pre>function NewSortedListBox (X, Y : Integer; Width, Height : Positive;
+                           List : StringVectors.Vector)
+  return <a href="dialogs.html#PSortedListBox">PSortedListBox</a>;</pre>
+<p>Creates a sorted list.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="HandleEvent-8">
+<h4>HandleEvent</h4>
+<pre>overriding procedure HandleEvent (V : in out <a href="dialogs.html#TSortedListBox">TSortedListBox</a>;
+                                  E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
+<p>Searches as you type, then behaves as a list.</p>
+<p class="meta">Overrides <a href="dialogs.html#HandleEvent-7">HandleEvent</a> of <a href="dialogs.html#TListBox">TListBox</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="dialogs.html#TListBox">TListBox</a>: <a href="dialogs.html#Draw-9">Draw</a>, <a href="dialogs.html#Selectable-4">Selectable</a>, <a href="dialogs.html#NewList">NewList</a>, <a href="dialogs.html#AddItem">AddItem</a>, <a href="dialogs.html#FocusItem">FocusItem</a>, <a href="dialogs.html#FocusedItem">FocusedItem</a>, <a href="dialogs.html#ItemText">ItemText</a>, <a href="dialogs.html#ItemCount">ItemCount</a>, <a href="dialogs.html#IsSelected">IsSelected</a>, <a href="dialogs.html#SetSelected">SetSelected</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+<h2>Other subprograms</h2>
+<section class="item" id="TakePopup">
+<h4>TakePopup</h4>
+<pre>function TakePopup return <a href="dialogs.html#PDialog">PDialog</a>;</pre>
+<p>The dialog asked for, or null; for the application.</p>
+</section>
+<section class="item" id="AddHistory">
+<h4>AddHistory</h4>
+<pre>procedure AddHistory (Id : Positive; Text : Wide_Wide_String);</pre>
+<p>Adds a text to the history Id, newest first.  Accepting a dialog does it for its fields.</p>
+</section>
 </main></body></html>

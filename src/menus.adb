@@ -140,6 +140,9 @@ package body Menus is
             Row : constant Natural := Y + I;
             Bg  : constant TColor :=
               (if I = M.Cursors (Level) then Green else LightGray);
+            Off : constant Boolean :=
+              Items.Element (I).Child = 0
+              and then not CommandEnabled (Items.Element (I).Command);
          begin
             if Is_Separator (Items.Element (I)) then
                WriteStr (P, X, Row, "├" & (1 .. W - 2 => '─') & "┤",
@@ -149,7 +152,8 @@ package body Menus is
                FillRect (P, X + 1, Row, W - 2, 1, ' ', Black, Bg);
                WriteCStr (P, X + 2, Row,
                           To_Wide_Wide_String (Items (I).Name),
-                          Black, Red, Bg);
+                          (if Off then DarkGray else Black),
+                          (if Off then DarkGray else Red), Bg);
                if Items (I).Child > 0 then
                   WriteStr (P, X + W - 3, Row, "►", Black, Bg);
                end if;
@@ -205,7 +209,9 @@ package body Menus is
       begin
          if Has_Child (M, Item) then
             Push (M);
-         elsif Item.Child = 0 and then not Is_Separator (Item) then
+         elsif Item.Child = 0 and then not Is_Separator (Item)
+           and then CommandEnabled (Item.Command)
+         then
             CloseMenu (M);
             E := (What => evCommand, Command => Item.Command, others => <>);
          end if;
@@ -413,8 +419,13 @@ package body Menus is
    begin
       FillRect (P, 0, 0, S.Width, 1, ' ', Black, LightGray);
       for I of S.Items loop
-         WriteCStr (P, Col, 0, To_Wide_Wide_String (I.Text),
-                    Black, Red, LightGray);
+         declare
+            Off : constant Boolean := not CommandEnabled (I.Command);
+         begin
+            WriteCStr (P, Col, 0, To_Wide_Wide_String (I.Text),
+                       (if Off then DarkGray else Black),
+                       (if Off then DarkGray else Red), LightGray);
+         end;
          Col := Col + CStrLen (To_Wide_Wide_String (I.Text)) + 3;
       end loop;
    end Draw;

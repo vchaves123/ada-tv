@@ -5,6 +5,7 @@
 with Dialogs; use Dialogs;
 with Drivers; use Drivers;
 with Menus;   use Menus;
+with Popups;  use Popups;
 with Views;   use Views;
 
 package App is
@@ -64,6 +65,17 @@ package App is
    function ExecView (Self : in out TApplication'Class;
                       D    : not null PDialog) return Natural;
 
+   --  Column of the last right click, on the screen.
+   function ContextX (Self : TApplication'Class) return Natural;
+
+   --  Row of the last right click, on the screen.
+   function ContextY (Self : TApplication'Class) return Natural;
+
+   --  Opens the menu with its corner at column X and row Y of the screen, and
+   --  sends the command chosen to the application.  The menu is destroyed.
+   procedure Popup (Self : in out TApplication'Class; Menu : PMenuPopup;
+                    X, Y : Integer);
+
    --  Puts a window on the desktop and gives it the focus.  The desktop becomes
    --  its owner.
    procedure Insert (Self : in out TApplication'Class; W : access TView'Class);
@@ -79,6 +91,8 @@ private
       Status : aliased TStatusLine;  --  shortcuts at the bottom
       Modal      : PDialog;              --  dialog running now, or null
       Quit       : Boolean := False;     --  set to end Run
+      Click_X    : Natural := 0;         --  last right click
+      Click_Y    : Natural := 0;
    end record;
 
 end App;

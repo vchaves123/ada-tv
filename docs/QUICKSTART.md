@@ -299,6 +299,12 @@ work.  `kbF2` is declared in `Drivers`.
 
 [examples/tail.adb](../examples/tail.adb) follows a file: `./bin/examples/tail FILE`.
 
+## Forms, editing and help
+
+[examples/form.adb](../examples/form.adb) shows labels, validators (a range and a picture) and
+the history of a field.  [examples/editor.adb](../examples/editor.adb) is a small editor with
+edit windows, the file dialog, a popup menu on the right button and F1 help.
+
 ```ada
 Log : constant PTerminal := NewTerminal (1, 1, 72, 18);
 --  from any task

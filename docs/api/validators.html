@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validators - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
+<h1>Package Validators</h1>
+<p>TValidator and its kinds: what may be typed in an input line, and what is accepted when its dialog is closed.</p><p>Give one to Dialogs.SetValidator, which takes its ownership.</p>
+<p class="meta">Source: <code>src/validators.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="validators.html#TValidator">TValidator</a></code></td><td>Base of the validators.</td></tr>
+<tr><td><code><a href="validators.html#PValidator">PValidator</a></code></td><td>Reference to a validator of any kind.</td></tr>
+<tr><td><code><a href="validators.html#IsValidInput">IsValidInput</a></code></td><td>True while the text may still become valid; a key that would break it is refused.</td></tr>
+<tr><td><code><a href="validators.html#IsValid">IsValid</a></code></td><td>True if the finished text is acceptable.</td></tr>
+<tr><td><code><a href="validators.html#ErrorMessage">ErrorMessage</a></code></td><td>Shown when the text is not acceptable.</td></tr>
+<tr><td><code><a href="validators.html#TFilterValidator">TFilterValidator</a></code></td><td>Only the given characters can be typed.</td></tr>
+<tr><td><code><a href="validators.html#NewFilterValidator">NewFilterValidator</a></code></td><td>Accepts the characters of Chars; &quot;a-z&quot; style ranges are not expanded.</td></tr>
+<tr><td><code><a href="validators.html#TRangeValidator">TRangeValidator</a></code></td><td>A whole number between two limits.</td></tr>
+<tr><td><code><a href="validators.html#NewRangeValidator">NewRangeValidator</a></code></td><td>Creates a validator for Low ..</td></tr>
+<tr><td><code><a href="validators.html#TLookupValidator">TLookupValidator</a></code></td><td>Accepts a text found by Lookup.</td></tr>
+<tr><td><code><a href="validators.html#Lookup">Lookup</a></code></td><td>True if the text is known.</td></tr>
+<tr><td><code><a href="validators.html#Word_Vectors">Word_Vectors</a></code></td><td>A list of accepted texts.</td></tr>
+<tr><td><code><a href="validators.html#TStringLookupValidator">TStringLookupValidator</a></code></td><td>Accepts one of a list of texts.</td></tr>
+<tr><td><code><a href="validators.html#NewStringLookupValidator">NewStringLookupValidator</a></code></td><td>Creates a validator for the words of the list.</td></tr>
+<tr><td><code><a href="validators.html#TPXPictureValidator">TPXPictureValidator</a></code></td><td>A picture such as &quot;(##) ####-####&quot;: # is a digit, ? a letter, ! a letter turned to upper case by Fill, @ any character; the others stand for themselves.</td></tr>
+<tr><td><code><a href="validators.html#Fill">Fill</a></code></td><td>Adds the next fixed characters of the picture and applies !.</td></tr>
+<tr><td><code><a href="validators.html#NewPXPictureValidator">NewPXPictureValidator</a></code></td><td>Creates a validator for a picture.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PValidator">
+<h4>PValidator</h4>
+<pre>type <a href="validators.html#PValidator">PValidator</a> is access all <a href="validators.html#TValidator">TValidator</a>'Class;</pre>
+<p>Reference to a validator of any kind.</p>
+</section>
+<section class="item" id="Word_Vectors">
+<h4>Word_Vectors</h4>
+<pre>package Word_Vectors is new Ada.Containers.Indefinite_Vectors
+  (Positive, Wide_Wide_String);</pre>
+<p>A list of accepted texts.</p>
+</section>
+<article id="TValidator">
+<h2>TValidator</h2>
+<p class="meta">Direct subclasses: <a href="validators.html#TFilterValidator">TFilterValidator</a>, <a href="validators.html#TRangeValidator">TRangeValidator</a>, <a href="validators.html#TLookupValidator">TLookupValidator</a>, <a href="validators.html#TPXPictureValidator">TPXPictureValidator</a></p>
+<p>Base of the validators.</p>
+<pre>type <a href="validators.html#TValidator">TValidator</a> is abstract tagged private;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewFilterValidator">
+<h4>NewFilterValidator</h4>
+<pre>function NewFilterValidator (Chars : Wide_Wide_String) return <a href="validators.html#PValidator">PValidator</a>;</pre>
+<p>Accepts the characters of Chars; &quot;a-z&quot; style ranges are not expanded.</p>
+</section>
+<section class="item" id="NewRangeValidator">
+<h4>NewRangeValidator</h4>
+<pre>function NewRangeValidator (Low, High : Integer) return <a href="validators.html#PValidator">PValidator</a>;</pre>
+<p>Creates a validator for Low .. High.</p>
+</section>
+<section class="item" id="NewStringLookupValidator">
+<h4>NewStringLookupValidator</h4>
+<pre>function NewStringLookupValidator (Words : Word_Vectors.Vector)
+  return <a href="validators.html#PValidator">PValidator</a>;</pre>
+<p>Creates a validator for the words of the list.</p>
+</section>
+<section class="item" id="NewPXPictureValidator">
+<h4>NewPXPictureValidator</h4>
+<pre>function NewPXPictureValidator (Picture : Wide_Wide_String)
+  return <a href="validators.html#PValidator">PValidator</a>;</pre>
+<p>Creates a validator for a picture.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="IsValidInput">
+<h4>IsValidInput</h4>
+<pre>function IsValidInput (V : <a href="validators.html#TValidator">TValidator</a>; Text : Wide_Wide_String)
+  return Boolean;</pre>
+<p>True while the text may still become valid; a key that would break it is refused.</p>
+</section>
+<section class="item" id="IsValid">
+<h4>IsValid</h4>
+<pre>function IsValid (V : <a href="validators.html#TValidator">TValidator</a>; Text : Wide_Wide_String)
+  return Boolean is abstract;</pre>
+<p>True if the finished text is acceptable.</p>
+</section>
+<section class="item" id="ErrorMessage">
+<h4>ErrorMessage</h4>
+<pre>function ErrorMessage (V : <a href="validators.html#TValidator">TValidator</a>) return Wide_Wide_String is abstract;</pre>
+<p>Shown when the text is not acceptable.</p>
+</section>
+<section class="item" id="Fill">
+<h4>Fill</h4>
+<pre>function Fill (V : <a href="validators.html#TValidator">TValidator</a>'Class; Text : Wide_Wide_String)
+  return Wide_Wide_String;</pre>
+<p>Adds the next fixed characters of the picture and applies !.  Returns the text to show after a character was typed.</p>
+</section>
+</article>
+<article id="TFilterValidator">
+<h2>TFilterValidator</h2>
+<p class="meta">Inheritance: <a href="validators.html#TValidator">TValidator</a> &rsaquo; <b>TFilterValidator</b></p>
+<p>Only the given characters can be typed.</p>
+<pre>type <a href="validators.html#TFilterValidator">TFilterValidator</a> is new <a href="validators.html#TValidator">TValidator</a> with private;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="IsValidInput-2">
+<h4>IsValidInput</h4>
+<pre>overriding function IsValidInput (V : <a href="validators.html#TFilterValidator">TFilterValidator</a>;
+                                  Text : Wide_Wide_String) return Boolean;</pre>
+<p>Refuses characters that are not in the list.</p>
+<p class="meta">Overrides <a href="validators.html#IsValidInput">IsValidInput</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="IsValid-2">
+<h4>IsValid</h4>
+<pre>overriding function IsValid (V : <a href="validators.html#TFilterValidator">TFilterValidator</a>; Text : Wide_Wide_String)
+  return Boolean;</pre>
+<p>Same test as IsValidInput.</p>
+<p class="meta">Overrides <a href="validators.html#IsValid">IsValid</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="ErrorMessage-2">
+<h4>ErrorMessage</h4>
+<pre>overriding function ErrorMessage (V : <a href="validators.html#TFilterValidator">TFilterValidator</a>)
+  return Wide_Wide_String;</pre>
+<p>&quot;Invalid character&quot;.</p>
+<p class="meta">Overrides <a href="validators.html#ErrorMessage">ErrorMessage</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="validators.html#TValidator">TValidator</a>: <a href="validators.html#Fill">Fill</a></p>
+</article>
+<article id="TRangeValidator">
+<h2>TRangeValidator</h2>
+<p class="meta">Inheritance: <a href="validators.html#TValidator">TValidator</a> &rsaquo; <b>TRangeValidator</b></p>
+<p>A whole number between two limits.</p>
+<pre>type <a href="validators.html#TRangeValidator">TRangeValidator</a> is new <a href="validators.html#TValidator">TValidator</a> with private;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="IsValidInput-3">
+<h4>IsValidInput</h4>
+<pre>overriding function IsValidInput (V : <a href="validators.html#TRangeValidator">TRangeValidator</a>;
+                                  Text : Wide_Wide_String) return Boolean;</pre>
+<p>Accepts digits, and a minus sign if the range has negative numbers.</p>
+<p class="meta">Overrides <a href="validators.html#IsValidInput">IsValidInput</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="IsValid-3">
+<h4>IsValid</h4>
+<pre>overriding function IsValid (V : <a href="validators.html#TRangeValidator">TRangeValidator</a>; Text : Wide_Wide_String)
+  return Boolean;</pre>
+<p>True for a number inside the range.</p>
+<p class="meta">Overrides <a href="validators.html#IsValid">IsValid</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="ErrorMessage-3">
+<h4>ErrorMessage</h4>
+<pre>overriding function ErrorMessage (V : <a href="validators.html#TRangeValidator">TRangeValidator</a>)
+  return Wide_Wide_String;</pre>
+<p>Says the range.</p>
+<p class="meta">Overrides <a href="validators.html#ErrorMessage">ErrorMessage</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="validators.html#TValidator">TValidator</a>: <a href="validators.html#Fill">Fill</a></p>
+</article>
+<article id="TLookupValidator">
+<h2>TLookupValidator</h2>
+<p class="meta">Inheritance: <a href="validators.html#TValidator">TValidator</a> &rsaquo; <b>TLookupValidator</b></p>
+<p class="meta">Direct subclasses: <a href="validators.html#TStringLookupValidator">TStringLookupValidator</a></p>
+<p>Accepts a text found by Lookup.  Extend it to search anywhere.</p>
+<pre>type <a href="validators.html#TLookupValidator">TLookupValidator</a> is abstract new <a href="validators.html#TValidator">TValidator</a> with private;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="Lookup">
+<h4>Lookup</h4>
+<pre>function Lookup (V : <a href="validators.html#TLookupValidator">TLookupValidator</a>; Text : Wide_Wide_String)
+  return Boolean is abstract;</pre>
+<p>True if the text is known.</p>
+</section>
+<section class="item" id="IsValid-4">
+<h4>IsValid</h4>
+<pre>overriding function IsValid (V : <a href="validators.html#TLookupValidator">TLookupValidator</a>; Text : Wide_Wide_String)
+  return Boolean;</pre>
+<p>Calls Lookup.</p>
+<p class="meta">Overrides <a href="validators.html#IsValid">IsValid</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="ErrorMessage-4">
+<h4>ErrorMessage</h4>
+<pre>overriding function ErrorMessage (V : <a href="validators.html#TLookupValidator">TLookupValidator</a>)
+  return Wide_Wide_String;</pre>
+<p>&quot;Not in the list&quot;.</p>
+<p class="meta">Overrides <a href="validators.html#ErrorMessage">ErrorMessage</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="validators.html#TValidator">TValidator</a>: <a href="validators.html#IsValidInput">IsValidInput</a>, <a href="validators.html#Fill">Fill</a></p>
+</article>
+<article id="TStringLookupValidator">
+<h2>TStringLookupValidator</h2>
+<p class="meta">Inheritance: <a href="validators.html#TValidator">TValidator</a> &rsaquo; <a href="validators.html#TLookupValidator">TLookupValidator</a> &rsaquo; <b>TStringLookupValidator</b></p>
+<p>Accepts one of a list of texts.</p>
+<pre>type <a href="validators.html#TStringLookupValidator">TStringLookupValidator</a> is new <a href="validators.html#TLookupValidator">TLookupValidator</a> with private;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="Lookup-2">
+<h4>Lookup</h4>
+<pre>overriding function Lookup (V : <a href="validators.html#TStringLookupValidator">TStringLookupValidator</a>;
+                            Text : Wide_Wide_String) return Boolean;</pre>
+<p>True if the text is in the list, ignoring case.</p>
+<p class="meta">Overrides <a href="validators.html#Lookup">Lookup</a> of <a href="validators.html#TLookupValidator">TLookupValidator</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="validators.html#TLookupValidator">TLookupValidator</a>: <a href="validators.html#IsValid-4">IsValid</a>, <a href="validators.html#ErrorMessage-4">ErrorMessage</a></p>
+<p class="meta">Inherited from <a href="validators.html#TValidator">TValidator</a>: <a href="validators.html#IsValidInput">IsValidInput</a>, <a href="validators.html#Fill">Fill</a></p>
+</article>
+<article id="TPXPictureValidator">
+<h2>TPXPictureValidator</h2>
+<p class="meta">Inheritance: <a href="validators.html#TValidator">TValidator</a> &rsaquo; <b>TPXPictureValidator</b></p>
+<p>A picture such as &quot;(##) ####-####&quot;: # is a digit, ? a letter, ! a letter turned to upper case by Fill, @ any character; the others stand for themselves.</p>
+<pre>type <a href="validators.html#TPXPictureValidator">TPXPictureValidator</a> is new <a href="validators.html#TValidator">TValidator</a> with private;</pre>
+<h3>Subprograms</h3>
+<section class="item" id="IsValidInput-4">
+<h4>IsValidInput</h4>
+<pre>overriding function IsValidInput (V : <a href="validators.html#TPXPictureValidator">TPXPictureValidator</a>;
+                                  Text : Wide_Wide_String) return Boolean;</pre>
+<p>True while the text matches the start of the picture.</p>
+<p class="meta">Overrides <a href="validators.html#IsValidInput">IsValidInput</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="IsValid-5">
+<h4>IsValid</h4>
+<pre>overriding function IsValid (V : <a href="validators.html#TPXPictureValidator">TPXPictureValidator</a>;
+                             Text : Wide_Wide_String) return Boolean;</pre>
+<p>True if the text matches the whole picture.</p>
+<p class="meta">Overrides <a href="validators.html#IsValid">IsValid</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<section class="item" id="ErrorMessage-5">
+<h4>ErrorMessage</h4>
+<pre>overriding function ErrorMessage (V : <a href="validators.html#TPXPictureValidator">TPXPictureValidator</a>)
+  return Wide_Wide_String;</pre>
+<p>Shows the picture.</p>
+<p class="meta">Overrides <a href="validators.html#ErrorMessage">ErrorMessage</a> of <a href="validators.html#TValidator">TValidator</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="validators.html#TValidator">TValidator</a>: <a href="validators.html#Fill">Fill</a></p>
+</article>
+</main></body></html>

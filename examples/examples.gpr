@@ -6,7 +6,8 @@ project Examples is
    for Exec_Dir use "../bin/examples";
    for Main use ("hello.adb", "buttons.adb", "input_line.adb",
                  "check_boxes.adb", "radio_buttons.adb", "list_box.adb",
-                 "tree.adb", "menu.adb", "tail.adb");
+                 "tree.adb", "menu.adb", "tail.adb",
+                 "form.adb", "editor.adb");
    for Create_Missing_Dirs use "True";
 
    package Linker is

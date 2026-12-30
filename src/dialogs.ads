@@ -9,6 +9,7 @@ with Ada.Containers.Ordered_Sets;
 with Ada.Strings.Wide_Wide_Unbounded; use Ada.Strings.Wide_Wide_Unbounded;
 with Drivers; use Drivers;
 with Views;   use Views;
+with Validators; use Validators;
 
 package Dialogs is
 
@@ -17,13 +18,38 @@ package Dialogs is
      (Positive, Wide_Wide_String);
 
    --  Window where Enter presses the default button and Esc cancels.
-   type TDialog is new TWindow with null record;
+   type TDialog is new TWindow with private;
 
    --  Reference to a dialog.
    type PDialog is access all TDialog'Class;
 
    --  Behaves as a window, then handles Enter and Esc if no control did.
    overriding procedure HandleEvent (D : in out TDialog; E : in out TEvent);
+
+   --  Draws the window and, after a refused OK, why it was refused.
+   overriding procedure Draw (D : in out TDialog; P : TPainter);
+
+   --  Called before the dialog closes with Command; False keeps it open.  By
+   --  default cmOK and cmYes need every input line to satisfy its validator.
+   function Valid (D : in out TDialog; Command : Natural) return Boolean;
+
+   --  Shows a message on the bottom of the frame until the next key or click;
+   --  for Valid.
+   procedure SetError (D : in out TDialog'Class; Message : Wide_Wide_String);
+
+   --  True for pop-up dialogs, which a click outside cancels.
+   function ClosesOutside (D : TDialog) return Boolean;
+
+   --  Called when a dialog opened with RequestPopup closes; returns a command
+   --  to send to the application, or 0.
+   function Closed (D : in out TDialog; Command : Natural) return Natural;
+
+   --  Asks the application to open D over what is on screen, then call its
+   --  Closed and dispose it.  Controls use it for their lists.
+   procedure RequestPopup (D : PDialog);
+
+   --  The dialog asked for, or null; for the application.
+   function TakePopup return PDialog;
 
    --  Creates a dialog.  Run it with App.ExecView.
    function NewDialog (X, Y : Integer; Width, Height : Positive;
@@ -48,6 +74,44 @@ package Dialogs is
    function NewStaticText (X, Y : Integer; Text : Wide_Wide_String)
      return PStaticText;
 
+   --  A label of another control: Alt and its marked letter, or a click, give
+   --  the focus to that control.
+   type TLabel is new TView with private;
+
+   --  Reference to a label.
+   type PLabel is access all TLabel'Class;
+
+   --  Draws the text, brighter while the linked control has the focus.
+   overriding procedure Draw (V : in out TLabel; P : TPainter);
+
+   --  Takes the click and Alt+letter.
+   overriding procedure HandleEvent (V : in out TLabel; E : in out TEvent);
+
+   --  The control the label belongs to.
+   overriding function LinkedView (V : TLabel) return PView;
+
+   --  Creates a label for Link, which goes in the same dialog.
+   function NewLabel (X, Y : Integer; Text : Wide_Wide_String;
+                      Link : access TView'Class) return PLabel;
+
+   --  A static text with places for values: {1} to {9} in the text show the
+   --  parameters set with SetParam.
+   type TParamText is new TStaticText with private;
+
+   --  Reference to a text with parameters.
+   type PParamText is access all TParamText'Class;
+
+   --  Draws the text with the parameters in place.
+   overriding procedure Draw (V : in out TParamText; P : TPainter);
+
+   --  Sets parameter 1 to 9.  Locks by itself.
+   procedure SetParam (V : in out TParamText'Class; Index : Positive;
+                       Value : Wide_Wide_String);
+
+   --  Creates a text with parameters, Width columns wide.
+   function NewParamText (X, Y : Integer; Width : Positive;
+                          Text : Wide_Wide_String) return PParamText;
+
    --  A button that sends a command.  It is pressed by a click, by Enter or
    --  Space when focused, or by Alt and its marked letter.
    type TButton is new TView with private;
@@ -61,7 +125,7 @@ package Dialogs is
    --  Turns a press into an evCommand with the button's command.
    overriding procedure HandleEvent (V : in out TButton; E : in out TEvent);
 
-   --  Always True.
+   --  True while its command is enabled.
    overriding function Selectable (V : TButton) return Boolean;
 
    --  Replaces the label; the width follows it.  Locks by itself.
@@ -93,6 +157,38 @@ package Dialogs is
    function NewInputLine (X, Y : Integer; Width : Positive;
                           MaxLen : Positive := 255; Password : Boolean := False)
      return PInputLine;
+
+   --  Restricts what can be typed and accepted.  The input line becomes the
+   --  owner of the validator.  Locks by itself.
+   procedure SetValidator (V : in out TInputLine'Class;
+                           Validator : PValidator);
+
+   --  True if there is no validator or it accepts the contents.
+   function IsValid (V : TInputLine'Class) return Boolean;
+
+   --  Frees the validator.
+   overriding procedure Done (V : in out TInputLine);
+
+   --  The button beside an input line that shows what was typed before in the
+   --  fields with the same Id.  Down in the field does the same.
+   type THistory is new TView with private;
+
+   --  Reference to a history button.
+   type PHistory is access all THistory'Class;
+
+   --  Draws the button.
+   overriding procedure Draw (V : in out THistory; P : TPainter);
+
+   --  A click opens the list.
+   overriding procedure HandleEvent (V : in out THistory; E : in out TEvent);
+
+   --  Creates the button of Link, in column X.  Insert it in the same dialog.
+   function NewHistory (X, Y : Integer; Link : PInputLine; Id : Positive)
+     return PHistory;
+
+   --  Adds a text to the history Id, newest first.  Accepting a dialog does it
+   --  for its fields.
+   procedure AddHistory (Id : Positive; Text : Wide_Wide_String);
 
    --  Contents of the input line.  Locks by itself.
    function GetData (V : TInputLine'Class) return Wide_Wide_String;
@@ -179,6 +275,36 @@ package Dialogs is
    --  Index of the chosen item, starting at 1.  Locks by itself.
    function Selected (V : TRadioButtons'Class) return Positive;
 
+   --  Check boxes with more than two states, shown by the characters of States.
+   type TMultiCheckBoxes is new TCluster with private;
+
+   --  Reference to multi state check boxes.
+   type PMultiCheckBoxes is access all TMultiCheckBoxes'Class;
+
+   --  True if the state of the item is not the first one.
+   overriding function Mark (V : TMultiCheckBoxes; Item : Positive)
+     return Boolean;
+
+   --  Goes to the next state, then back to the first.
+   overriding procedure Press (V : in out TMultiCheckBoxes; Item : Positive);
+
+   --  The character of the state between brackets.
+   overriding function Box (V : TMultiCheckBoxes; Item : Positive)
+     return Wide_Wide_String;
+
+   --  State of an item, from 0.
+   function State (V : TMultiCheckBoxes'Class; Item : Positive) return Natural;
+
+   --  Sets it.  Locks by itself.
+   procedure SetState (V : in out TMultiCheckBoxes'Class; Item : Positive;
+                       State : Natural);
+
+   --  Creates them, all in the first state.
+   function NewMultiCheckBoxes (X, Y : Integer; Width : Positive;
+                                Strings : StringVectors.Vector;
+                                States : Wide_Wide_String)
+     return PMultiCheckBoxes;
+
    --  Set of item indexes.
    package ItemSets is new Ada.Containers.Ordered_Sets (Positive);
 
@@ -202,6 +328,22 @@ package Dialogs is
    function NewListBox (X, Y : Integer; Width, Height : Positive;
                         List : StringVectors.Vector;
                         Multiple : Boolean := False) return PListBox;
+
+   --  A list kept in alphabetical order; typing goes to the item that starts
+   --  with what was typed.
+   type TSortedListBox is new TListBox with private;
+
+   --  Reference to a sorted list.
+   type PSortedListBox is access all TSortedListBox'Class;
+
+   --  Searches as you type, then behaves as a list.
+   overriding procedure HandleEvent (V : in out TSortedListBox;
+                                     E : in out TEvent);
+
+   --  Creates a sorted list.
+   function NewSortedListBox (X, Y : Integer; Width, Height : Positive;
+                              List : StringVectors.Vector)
+     return PSortedListBox;
 
    --  Replaces all the items, unmarked, and goes to the first one.  This and the
    --  operations below lock by themselves.
@@ -232,8 +374,23 @@ package Dialogs is
 
 private
 
+   type TDialog is new TWindow with record
+      Error : Unbounded_Wide_Wide_String;   --  why OK was refused
+   end record;
+
+   type TLabel is new TView with record
+      Caption : Unbounded_Wide_Wide_String;   --  with an optional ~ mark
+      Link    : PView;                        --  control it belongs to
+   end record;
+
    type TStaticText is new TView with record
       Text : Unbounded_Wide_Wide_String;   --  text shown
+   end record;
+
+   type Parameters is array (1 .. 9) of Unbounded_Wide_Wide_String;
+
+   type TParamText is new TStaticText with record
+      Params : Parameters;                 --  what {1} to {9} show
    end record;
 
    type TButton is new TView with record
@@ -249,6 +406,12 @@ private
       FirstPos : Natural := 0;          --  horizontal scroll
       MaxLen   : Positive := 255;       --  maximum length of the contents
       Password : Boolean := False;      --  shows * instead of the characters
+      Checker  : PValidator;            --  what is accepted, or null
+      History  : Natural := 0;          --  history Id, 0 = none
+   end record;
+
+   type THistory is new TView with record
+      Link : PInputLine;
    end record;
 
    type TCluster is abstract new TView with record
@@ -264,6 +427,17 @@ private
       Multiple : Boolean := False;     --  Space or click marks several items
       Marks    : ItemSets.Set;         --  marked items, when Multiple
       Dragging : Boolean := False;     --  dragging the scroll bar
+   end record;
+
+   type State_List is array (1 .. 32) of Natural;
+
+   type TMultiCheckBoxes is new TCluster with record
+      Marks_Of : Unbounded_Wide_Wide_String;    --  one character per state
+      Current  : State_List := (others => 0);
+   end record;
+
+   type TSortedListBox is new TListBox with record
+      Typed : Unbounded_Wide_Wide_String;       --  being searched
    end record;
 
    type TCheckBoxes is new TCluster with null record;

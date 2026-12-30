@@ -24,8 +24,37 @@ package Views is
    cmYes    : constant := 7;
    --  Answers No in a modal dialog.
    cmNo     : constant := 8;
+   --  Arranges the windows side by side.
+   cmTile    : constant := 9;
+   --  Arranges the windows one over the other, showing every title.
+   cmCascade : constant := 10;
+   --  The right button was pressed where no dialog is open; see App.ContextX.
+   cmContext : constant := 11;
+   --  Opens the help window on the topic of the focused view.  F1.
+   cmHelp    : constant := 12;
    --  First command free for applications.
    cmUser   : constant := 100;
+
+   --  The two colors of a cell.
+   type TColorPair is record
+      Fg, Bg : TColor;
+   end record;
+
+   --  What each pair of colors asked by a view looks like on screen.
+   type TPalette is array (TColor, TColor) of TColorPair;
+
+   --  Text color reserved for shadows, on LightGray: it shows black in the
+   --  classic colors, and a theme can change it apart from black text.
+   ShadowColor : constant TColor := Brown;
+
+   --  The colors as the views ask them.
+   function ClassicPalette return TPalette;
+
+   --  Palette in use.
+   function GetPalette return TPalette;
+
+   --  Changes the colors of everything on screen.  Locks by itself.
+   procedure SetPalette (Palette : TPalette);
 
    --  Where to draw: view origin on screen, clipping and whether it has focus.
    type TPainter is record
@@ -111,6 +140,32 @@ package Views is
 
    --  Moves the view.  Locks by itself.
    procedure MoveTo (V : in out TView'Class; X, Y : Integer);
+
+   --  Column on screen where the view was drawn last.
+   function ScreenX (V : TView'Class) return Integer;
+
+   --  Row on screen where the view was drawn last.
+   function ScreenY (V : TView'Class) return Integer;
+
+   --  Help topic of the view, 0 for none; see package Help.
+   function HelpCtx (V : TView'Class) return Natural;
+
+   --  Sets the help topic.  Locks by itself.
+   procedure SetHelpCtx (V : in out TView'Class; Topic : Natural);
+
+   --  View that takes the focus in place of this one, such as the field of a
+   --  label; null for most views.
+   function LinkedView (V : TView) return PView;
+
+   --  Lets the command be chosen again.  Locks by itself.
+   procedure EnableCommand (Command : Natural);
+
+   --  Menus, status line and buttons show the command dimmed and do not send
+   --  it.  Locks by itself.
+   procedure DisableCommand (Command : Natural);
+
+   --  True unless the command was disabled.
+   function CommandEnabled (Command : Natural) return Boolean;
 
    --  Draws the view.  Positions are relative to the view.
    procedure Draw (V : in out TView; P : TPainter) is null;
@@ -198,6 +253,17 @@ package Views is
    --  True if the user may do that to the window.
    function HasFlag (W : TWindow'Class; Flag : TWindowFlag) return Boolean;
 
+   --  True if the window fills the desktop.
+   function IsZoomed (W : TWindow'Class) return Boolean;
+
+   --  Number shown on the frame, 0 for none.  Alt and the digit bring the
+   --  window to the front.
+   function Number (W : TWindow'Class) return Natural;
+
+   --  Replaces the number; the application gives one to each new window.
+   --  Locks by itself.
+   procedure SetNumber (W : in out TWindow'Class; Number : Natural);
+
    --  Moves and resizes the window; the children with a GrowMode follow.  The
    --  size is kept large enough for the frame and for them.  Locks by itself.
    procedure Locate (W : in out TWindow'Class; X, Y, Width, Height : Integer);
@@ -240,6 +306,8 @@ private
       Left, Top      : Integer := 0;     --  relative to the owner
       Size_X, Size_Y : Natural := 0;     --  size in cells
       Grow           : TGrowMode := (others => False);
+      Seen_X, Seen_Y : Integer := 0;     --  place on screen when last drawn
+      Topic          : Natural := 0;     --  help
    end record;
 
    type TGroup is new TView with record
@@ -268,6 +336,7 @@ private
       Restore  : TBounds;                     --  bounds before the zoom
       Start    : TBounds;                     --  bounds before the keyboard
       Limit_Width, Limit_Height : Natural := 0;  --  largest size by keyboard
+      Num      : Natural := 0;                --  number on the frame
    end record;
 
 end Views;

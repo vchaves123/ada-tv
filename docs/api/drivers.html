@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drivers - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
 <h1>Package Drivers</h1>
 <p>Contract between the objects and the backend.  Coordinates are in cells, starting at 0.</p><p>Programs normally use only the types declared here; the subprograms are called by App.</p>
 <p class="meta">Source: <code>src/drivers.ads</code></p>
@@ -50,7 +50,8 @@
    kbEnter, kbEsc, kbTab, kbShiftTab, kbBack, kbDel,
    kbUp, kbDown, kbLeft, kbRight, kbHome, kbEnd, kbPgUp, kbPgDn,
    kbF1, kbF2, kbF3, kbF4, kbF5, kbF6, kbF7, kbF8, kbF9, kbF10,
-   kbNoKey);       <span class="c">--  no key</span></pre>
+   kbNoKey,        <span class="c">--  no key</span>
+   kbCtrl);        <span class="c">--  Ctrl and a letter, given in CharCode in lower case</span></pre>
 <p>Key of an evKeyDown event.</p>
 </section>
 <article id="TEvent">
@@ -64,6 +65,7 @@
    X, Y     : Integer := 0;    <span class="c">--  mouse position, relative to the receiver</span>
    Command  : Natural := 0;    <span class="c">--  evCommand: the command</span>
    Wheel    : Integer := 0;    <span class="c">--  evMouseWheel: -1 up, 1 down</span>
+   Right    : Boolean := False;  <span class="c">--  evMouseDown: it was the right button</span>
 end record;</pre>
 <h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
 <tr><td><code>What</code></td><td><code><a href="drivers.html#TEventKind">TEventKind</a> := evNothing</code></td><td>kind of the event</td></tr>
@@ -73,6 +75,7 @@ end record;</pre>
 <tr><td><code>X, Y</code></td><td><code>Integer := 0</code></td><td>mouse position, relative to the receiver</td></tr>
 <tr><td><code>Command</code></td><td><code>Natural := 0</code></td><td>evCommand: the command</td></tr>
 <tr><td><code>Wheel</code></td><td><code>Integer := 0</code></td><td>evMouseWheel: -1 up, 1 down</td></tr>
+<tr><td><code>Right</code></td><td><code>Boolean := False</code></td><td>evMouseDown: it was the right button</td></tr>
 </table>
 </article>
 <h2>Other subprograms</h2>

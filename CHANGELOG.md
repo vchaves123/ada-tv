@@ -4,6 +4,14 @@
 
 ### Added
 
+- `TLabel`, `TParamText`, `TSortedListBox`, `TMultiCheckBoxes` and `THistory`.
+- Validators (package `Validators`), checked when a dialog is accepted; `TDialog.Valid`.
+- `TScrollBar` and `TScroller`; `TEditor`, `TMemo`, `TFileEditor` and `TEditWindow`.
+- `TFileDialog` and `TChDirDialog`; `TMenuPopup` and the right mouse button.
+- F1 help (package `Help`); color themes and `TColorDialog`.
+- `DisableCommand` and `EnableCommand`; numbered windows, `cmTile` and `cmCascade`.
+- Ctrl and letter keys (`kbCtrl`).
+- Examples `form` and `editor`; a Widgets menu in the demo.
 - The interface runs in its own task, so the screen never waits for the program:
   `Idle`, `PostCommand`, `Lock`/`Unlock` and `TTerminal`.
 - Procedures that lock by themselves to change views on screen (`SetTitle`, `SetText`,

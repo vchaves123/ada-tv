@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="color_dialogs.html">Color_Dialogs</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="editors.html">Editors</a><a href="file_dialogs.html">File_Dialogs</a><a href="help.html">Help</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="popups.html">Popups</a><a href="progress_bars.html">Progress_Bars</a><a href="scrollers.html">Scrollers</a><a href="terminals.html">Terminals</a><a href="validators.html">Validators</a><a href="views.html">Views</a></nav><main>
 <h1>Package App</h1>
 <p>TDeskTop and TApplication: screen, event loop and modal dialogs.</p><p>A program declares a TApplication, fills its menu bar and status line and calls Run.</p>
 <p class="meta">Source: <code>src/app.ads</code></p>
@@ -20,6 +20,9 @@
 <tr><td><code><a href="app.html#Unlock">Unlock</a></code></td><td>Ends a Lock and shows the changes.</td></tr>
 <tr><td><code><a href="app.html#Run">Run</a></code></td><td>Takes over the terminal and runs until cmQuit.</td></tr>
 <tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>Opens the dialog as modal and returns the command that closed it: cmOK, cmCancel, cmClose, cmYes or cmNo.</td></tr>
+<tr><td><code><a href="app.html#ContextX">ContextX</a></code></td><td>Column of the last right click, on the screen.</td></tr>
+<tr><td><code><a href="app.html#ContextY">ContextY</a></code></td><td>Row of the last right click, on the screen.</td></tr>
+<tr><td><code><a href="app.html#Popup">Popup</a></code></td><td>Opens the menu with its corner at column X and row Y of the screen, and sends the command chosen to the application.</td></tr>
 <tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>Puts a window on the desktop and gives it the focus.</td></tr>
 <tr><td><code><a href="app.html#Dispose">Dispose</a></code></td><td>Destroys a dialog and its controls and sets D to null.</td></tr>
 </table>
@@ -48,7 +51,7 @@
 <p class="meta">Overrides <a href="views.html#HandleEvent-2">HandleEvent</a> of <a href="views.html#TGroup">TGroup</a>.</p>
 </section>
 <p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Selectable-2">Selectable</a>, <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TApplication">
 <h2>TApplication</h2>
@@ -103,6 +106,22 @@
 <pre>function ExecView (Self : in out <a href="app.html#TApplication">TApplication</a>'Class;
                    D    : not null <a href="dialogs.html#PDialog">PDialog</a>) return Natural;</pre>
 <p>Opens the dialog as modal and returns the command that closed it: cmOK, cmCancel, cmClose, cmYes or cmNo.  The dialog still exists afterwards, so its fields can be read; then, Dispose.</p>
+</section>
+<section class="item" id="ContextX">
+<h4>ContextX</h4>
+<pre>function ContextX (Self : <a href="app.html#TApplication">TApplication</a>'Class) return Natural;</pre>
+<p>Column of the last right click, on the screen.</p>
+</section>
+<section class="item" id="ContextY">
+<h4>ContextY</h4>
+<pre>function ContextY (Self : <a href="app.html#TApplication">TApplication</a>'Class) return Natural;</pre>
+<p>Row of the last right click, on the screen.</p>
+</section>
+<section class="item" id="Popup">
+<h4>Popup</h4>
+<pre>procedure Popup (Self : in out <a href="app.html#TApplication">TApplication</a>'Class; Menu : <a href="popups.html#PMenuPopup">PMenuPopup</a>;
+                 X, Y : Integer);</pre>
+<p>Opens the menu with its corner at column X and row Y of the screen, and sends the command chosen to the application.  The menu is destroyed.</p>
 </section>
 <section class="item" id="Insert">
 <h4>Insert</h4>
