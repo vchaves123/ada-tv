@@ -17,14 +17,14 @@ procedure Menu is
                             Command     : Natural) is
       W : constant PWindow := NewWindow (20, 6, 40, 6, "Command");
    begin
-      Insert (W.all, NewStaticText
-                (3, 2, (case Command is
-                           when cmNew   => "You chose New.",
-                           when cmAbout => "You chose About.",
-                           when cmNotes => "You chose Notes.txt.",
-                           when cmTasks => "You chose Tasks.txt.",
-                           when others  => "Unknown command.")));
-      Insert (Application, W);
+      W.Insert (NewStaticText
+                  (3, 2, (case Command is
+                             when cmNew   => "You chose New.",
+                             when cmAbout => "You chose About.",
+                             when cmNotes => "You chose Notes.txt.",
+                             when cmTasks => "You chose Tasks.txt.",
+                             when others  => "Unknown command.")));
+      Application.Insert (W);
    end HandleCommand;
 begin
    Application.MenuBar.NewSubMenu ("~F~ile");

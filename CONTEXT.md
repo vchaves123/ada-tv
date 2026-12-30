@@ -46,7 +46,17 @@ An Ada library modeled on Turbo Vision, text mode only.
   author was away and is **to be reviewed**.
 - `docs/ROADMAP.md` lists what is missing compared with Turbo Vision, in order.
 
+- Text cursor: a static underline drawn by the library (a block and blinking were tried
+  and rejected).  On the NetBSD console the hidden cursor leaves one dark cell, parked in
+  the bottom right corner and accepted by the author (checked on the VGA, demo build 8).
+
 ## Next step
-Nothing of the work on `feature/gui` is committed.  Pending: test on a serial line (the VM
-has no port; OLVM can add a VirtIO serial console).  Offered, not decided: draw lines with
+Uncommitted on `main`: the text cursor, window flags, resize and zoom (F5, F8), and
+`Progress_Bars` and
+`Msg_Box`, all shown by demo build 12 (F4 runs a job, File > Rename asks and confirms).  Object fields are private and
+calls use `Object.Method`.  Pending: the author's check of
+build 12 on the NetBSD VGA and serial line.  Offered, not decided: draw lines with
 the terminal's graphic characters when there is no UTF-8.
+Open, left for later: on the NetBSD VGA console some window frame cells show a black
+background after a job or a move, now and then.  Sending the same bytes again drew them
+correctly.

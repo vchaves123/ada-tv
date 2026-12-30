@@ -11,8 +11,8 @@ procedure Hello is
    procedure HandleCommand (Application : in out TApplication'Class;
                             Command     : Natural) is null;
 begin
-   Insert (Window.all, NewStaticText (13, 3, "Hello, world!"));
-   Insert (Application, Window);
+   Window.Insert (NewStaticText (13, 3, "Hello, world!"));
+   Application.Insert (Window);
 
    Application.StatusLine.NewStatusKey ("~Alt-X~ Exit", cmQuit,
                                         Alt => True, CharCode => 'x');

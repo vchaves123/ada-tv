@@ -4,19 +4,24 @@ package body Dialogs is
 
    overriding procedure HandleEvent (D : in out TDialog; E : in out TEvent) is
    begin
-      HandleEvent (TWindow (D), E);
+      TWindow (D).HandleEvent (E);
       if E.What /= evKeyDown then
          return;
       end if;
       if E.KeyCode = kbEsc then
          E := (What => evCommand, Command => cmCancel, others => <>);
       elsif E.KeyCode = kbEnter then
-         for F of D.Children loop
-            if F.all in TButton'Class and then TButton (F.all).IsDefault then
-               E := (What => evCommand, Command => TButton (F.all).Command,
-                     others => <>);
-               exit;
-            end if;
+         for I in 1 .. D.ChildCount loop
+            declare
+               F : constant PView := D.Child (I);
+            begin
+               if F.all in TButton'Class and then TButton (F.all).IsDefault
+               then
+                  E := (What => evCommand, Command => TButton (F.all).Command,
+                        others => <>);
+                  exit;
+               end if;
+            end;
          end loop;
       end if;
    end HandleEvent;
@@ -25,8 +30,10 @@ package body Dialogs is
                        Title : Wide_Wide_String) return PDialog is
    begin
       return D : constant PDialog := new TDialog do
-         D.X := X; D.Y := Y; D.Width := Width; D.Height := Height;
-         D.Title := To_Unbounded_Wide_Wide_String (Title);
+         D.SetBounds (X, Y, Width, Height);
+         D.SetTitle (Title);
+         --  as in Turbo Vision, a dialog moves and closes only
+         D.SetFlags ((wfMove | wfClose => True, wfGrow | wfZoom => False));
       end return;
    end NewDialog;
 
@@ -40,15 +47,18 @@ package body Dialogs is
    function NewStaticText (X, Y : Integer; Text : Wide_Wide_String)
      return PStaticText is
    begin
-      return new TStaticText'(X => X, Y => Y, Width => Text'Length, Height => 1,
-                              Text => To_Unbounded_Wide_Wide_String (Text));
+      return V : constant PStaticText := new TStaticText'
+        (TView with Text => To_Unbounded_Wide_Wide_String (Text))
+      do
+         V.SetBounds (X, Y, Text'Length, 1);
+      end return;
    end NewStaticText;
 
    procedure SetText (V : in out TStaticText'Class; Text : Wide_Wide_String) is
       Hold : Locking.Guard (Changes => True);
    begin
       V.Text := To_Unbounded_Wide_Wide_String (Text);
-      V.Width := Text'Length;
+      V.SetBounds (V.X, V.Y, Text'Length, V.Height);
    end SetText;
 
    function GetText (V : TStaticText'Class) return Wide_Wide_String is
@@ -125,19 +135,19 @@ package body Dialogs is
                        Command : Natural; IsDefault : Boolean := False)
      return PButton is
    begin
-      return new TButton'(X => X, Y => Y,
-                          Width => ButtonWidth (Title),
-                          Height => 2,
-                          Title => To_Unbounded_Wide_Wide_String (Title),
-                          Command => Command, IsDefault => IsDefault,
-                          Pressed => False);
+      return V : constant PButton := new TButton'
+        (TView with Title => To_Unbounded_Wide_Wide_String (Title),
+         Command => Command, IsDefault => IsDefault, Pressed => False)
+      do
+         V.SetBounds (X, Y, ButtonWidth (Title), 2);
+      end return;
    end NewButton;
 
    procedure SetTitle (V : in out TButton'Class; Title : Wide_Wide_String) is
       Hold : Locking.Guard (Changes => True);
    begin
       V.Title := To_Unbounded_Wide_Wide_String (Title);
-      V.Width := ButtonWidth (Title);
+      V.SetBounds (V.X, V.Y, ButtonWidth (Title), V.Height);
    end SetTitle;
 
    --  TInputLine -----------------------------------------------------------
@@ -157,10 +167,9 @@ package body Dialogs is
          begin
             C := (if I >= T'Length then ' ' elsif V.Password then '*'
                   else T (T'First + I));
+            WriteStr (P, Col, 0, (1 => C), White, Blue);
             if P.Focused and then I = V.CurPos then
-               WriteStr (P, Col, 0, (1 => C), Blue, White);
-            else
-               WriteStr (P, Col, 0, (1 => C), White, Blue);
+               PlaceCursor (P, Col, 0);
             end if;
          end;
       end loop;
@@ -211,10 +220,12 @@ package body Dialogs is
                           MaxLen : Positive := 255; Password : Boolean := False)
      return PInputLine is
    begin
-      return new TInputLine'(X => X, Y => Y, Width => Width, Height => 1,
-                             Data => Null_Unbounded_Wide_Wide_String,
-                             CurPos => 0, FirstPos => 0, MaxLen => MaxLen,
-                             Password => Password);
+      return V : constant PInputLine := new TInputLine'
+        (TView with Data => Null_Unbounded_Wide_Wide_String,
+         CurPos => 0, FirstPos => 0, MaxLen => MaxLen, Password => Password)
+      do
+         V.SetBounds (X, Y, Width, 1);
+      end return;
    end NewInputLine;
 
    function GetData (V : TInputLine'Class) return Wide_Wide_String is
@@ -296,16 +307,16 @@ package body Dialogs is
    overriding function Mark (V : TCheckBoxes; Item : Positive) return Boolean is
       Hold : Locking.Guard (Changes => False);
    begin
-      return (V.Value / 2 ** (Item - 1)) mod 2 = 1;
+      return (V.Bits / 2 ** (Item - 1)) mod 2 = 1;
    end Mark;
 
    overriding procedure Press (V : in out TCheckBoxes; Item : Positive) is
       Hold : Locking.Guard (Changes => True);
    begin
       if V.Mark (Item) then
-         V.Value := V.Value - 2 ** (Item - 1);
+         V.Bits := V.Bits - 2 ** (Item - 1);
       else
-         V.Value := V.Value + 2 ** (Item - 1);
+         V.Bits := V.Bits + 2 ** (Item - 1);
       end if;
    end Press;
 
@@ -317,13 +328,13 @@ package body Dialogs is
      return Boolean is
       Hold : Locking.Guard (Changes => False);
    begin
-      return V.Value = Item;
+      return V.Bits = Item;
    end Mark;
 
    overriding procedure Press (V : in out TRadioButtons; Item : Positive) is
       Hold : Locking.Guard (Changes => True);
    begin
-      V.Value := Item;
+      V.Bits := Item;
    end Press;
 
    overriding function Box (V : TRadioButtons; Item : Positive)
@@ -333,25 +344,41 @@ package body Dialogs is
    function NewCheckBoxes (X, Y : Integer; Width : Positive;
                            Strings : StringVectors.Vector) return PCheckBoxes is
    begin
-      return new TCheckBoxes'(X => X, Y => Y, Width => Width,
-                              Height => Natural (Strings.Length),
-                              Strings => Strings, Sel => 1, Value => 0);
+      return V : constant PCheckBoxes := new TCheckBoxes'
+        (TView with Strings => Strings, Sel => 1, Bits => 0)
+      do
+         V.SetBounds (X, Y, Width, Natural (Strings.Length));
+      end return;
    end NewCheckBoxes;
 
    function NewRadioButtons (X, Y : Integer; Width : Positive;
                              Strings : StringVectors.Vector)
      return PRadioButtons is
    begin
-      return new TRadioButtons'(X => X, Y => Y, Width => Width,
-                                Height => Natural (Strings.Length),
-                                Strings => Strings, Sel => 1, Value => 1);
+      return V : constant PRadioButtons := new TRadioButtons'
+        (TView with Strings => Strings, Sel => 1, Bits => 1)
+      do
+         V.SetBounds (X, Y, Width, Natural (Strings.Length));
+      end return;
    end NewRadioButtons;
 
    function Selected (V : TRadioButtons'Class) return Positive is
       Hold : Locking.Guard (Changes => False);
    begin
-      return V.Value;
+      return V.Bits;
    end Selected;
+
+   function Value (V : TCluster'Class) return Natural is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return V.Bits;
+   end Value;
+
+   procedure SetValue (V : in out TCluster'Class; Value : Natural) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.Bits := Value;
+   end SetValue;
 
    procedure SetMark (V : in out TCluster'Class; Item : Positive;
                       Value : Boolean) is
@@ -381,10 +408,15 @@ package body Dialogs is
          begin
             exit when I > N;
             if I = V.Item then
-               --  green only with the focus, so it shows where Tab is
-               Fg := (if P.Focused then White else Black);
-               Bg := (if P.Focused then Green else LightGray);
-               FillRect (P, 0, Row, V.Width - 1, 1, ' ', Fg, Bg);
+               --  green only with the focus, so it shows where Tab is; without
+               --  it only the text changes, not to look like a hole in the list
+               if P.Focused then
+                  Fg := White;
+                  Bg := Green;
+                  FillRect (P, 0, Row, V.Width - 1, 1, ' ', Fg, Bg);
+               else
+                  Fg := Yellow;
+               end if;
             end if;
             if V.Multiple then
                WriteStr (P, 1, Row,
@@ -414,15 +446,15 @@ package body Dialogs is
 
    procedure Toggle (V : in out TListBox; Item : Positive) is
    begin
-      SetSelected (V, Item, not IsSelected (V, Item));
+      V.SetSelected (Item, not V.IsSelected (Item));
    end Toggle;
 
    overriding procedure HandleEvent (V : in out TListBox; E : in out TEvent) is
    begin
       if E.What in evMouseMove | evMouseUp and then V.Dragging then
-         FocusItem (V, ScrollBarTarget
-                         (Integer'Max (1, Integer'Min (E.Y, V.Height - 2)),
-                          V.Height, V.Item, Natural (V.List.Length)));
+         V.FocusItem (ScrollBarTarget
+                           (Integer'Max (1, Integer'Min (E.Y, V.Height - 2)),
+                            V.Height, V.Item, Natural (V.List.Length)));
          V.Dragging := E.What /= evMouseUp;
       elsif E.What = evMouseWheel then
          WheelScroll (E.Wheel, V.Height, Natural (V.List.Length),
@@ -430,23 +462,23 @@ package body Dialogs is
       elsif E.What = evMouseDown then
          if E.X = V.Width - 1 then
             --  the arrows move one item; the rest of the bar jumps and drags
-            FocusItem (V, ScrollBarTarget
-                            (E.Y, V.Height, V.Item, Natural (V.List.Length)));
+            V.FocusItem (ScrollBarTarget
+                              (E.Y, V.Height, V.Item, Natural (V.List.Length)));
             V.Dragging := E.Y in 1 .. V.Height - 2;
          elsif V.TopItem + E.Y <= Natural (V.List.Length) then
-            FocusItem (V, V.TopItem + E.Y);
+            V.FocusItem (V.TopItem + E.Y);
             if V.Multiple then
                Toggle (V, V.Item);
             end if;
          end if;
       elsif E.What = evKeyDown and then not E.Alt then
          case E.KeyCode is
-            when kbUp   => FocusItem (V, V.Item - 1);
-            when kbDown => FocusItem (V, V.Item + 1);
-            when kbPgUp => FocusItem (V, V.Item - V.Height);
-            when kbPgDn => FocusItem (V, V.Item + V.Height);
-            when kbHome => FocusItem (V, 1);
-            when kbEnd  => FocusItem (V, Natural (V.List.Length));
+            when kbUp   => V.FocusItem (V.Item - 1);
+            when kbDown => V.FocusItem (V.Item + 1);
+            when kbPgUp => V.FocusItem (V.Item - V.Height);
+            when kbPgDn => V.FocusItem (V.Item + V.Height);
+            when kbHome => V.FocusItem (1);
+            when kbEnd  => V.FocusItem (Natural (V.List.Length));
             when kbChar =>
                if not V.Multiple or else E.CharCode /= ' '
                  or else V.List.Is_Empty
@@ -472,10 +504,12 @@ package body Dialogs is
                         List : StringVectors.Vector;
                         Multiple : Boolean := False) return PListBox is
    begin
-      return new TListBox'(X => X, Y => Y, Width => Width, Height => Height,
-                           List => List, Item => 1, TopItem => 1,
-                           Multiple => Multiple, Marks => ItemSets.Empty_Set,
-                           Dragging => False);
+      return V : constant PListBox := new TListBox'
+        (TView with List => List, Item => 1, TopItem => 1,
+         Multiple => Multiple, Marks => ItemSets.Empty_Set, Dragging => False)
+      do
+         V.SetBounds (X, Y, Width, Height);
+      end return;
    end NewListBox;
 
    procedure NewList (V : in out TListBox'Class; List : StringVectors.Vector) is

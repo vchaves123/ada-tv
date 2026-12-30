@@ -16,6 +16,14 @@ package Views is
    cmCancel : constant := 3;
    --  Closes a window.  Sent by its close box.
    cmClose  : constant := 4;
+   --  Makes the current window fill the desktop, or restores it.  F5.
+   cmZoom   : constant := 5;
+   --  Starts moving and resizing the current window with the keyboard.  F8.
+   cmResize : constant := 6;
+   --  Answers Yes in a modal dialog.
+   cmYes    : constant := 7;
+   --  Answers No in a modal dialog.
+   cmNo     : constant := 8;
    --  First command free for applications.
    cmUser   : constant := 100;
 
@@ -32,6 +40,10 @@ package Views is
    --  Writes Str at X, Y of the view, clipped to the painter.
    procedure WriteStr (P : TPainter; X, Y : Integer; Str : Wide_Wide_String;
                        Fg, Bg : TColor);
+
+   --  Shows the text cursor at X, Y of the view, if the painter covers it.
+   --  Draw it after the cell: whatever is drawn there later hides it.
+   procedure PlaceCursor (P : TPainter; X, Y : Integer);
 
    --  Fills a rectangle with the character Ch.
    procedure FillRect (P : TPainter; X, Y, Width, Height : Integer;
@@ -60,15 +72,45 @@ package Views is
    procedure WheelScroll (Wheel, Height, Count : Integer;
                           Position, Top : in out Positive);
 
+   --  How a view follows a change of size of its window, as in Turbo Vision:
+   --  its left, top, right (gfGrowHiX) or bottom (gfGrowHiY) side moves along.
+   type TGrowFlag is (gfGrowLoX, gfGrowLoY, gfGrowHiX, gfGrowHiY);
+
+   --  The grow flags of one view.
+   type TGrowMode is array (TGrowFlag) of Boolean;
+
    --  Base of every visual object: a rectangle that draws itself and receives
    --  events.
-   type TView is tagged record
-      X, Y          : Integer := 0;     --  relative to the owner
-      Width, Height : Natural := 0;     --  size in cells
-   end record;
+   type TView is tagged private;
 
    --  Reference to a view of any kind.
    type PView is access all TView'Class;
+
+   --  Column of the left side, relative to the owner.
+   function X (V : TView'Class) return Integer;
+
+   --  Row of the top, relative to the owner.
+   function Y (V : TView'Class) return Integer;
+
+   --  Columns taken by the view.
+   function Width (V : TView'Class) return Natural;
+
+   --  Rows taken by the view.
+   function Height (V : TView'Class) return Natural;
+
+   --  How the view follows a change of size of its window.
+   function GrowMode (V : TView'Class) return TGrowMode;
+
+   --  Sets how the view follows its window.  Locks by itself.
+   procedure SetGrowMode (V : in out TView'Class; Mode : TGrowMode);
+
+   --  Places and sizes the view; the children of a group stay as they are (see
+   --  Locate for windows).  Locks by itself.
+   procedure SetBounds (V : in out TView'Class; X, Y : Integer;
+                        Width, Height : Natural);
+
+   --  Moves the view.  Locks by itself.
+   procedure MoveTo (V : in out TView'Class; X, Y : Integer);
 
    --  Draws the view.  Positions are relative to the view.
    procedure Draw (V : in out TView; P : TPainter) is null;
@@ -89,15 +131,8 @@ package Views is
    --  Calls Done, frees the view and sets V to null.
    procedure Dispose (V : in out PView);
 
-   --  List of views.
-   package ViewVectors is new Ada.Containers.Vectors (Positive, PView);
-
    --  A view that contains other views and routes events to them.
-   type TGroup is new TView with record
-      Children : ViewVectors.Vector;    --  the last one is on top
-      Current  : PView;                 --  focused child
-      Capture  : PView;                 --  child receiving the drag
-   end record;
+   type TGroup is new TView with private;
 
    --  Draws the children, the last one on top.
    overriding procedure Draw (G : in out TGroup; P : TPainter);
@@ -124,20 +159,58 @@ package Views is
    --  previous one (Step = -1).
    procedure SelectNext (G : in out TGroup'Class; Step : Integer);
 
+   --  Number of children.
+   function ChildCount (G : TGroup'Class) return Natural;
+
+   --  Child from 1, at the bottom, to ChildCount, on top.
+   function Child (G : TGroup'Class; Index : Positive) return PView;
+
+   --  The focused child, or null.
+   function Current (G : TGroup'Class) return PView;
+
+   --  Gives the focus to a child.  Locks by itself.
+   procedure SetCurrent (G : in out TGroup'Class; Child : access TView'Class);
+
+   --  Puts a child on top of the others and gives it the focus.  Locks by
+   --  itself.
+   procedure MakeFirst (G : in out TGroup'Class; Child : access TView'Class);
+
    --  Draws one child, clipped to the group.
    procedure DrawChild (G : TGroup'Class; P : TPainter; Child : PView);
 
-   --  A group with a frame, a title and a close box.  It can be dragged by the
-   --  title row.
-   type TWindow is new TGroup with record
-      Title    : Unbounded_Wide_Wide_String;  --  text on the top frame
-      Dragging : Boolean := False;            --  being dragged
-      Grab_X   : Integer := 0;                --  column where the drag started
-      Grab_Y   : Integer := 0;                --  row where the drag started
-   end record;
+   --  What the user may do to a window, as in Turbo Vision: drag it by the
+   --  title row (wfMove), resize it by the bottom right corner (wfGrow), close
+   --  it (wfClose) and make it fill the desktop (wfZoom).
+   type TWindowFlag is (wfMove, wfGrow, wfClose, wfZoom);
+
+   --  The flags of one window.
+   type TWindowFlags is array (TWindowFlag) of Boolean;
+
+   --  A group with a frame and a title.  Its flags say what the user may do.
+   type TWindow is new TGroup with private;
 
    --  Reference to a window.
    type PWindow is access all TWindow'Class;
+
+   --  Sets what the user may do to the window.  Locks by itself.
+   procedure SetFlags (W : in out TWindow'Class; Flags : TWindowFlags);
+
+   --  True if the user may do that to the window.
+   function HasFlag (W : TWindow'Class; Flag : TWindowFlag) return Boolean;
+
+   --  Moves and resizes the window; the children with a GrowMode follow.  The
+   --  size is kept large enough for the frame and for them.  Locks by itself.
+   procedure Locate (W : in out TWindow'Class; X, Y, Width, Height : Integer);
+
+   --  Fills a desktop of that size, or goes back.  Locks by itself.
+   procedure Zoom (W : in out TWindow'Class; Width, Height : Natural);
+
+   --  Starts moving and resizing with the keyboard, within that desktop size:
+   --  arrows change, Tab swaps move and size, Enter keeps and Esc undoes.
+   procedure StartResize (W : in out TWindow'Class; Width, Height : Natural);
+
+   --  Ends it, keeping the new bounds or not.
+   procedure EndResize (W : in out TWindow'Class; Keep : Boolean := True);
 
    --  Replaces the title.  Locks by itself.
    procedure SetTitle (W : in out TWindow'Class; Title : Wide_Wide_String);
@@ -157,5 +230,44 @@ package Views is
    --  Creates a window at X, Y of the desktop.
    function NewWindow (X, Y : Integer; Width, Height : Positive;
                        Title : Wide_Wide_String) return PWindow;
+
+private
+
+   --  List of views.
+   package ViewVectors is new Ada.Containers.Vectors (Positive, PView);
+
+   type TView is tagged record
+      Left, Top      : Integer := 0;     --  relative to the owner
+      Size_X, Size_Y : Natural := 0;     --  size in cells
+      Grow           : TGrowMode := (others => False);
+   end record;
+
+   type TGroup is new TView with record
+      Kids       : ViewVectors.Vector;   --  the last one is on top
+      Focus_View : PView;                --  focused child
+      Capture    : PView;                --  child receiving the drag
+   end record;
+
+   --  Whether a window is being moved or resized, by keyboard or mouse.
+   type TWindowMode is (wmNone, wmMove, wmSize);
+
+   --  Position and size of a window.
+   type TBounds is record
+      X, Y          : Integer := 0;
+      Width, Height : Natural := 0;
+   end record;
+
+   type TWindow is new TGroup with record
+      Caption  : Unbounded_Wide_Wide_String;  --  text on the top frame
+      Dragging : Boolean := False;            --  being dragged
+      Grab_X   : Integer := 0;                --  column where the drag started
+      Grab_Y   : Integer := 0;                --  row where the drag started
+      Allowed  : TWindowFlags := (others => True);  --  what the user may do
+      Mode     : TWindowMode := wmNone;       --  moved or resized now
+      Zoomed   : Boolean := False;            --  fills the desktop
+      Restore  : TBounds;                     --  bounds before the zoom
+      Start    : TBounds;                     --  bounds before the keyboard
+      Limit_Width, Limit_Height : Natural := 0;  --  largest size by keyboard
+   end record;
 
 end Views;

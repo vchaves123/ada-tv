@@ -20,6 +20,17 @@ package body Views is
       end if;
    end WriteChar;
 
+   procedure PlaceCursor (P : TPainter; X, Y : Integer) is
+      SX : constant Integer := P.X0 + X;
+      SY : constant Integer := P.Y0 + Y;
+   begin
+      if SX >= P.Left and then SX < P.Right
+        and then SY >= P.Top and then SY < P.Bottom
+      then
+         SetCursor (SX, SY);
+      end if;
+   end PlaceCursor;
+
    procedure WriteStr (P : TPainter; X, Y : Integer; Str : Wide_Wide_String;
                        Fg, Bg : TColor) is
    begin
@@ -112,6 +123,65 @@ package body Views is
         (Top, Integer'Min (Position, Integer'Min (Top + Height - 1, Count)));
    end WheelScroll;
 
+   function X (V : TView'Class) return Integer is (V.Left);
+   function Y (V : TView'Class) return Integer is (V.Top);
+   function Width (V : TView'Class) return Natural is (V.Size_X);
+   function Height (V : TView'Class) return Natural is (V.Size_Y);
+   function GrowMode (V : TView'Class) return TGrowMode is (V.Grow);
+
+   procedure SetGrowMode (V : in out TView'Class; Mode : TGrowMode) is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      V.Grow := Mode;
+   end SetGrowMode;
+
+   procedure SetBounds (V : in out TView'Class; X, Y : Integer;
+                        Width, Height : Natural) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.Left := X;
+      V.Top := Y;
+      V.Size_X := Width;
+      V.Size_Y := Height;
+   end SetBounds;
+
+   procedure MoveTo (V : in out TView'Class; X, Y : Integer) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      V.Left := X;
+      V.Top := Y;
+   end MoveTo;
+
+   function ChildCount (G : TGroup'Class) return Natural is
+     (Natural (G.Kids.Length));
+
+   function Child (G : TGroup'Class; Index : Positive) return PView is
+     (G.Kids.Element (Index));
+
+   function Current (G : TGroup'Class) return PView is (G.Focus_View);
+
+   procedure SetCurrent (G : in out TGroup'Class; Child : access TView'Class)
+   is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      G.Focus_View := PView (Child);
+   end SetCurrent;
+
+   procedure MakeFirst (G : in out TGroup'Class; Child : access TView'Class) is
+      F : constant PView := PView (Child);
+      Hold : Locking.Guard (Changes => True);
+      I : constant ViewVectors.Extended_Index := G.Kids.Find_Index (F);
+   begin
+      if I /= ViewVectors.No_Index then
+         G.Kids.Delete (I);
+         G.Kids.Append (F);
+         G.Focus_View := F;
+      end if;
+   end MakeFirst;
+
+   function HasFlag (W : TWindow'Class; Flag : TWindowFlag) return Boolean is
+     (W.Allowed (Flag));
+
    function Selectable (V : TView) return Boolean is
       pragma Unreferenced (V);
    begin
@@ -119,8 +189,8 @@ package body Views is
    end Selectable;
 
    function Contains (V : TView'Class; X, Y : Integer) return Boolean is
-     (X >= V.X and then X < V.X + V.Width
-      and then Y >= V.Y and then Y < V.Y + V.Height);
+     (X >= V.Left and then X < V.Left + V.Size_X
+      and then Y >= V.Top and then Y < V.Top + V.Size_Y);
 
    procedure Dispose (V : in out PView) is
       procedure Free is new Ada.Unchecked_Deallocation (TView'Class, PView);
@@ -133,26 +203,26 @@ package body Views is
 
    overriding procedure Done (G : in out TGroup) is
    begin
-      for F of G.Children loop
+      for F of G.Kids loop
          Dispose (F);
       end loop;
-      G.Children.Clear;
-      G.Current := null;
+      G.Kids.Clear;
+      G.Focus_View := null;
       G.Capture := null;
    end Done;
 
    overriding function Selectable (G : TGroup) return Boolean is
    begin
-      return (for some F of G.Children => F.Selectable);
+      return (for some F of G.Kids => F.Selectable);
    end Selectable;
 
    procedure Insert (G : in out TGroup'Class; Child : access TView'Class) is
       F : constant PView := PView (Child);
       Hold : Locking.Guard (Changes => True);
    begin
-      G.Children.Append (F);
-      if G.Current = null and then F.Selectable then
-         G.Current := F;
+      G.Kids.Append (F);
+      if G.Focus_View = null and then F.Selectable then
+         G.Focus_View := F;
       end if;
    end Insert;
 
@@ -161,20 +231,20 @@ package body Views is
       Hold : Locking.Guard (Changes => False);
       I : ViewVectors.Extended_Index;
    begin
-      I := G.Children.Find_Index (F);
+      I := G.Kids.Find_Index (F);
       if I = ViewVectors.No_Index then
          return;
       end if;
-      G.Children.Delete (I);
+      G.Kids.Delete (I);
       Locking.Changed;
       if G.Capture = F then
          G.Capture := null;
       end if;
-      if G.Current = F then
-         G.Current := null;
-         for Other of reverse G.Children loop
+      if G.Focus_View = F then
+         G.Focus_View := null;
+         for Other of reverse G.Kids loop
             if Other.Selectable then
-               G.Current := Other;
+               G.Focus_View := Other;
                exit;
             end if;
          end loop;
@@ -182,21 +252,21 @@ package body Views is
    end Delete;
 
    procedure SelectNext (G : in out TGroup'Class; Step : Integer) is
-      N : constant Natural := Natural (G.Children.Length);
+      N : constant Natural := Natural (G.Kids.Length);
       I : Integer;
    begin
       if N = 0 then
          return;
       end if;
-      I := (if G.Current = null then 0
-            else G.Children.Find_Index (G.Current) - 1);
+      I := (if G.Focus_View = null then 0
+            else G.Kids.Find_Index (G.Focus_View) - 1);
       for Attempt in 1 .. N loop
          I := (I + Step) mod N;
          declare
-            F : constant PView := G.Children.Element (I + 1);
+            F : constant PView := G.Kids.Element (I + 1);
          begin
             if F.Selectable then
-               G.Current := F;
+               G.Focus_View := F;
                return;
             end if;
          end;
@@ -206,27 +276,27 @@ package body Views is
    procedure DrawChild (G : TGroup'Class; P : TPainter; Child : PView) is
       Q : TPainter;
    begin
-      Q.X0 := P.X0 + Child.X;
-      Q.Y0 := P.Y0 + Child.Y;
+      Q.X0 := P.X0 + Child.Left;
+      Q.Y0 := P.Y0 + Child.Top;
       Q.Left   := Integer'Max (P.Left, Q.X0);
       Q.Top    := Integer'Max (P.Top, Q.Y0);
-      Q.Right  := Integer'Min (P.Right, Q.X0 + Child.Width);
-      Q.Bottom := Integer'Min (P.Bottom, Q.Y0 + Child.Height);
-      Q.Focused := P.Focused and then G.Current = Child;
+      Q.Right  := Integer'Min (P.Right, Q.X0 + Child.Size_X);
+      Q.Bottom := Integer'Min (P.Bottom, Q.Y0 + Child.Size_Y);
+      Q.Focused := P.Focused and then G.Focus_View = Child;
       Child.Draw (Q);
    end DrawChild;
 
    overriding procedure Draw (G : in out TGroup; P : TPainter) is
    begin
-      for F of G.Children loop
-         DrawChild (G, P, F);
+      for F of G.Kids loop
+         G.DrawChild (P, F);
       end loop;
    end Draw;
 
    --  Delivers a mouse event to the child, in the child's coordinates.
    procedure Forward (F : PView; E : in out TEvent) is
-      DX : constant Integer := F.X;
-      DY : constant Integer := F.Y;
+      DX : constant Integer := F.Left;
+      DY : constant Integer := F.Top;
    begin
       E.X := E.X - DX;
       E.Y := E.Y - DY;
@@ -240,15 +310,15 @@ package body Views is
       case E.What is
          when evMouseDown =>
             G.Capture := null;
-            for F of reverse G.Children loop
-               if Contains (F.all, E.X, E.Y) then
+            for F of reverse G.Kids loop
+               if F.Contains (E.X, E.Y) then
                   G.Capture := F;
                   exit;
                end if;
             end loop;
             if G.Capture /= null then
                if G.Capture.Selectable then
-                  G.Current := G.Capture;
+                  G.Focus_View := G.Capture;
                end if;
                Forward (G.Capture, E);
             end if;
@@ -270,8 +340,8 @@ package body Views is
             declare
                Target : PView;
             begin
-               for F of reverse G.Children loop
-                  if Contains (F.all, E.X, E.Y) then
+               for F of reverse G.Kids loop
+                  if F.Contains (E.X, E.Y) then
                      Target := F;
                      exit;
                   end if;
@@ -282,21 +352,21 @@ package body Views is
             end;
 
          when evKeyDown =>
-            if G.Current /= null then
-               G.Current.HandleEvent (E);
+            if G.Focus_View /= null then
+               G.Focus_View.HandleEvent (E);
             end if;
             if E.What = evKeyDown then
                if E.KeyCode in kbTab | kbShiftTab then
-                  SelectNext (G, (if E.KeyCode = kbTab then 1 else -1));
+                  G.SelectNext ((if E.KeyCode = kbTab then 1 else -1));
                   E.What := evNothing;
                elsif E.Alt then
                   --  Alt+letter shortcut: offer it to the other children
-                  for F of G.Children loop
-                     if F /= G.Current then
+                  for F of G.Kids loop
+                     if F /= G.Focus_View then
                         F.HandleEvent (E);
                         if E.What /= evKeyDown then
                            if F.Selectable then
-                              G.Current := F;
+                              G.Focus_View := F;
                            end if;
                            exit;
                         end if;
@@ -315,62 +385,261 @@ package body Views is
    procedure SetTitle (W : in out TWindow'Class; Title : Wide_Wide_String) is
       Hold : Locking.Guard (Changes => True);
    begin
-      W.Title := To_Unbounded_Wide_Wide_String (Title);
+      W.Caption := To_Unbounded_Wide_Wide_String (Title);
    end SetTitle;
+
+   procedure SetFlags (W : in out TWindow'Class; Flags : TWindowFlags) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      W.Allowed := Flags;
+      W.Dragging := W.Dragging and then Flags (wfMove);
+      W.Mode := wmNone;
+   end SetFlags;
+
+   --  Smallest size of a window.
+   Min_Width  : constant := 16;
+   Min_Height : constant := 6;
+
+   procedure Locate (W : in out TWindow'Class; X, Y, Width, Height : Integer) is
+      Hold  : Locking.Guard (Changes => True);
+      Min_W : Integer := Min_Width;
+      Min_H : Integer := Min_Height;
+   begin
+      --  a child that stretches keeps at least one cell, so it can come back
+      for F of W.Kids loop
+         if F.Grow (gfGrowHiX) and not F.Grow (gfGrowLoX) then
+            Min_W := Integer'Max (Min_W, W.Size_X - F.Size_X + 1);
+         end if;
+         if F.Grow (gfGrowHiY) and not F.Grow (gfGrowLoY) then
+            Min_H := Integer'Max (Min_H, W.Size_Y - F.Size_Y + 1);
+         end if;
+      end loop;
+      declare
+         New_W : constant Integer := Integer'Max (Width, Min_W);
+         New_H : constant Integer := Integer'Max (Height, Min_H);
+         DX    : constant Integer := New_W - W.Size_X;
+         DY    : constant Integer := New_H - W.Size_Y;
+
+         function Step (On : Boolean; Delta_Size : Integer) return Integer is
+           (if On then Delta_Size else 0);
+      begin
+         for F of W.Kids loop
+            declare
+               G : constant TGrowMode := F.Grow;
+            begin
+               F.Left := F.Left + Step (G (gfGrowLoX), DX);
+               F.Top := F.Top + Step (G (gfGrowLoY), DY);
+               F.Size_X := Integer'Max
+                 (0, F.Size_X + Step (G (gfGrowHiX), DX)
+                     - Step (G (gfGrowLoX), DX));
+               F.Size_Y := Integer'Max
+                 (0, F.Size_Y + Step (G (gfGrowHiY), DY)
+                     - Step (G (gfGrowLoY), DY));
+            end;
+         end loop;
+         W.Left := X;
+         W.Top := Y;
+         W.Size_X := New_W;
+         W.Size_Y := New_H;
+      end;
+   end Locate;
+
+   procedure Zoom (W : in out TWindow'Class; Width, Height : Natural) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      if not W.Allowed (wfZoom) then
+         return;
+      end if;
+      W.Mode := wmNone;
+      if W.Zoomed then
+         W.Locate (W.Restore.X, W.Restore.Y,
+                   W.Restore.Width, W.Restore.Height);
+      else
+         W.Restore := (W.Left, W.Top, W.Size_X, W.Size_Y);
+         W.Locate (0, 0, Width, Height);
+      end if;
+      W.Zoomed := not W.Zoomed;
+   end Zoom;
+
+   procedure StartResize (W : in out TWindow'Class; Width, Height : Natural) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      if W.Allowed (wfMove) or W.Allowed (wfGrow) then
+         W.Mode := (if W.Allowed (wfMove) then wmMove else wmSize);
+         W.Start := (W.Left, W.Top, W.Size_X, W.Size_Y);
+         W.Limit_Width := Width;
+         W.Limit_Height := Height;
+      end if;
+   end StartResize;
+
+   procedure EndResize (W : in out TWindow'Class; Keep : Boolean := True) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      if W.Mode = wmNone then
+         return;
+      end if;
+      W.Mode := wmNone;
+      if not Keep then
+         W.Locate (W.Start.X, W.Start.Y, W.Start.Width, W.Start.Height);
+      elsif TBounds'(W.Left, W.Top, W.Size_X, W.Size_Y)
+        /= W.Start
+      then
+         W.Zoomed := False;
+      end if;
+   end EndResize;
+
+   --  A key while the window is moved or resized with the keyboard.
+   procedure Resize_Key (W : in out TWindow'Class; E : TEvent) is
+      DX : constant Integer :=
+        (case E.KeyCode is
+           when kbLeft => -1, when kbRight => 1, when others => 0);
+      DY : constant Integer :=
+        (case E.KeyCode is when kbUp => -1, when kbDown => 1, when others => 0);
+   begin
+      case E.KeyCode is
+         when kbEnter => W.EndResize;
+         when kbEsc   => W.EndResize (Keep => False);
+         when kbTab =>
+            if W.Allowed (wfMove) and W.Allowed (wfGrow) then
+               W.Mode := (if W.Mode = wmMove then wmSize else wmMove);
+            end if;
+         when kbLeft | kbRight | kbUp | kbDown =>
+            if W.Mode = wmMove then
+               W.Left := W.Left + DX;
+               W.Top := W.Top + DY;
+            else
+               W.Locate (W.Left, W.Top,
+                         Integer'Min (W.Size_X + DX, W.Limit_Width),
+                         Integer'Min (W.Size_Y + DY, W.Limit_Height));
+            end if;
+         when others => null;
+      end case;
+   end Resize_Key;
 
    function GetTitle (W : TWindow'Class) return Wide_Wide_String is
       Hold : Locking.Guard (Changes => False);
    begin
-      return To_Wide_Wide_String (W.Title);
+      return To_Wide_Wide_String (W.Caption);
    end GetTitle;
 
    overriding procedure Draw (W : in out TWindow; P : TPainter) is
       T     : constant Wide_Wide_String :=
-        " " & To_Wide_Wide_String (W.Title) & " ";
-      Frame : constant TColor := (if P.Focused then White else DarkGray);
+        " " & To_Wide_Wide_String (W.Caption) & " ";
+      Frame : constant TColor :=
+        (if W.Mode /= wmNone then LightGreen
+         elsif P.Focused then White else DarkGray);
       Horz  : constant Wide_Wide_String := (if P.Focused then "═" else "─");
       Vert  : constant Wide_Wide_String := (if P.Focused then "║" else "│");
    begin
-      FillRect (P, 0, 0, W.Width, W.Height, ' ', Black, LightGray);
-      for I in 1 .. W.Width - 2 loop
+      FillRect (P, 0, 0, W.Size_X, W.Size_Y, ' ', Black, LightGray);
+      for I in 1 .. W.Size_X - 2 loop
          WriteStr (P, I, 0, Horz, Frame, LightGray);
-         WriteStr (P, I, W.Height - 1, Horz, Frame, LightGray);
+         WriteStr (P, I, W.Size_Y - 1, Horz, Frame, LightGray);
       end loop;
-      for J in 1 .. W.Height - 2 loop
+      for J in 1 .. W.Size_Y - 2 loop
          WriteStr (P, 0, J, Vert, Frame, LightGray);
-         WriteStr (P, W.Width - 1, J, Vert, Frame, LightGray);
+         WriteStr (P, W.Size_X - 1, J, Vert, Frame, LightGray);
       end loop;
       WriteStr (P, 0, 0, (if P.Focused then "╔" else "┌"), Frame, LightGray);
-      WriteStr (P, W.Width - 1, 0, (if P.Focused then "╗" else "┐"),
+      WriteStr (P, W.Size_X - 1, 0, (if P.Focused then "╗" else "┐"),
                 Frame, LightGray);
-      WriteStr (P, 0, W.Height - 1, (if P.Focused then "╚" else "└"),
+      WriteStr (P, 0, W.Size_Y - 1, (if P.Focused then "╚" else "└"),
                 Frame, LightGray);
-      WriteStr (P, W.Width - 1, W.Height - 1, (if P.Focused then "╝" else "┘"),
+      WriteStr (P, W.Size_X - 1, W.Size_Y - 1, (if P.Focused then "╝" else "┘"),
                 Frame, LightGray);
-      WriteStr (P, 2, 0, "[■]", Frame, LightGray);
-      WriteStr (P, Integer'Max (6, (W.Width - T'Length) / 2), 0, T,
+      if W.Allowed (wfClose) then
+         WriteStr (P, 2, 0, "[■]", Frame, LightGray);
+      end if;
+      WriteStr (P, Integer'Max (6, (W.Size_X - T'Length) / 2), 0, T,
                 Frame, LightGray);
-      Draw (TGroup (W), P);
+      if W.Allowed (wfZoom) then
+         WriteStr (P, W.Size_X - 5, 0, (if W.Zoomed then "[▼]" else "[▲]"),
+                   Frame, LightGray);
+      end if;
+      if W.Allowed (wfGrow) and then P.Focused then
+         WriteStr (P, W.Size_X - 2, W.Size_Y - 1, "─┘", Frame, LightGray);
+      end if;
+      if W.Mode /= wmNone then
+         declare
+            Both : constant Boolean :=
+              W.Allowed (wfMove) and W.Allowed (wfGrow);
+            Name : constant Wide_Wide_String :=
+              (if not Both then ""
+               elsif W.Mode = wmMove then " Move (Tab) "
+               else " Size (Tab) ");
+            Keys : constant Wide_Wide_String := " Enter: keep  Esc: undo ";
+         begin
+            --  a narrow window has room for one of the two only
+            WriteStr (P, 2, W.Size_Y - 1,
+                      (if Name'Length + Keys'Length <= W.Size_X - 4
+                       then Name & Keys
+                       elsif Both then Name else " Enter/Esc "),
+                      Black, LightGreen);
+         end;
+      end if;
+      --  what does not fit after shrinking must not cover the frame
+      declare
+         Inside : TPainter := P;
+      begin
+         Inside.Right := Integer'Min (P.Right, P.X0 + W.Size_X - 1);
+         Inside.Bottom := Integer'Min (P.Bottom, P.Y0 + W.Size_Y - 1);
+         TGroup (W).Draw (Inside);
+      end;
    end Draw;
 
    overriding procedure HandleEvent (W : in out TWindow; E : in out TEvent) is
    begin
-      if E.What = evMouseDown and then E.Y = 0 then
-         if E.X in 2 .. 4 then
+      if E.What = evKeyDown and then W.Mode /= wmNone then
+         Resize_Key (W, E);
+         E.What := evNothing;
+      elsif E.What = evMouseDown and then W.Allowed (wfGrow)
+        and then E.Y = W.Size_Y - 1 and then E.X >= W.Size_X - 2
+      then
+         W.EndResize;
+         W.Mode := wmSize;
+         W.Start := (W.Left, W.Top, W.Size_X, W.Size_Y);
+         E.What := evNothing;
+      elsif W.Mode = wmSize and then E.What in evMouseMove | evMouseUp then
+         W.Locate (W.Left, W.Top, E.X + 1, E.Y + 1);
+         if E.What = evMouseUp then
+            W.EndResize;
+         end if;
+         E.What := evNothing;
+      elsif E.What = evMouseDown and then E.Y = 0 then
+         if W.Allowed (wfClose) and then E.X in 2 .. 4 then
             E := (What => evCommand, Command => cmClose, others => <>);
+         elsif W.Allowed (wfZoom)
+           and then E.X in W.Size_X - 5 .. W.Size_X - 3
+         then
+            E := (What => evCommand, Command => cmZoom, others => <>);
          else
-            W.Dragging := True;
-            W.Grab_X := E.X;
-            W.Grab_Y := E.Y;
+            if W.Allowed (wfMove) then
+               W.Dragging := True;
+               W.Grab_X := E.X;
+               W.Grab_Y := E.Y;
+            end if;
             E.What := evNothing;
          end if;
       elsif W.Dragging and then E.What in evMouseMove | evMouseUp then
-         W.X := W.X + E.X - W.Grab_X;
-         W.Y := W.Y + E.Y - W.Grab_Y;
+         if E.X /= W.Grab_X or E.Y /= W.Grab_Y then
+            W.Zoomed := False;
+         end if;
+         W.Left := W.Left + E.X - W.Grab_X;
+         W.Top := W.Top + E.Y - W.Grab_Y;
          W.Dragging := E.What /= evMouseUp;
          E.What := evNothing;
       else
-         HandleEvent (TGroup (W), E);
+         TGroup (W).HandleEvent (E);
+         --  what the controls did not use
+         if E.What = evKeyDown and then not E.Alt then
+            if E.KeyCode = kbF5 and then W.Allowed (wfZoom) then
+               E := (What => evCommand, Command => cmZoom, others => <>);
+            elsif E.KeyCode = kbF8
+              and then (W.Allowed (wfMove) or W.Allowed (wfGrow))
+            then
+               E := (What => evCommand, Command => cmResize, others => <>);
+            end if;
+         end if;
       end if;
    end HandleEvent;
 
@@ -385,8 +654,8 @@ package body Views is
                        Title : Wide_Wide_String) return PWindow is
    begin
       return W : constant PWindow := new TWindow do
-         W.X := X; W.Y := Y; W.Width := Width; W.Height := Height;
-         W.Title := To_Unbounded_Wide_Wide_String (Title);
+         W.Left := X; W.Top := Y; W.Size_X := Width; W.Size_Y := Height;
+         W.Caption := To_Unbounded_Wide_Wide_String (Title);
       end return;
    end NewWindow;
 

@@ -14,11 +14,15 @@ package body Drivers is
    procedure C_Put (X, Y, Ch, Fg, Bg : int)
      with Import, Convention => C, External_Name => "tv_put";
    procedure C_Refresh with Import, Convention => C, External_Name => "tv_refresh";
+   procedure C_Cursor (X, Y : int)
+     with Import, Convention => C, External_Name => "tv_cursor";
    procedure C_Event (E : out TRaw; Ms : int)
      with Import, Convention => C, External_Name => "tv_event";
    procedure C_Wake with Import, Convention => C, External_Name => "tv_wake";
 
    Cols, Rows : Positive := 1;
+
+   Cursor_X, Cursor_Y : Integer := -1;     --  -1: no cursor in this frame
 
    procedure Read_Size is
       W, H : int;
@@ -53,13 +57,26 @@ package body Drivers is
    begin
       if X in 0 .. Cols - 1 and then Y in 0 .. Rows - 1 then
          C_Put (int (X), int (Y), int (Safe), TColor'Pos (Fg), TColor'Pos (Bg));
+         if X = Cursor_X and then Y = Cursor_Y then
+            Cursor_X := -1;                --  something was drawn over it
+         end if;
       end if;
    end PutChar;
+
+   procedure SetCursor (X, Y : Integer) is
+   begin
+      if X in 0 .. Cols - 1 and then Y in 0 .. Rows - 1 then
+         Cursor_X := X;
+         Cursor_Y := Y;
+      end if;
+   end SetCursor;
 
    --  curses sends only what changed
    procedure UpdateScreen is
    begin
+      C_Cursor (int (Cursor_X), int (Cursor_Y));
       C_Refresh;
+      Cursor_X := -1;
    end UpdateScreen;
 
    function GetEvent return TEvent is

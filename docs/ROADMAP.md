@@ -5,10 +5,11 @@ from memory of the Borland library and still has to be checked against its docum
 
 ## Done
 
-`TView`, `TGroup`, `TWindow` (no resizing), `TDialog`, `TDeskTop`, `TApplication`,
+`TView`, `TGroup`, `TWindow`, `TDialog`, `TDeskTop`, `TApplication`,
 `TStaticText`, `TButton`, `TInputLine`, `TCluster`, `TCheckBoxes`, `TRadioButtons`,
 `TListBox` (with multiple selection, our addition), `TOutline`, `TNode`, `TMenuBar` (with
-submenus and separators), `TStatusLine`.
+submenus and separators), `TStatusLine`, `TProgressBar` (our addition),
+`MessageBox`, `InputBox`.
 
 Present only as part of another object: `TFrame`, `TBackground`, `TMenuView`, `TMenuBox`,
 `TScrollBar`, `TListViewer`, `TOutlineViewer`, `TProgram`.
@@ -16,9 +17,7 @@ Present only as part of another object: `TFrame`, `TBackground`, `TMenuView`, `T
 ## To do, in order
 
 1. Done: `TTerminal`, `Idle` and work in tasks (see [the design](design/background-work.md)).
-2. `MessageBox` and `InputBox`.
-   A progress bar (our addition, not in Turbo Vision) comes with them, updatable
-   from tasks so that the screen never freezes.
+2. Done: `MessageBox` and `InputBox`.
 3. Validators: `TValidator`, `TFilterValidator`, `TRangeValidator`, `TLookupValidator`,
    `TStringLookupValidator`, `TPXPictureValidator`.
 4. `TCommandSet`: enable and disable commands for buttons and menus at once.

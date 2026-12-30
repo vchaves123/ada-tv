@@ -43,7 +43,7 @@ procedure Tail is
             Line := Null_Unbounded_String;
          exception
             when Encoding_Error =>
-               WriteLine (Log.all, "(a line that is not UTF-8)");
+               Log.WriteLine ("(a line that is not UTF-8)");
                Line := Null_Unbounded_String;
          end Show;
 
@@ -96,12 +96,12 @@ procedure Tail is
          pragma Unreferenced (Self);
       begin
          if Command = cmClear then
-            Clear (Log.all);
+            Log.Clear;
          end if;
       end HandleCommand;
 
    begin
-      Insert (Window.all, Log);
+      Window.Insert (Log);
       Application.Insert (Window);
       Application.MenuBar.NewSubMenu ("~F~ile");
       Application.MenuBar.NewItem ("~C~lear", cmClear);

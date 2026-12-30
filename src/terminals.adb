@@ -85,8 +85,10 @@ package body Terminals is
       procedure Unregister (Owner : Address);
       procedure Write (Owner : Address; Text : Wide_Wide_String);
       procedure Clear (Owner : Address);
-      procedure Draw (Owner : Address; P : TPainter; Width : Natural);
-      procedure Handle (Owner : Address; E : in out TEvent; Width : Natural);
+      procedure Draw (Owner : Address; P : TPainter;
+                      Width, Height : Natural);
+      procedure Handle (Owner : Address; E : in out TEvent;
+                        Width, Height : Natural);
    private
       Entries : EntryVectors.Vector;
    end Store;
@@ -102,6 +104,14 @@ package body Terminals is
          end loop;
          return null;
       end Find;
+
+      --  Takes the height of the view, which changes with its window.
+      procedure Fit (S : PText; Height : Positive) is
+      begin
+         S.Height := Height;
+         S.Top := (if S.Follow then LastTop (S)
+                   else Positive'Min (S.Top, LastTop (S)));
+      end Fit;
 
       procedure Register (Owner : Address; BufSize, Height : Positive) is
          S : constant PText := new TText;
@@ -157,15 +167,14 @@ package body Terminals is
          end if;
       end Clear;
 
-      procedure Draw (Owner : Address; P : TPainter; Width : Natural) is
+      procedure Draw (Owner : Address; P : TPainter;
+                      Width, Height : Natural) is
          S : constant PText := Find (Owner);
       begin
-         if S = null then
+         if S = null or Height = 0 then
             return;
          end if;
-         if S.Follow then
-            S.Top := LastTop (S);
-         end if;
+         Fit (S, Height);
          FillRect (P, 0, 0, Width, S.Height, ' ', LightGray, Black);
          for Row in 0 .. S.Height - 1 loop
             exit when S.Top + Row > Count (S);
@@ -182,15 +191,14 @@ package body Terminals is
          DrawScrollBar (P, Width - 1, S.Height, S.Top, LastTop (S));
       end Draw;
 
-      procedure Handle (Owner : Address; E : in out TEvent; Width : Natural) is
+      procedure Handle (Owner : Address; E : in out TEvent;
+                        Width, Height : Natural) is
          S : constant PText := Find (Owner);
       begin
-         if S = null then
+         if S = null or Height = 0 then
             return;
          end if;
-         if S.Follow then
-            S.Top := LastTop (S);
-         end if;
+         Fit (S, Height);
          case E.What is
             when evMouseWheel =>
                ScrollTo (S, S.Top + 3 * E.Wheel);
@@ -221,8 +229,9 @@ package body Terminals is
    function NewTerminal (X, Y : Integer; Width, Height : Positive;
                          BufSize : Positive := 64 * 1024) return PTerminal is
       T : constant PTerminal :=
-        new TTerminal'(X => X, Y => Y, Width => Width, Height => Height);
+        new TTerminal'(TView with null record);
    begin
+      T.SetBounds (X, Y, Width, Height);
       Store.Register (T.all'Address, BufSize, Height);
       return T;
    end NewTerminal;
@@ -235,7 +244,7 @@ package body Terminals is
 
    procedure WriteLine (T : in out TTerminal'Class; Text : Wide_Wide_String) is
    begin
-      Write (T, Text & Wide_Wide_Character'Val (10));
+      T.Write (Text & Wide_Wide_Character'Val (10));
    end WriteLine;
 
    procedure Clear (T : in out TTerminal'Class) is
@@ -246,12 +255,12 @@ package body Terminals is
 
    overriding procedure Draw (T : in out TTerminal; P : TPainter) is
    begin
-      Store.Draw (T'Address, P, T.Width);
+      Store.Draw (T'Address, P, T.Width, T.Height);
    end Draw;
 
    overriding procedure HandleEvent (T : in out TTerminal; E : in out TEvent) is
    begin
-      Store.Handle (T'Address, E, T.Width);
+      Store.Handle (T'Address, E, T.Width, T.Height);
    end HandleEvent;
 
    overriding function Selectable (T : TTerminal) return Boolean is

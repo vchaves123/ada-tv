@@ -8,38 +8,16 @@ with Views;   use Views;
 
 package Menus is
 
-   --  An entry of a menu.
-   type TMenuItem is record
-      Name    : Unbounded_Wide_Wide_String;  --  label; empty for a separator
-      Command : Natural;                     --  command sent when chosen
-      Child   : Natural := 0;                --  submenu in Nested, 0 = none
-   end record;
-
-   --  List of menu entries.
-   package MenuItemVectors is new Ada.Containers.Vectors (Positive, TMenuItem);
-
-   --  A menu and its entries.
-   type TSubMenu is record
-      Name  : Unbounded_Wide_Wide_String;  --  title
-      Items : MenuItemVectors.Vector;      --  entries
-   end record;
-
-   --  List of menus.
-   package SubMenuVectors is new Ada.Containers.Vectors (Positive, TSubMenu);
-
-   --  List of positions, one for each open menu.
-   package Index_Vectors is new Ada.Containers.Vectors (Positive, Positive);
-
    --  The bar at the top of the screen.  F10 or a click opens a menu and
    --  Alt+letter opens the one with that letter.  In an open menu, Enter or
    --  Right opens a submenu, and Left or Esc goes back one level.
-   type TMenuBar is new TView with record
-      SubMenus : SubMenuVectors.Vector;  --  menus of the bar, from left to right
-      Nested   : SubMenuVectors.Vector;  --  submenus of all the menus
-      Opened   : Natural := 0;     --  open menu, 0 = closed
-      Cursors  : Index_Vectors.Vector;  --  entry under the cursor, per level
-      Building : Index_Vectors.Vector;  --  submenus being filled
-   end record;
+   type TMenuBar is new TView with private;
+
+   --  Reference to a menu bar.
+   type PMenuBar is access all TMenuBar'Class;
+
+   --  True while a menu is open.
+   function IsOpen (M : TMenuBar'Class) return Boolean;
 
    --  Draws the bar and the open menu.
    overriding procedure Draw (M : in out TMenuBar; P : TPainter);
@@ -67,23 +45,11 @@ package Menus is
    --  Ends the submenu being filled and goes back to the menu that holds it.
    procedure EndSubMenu (M : in out TMenuBar);
 
-   --  An entry of the status line.
-   type TStatusItem is record
-      Text     : Unbounded_Wide_Wide_String;  --  label, with an optional ~ mark
-      Alt      : Boolean;                     --  the shortcut uses Alt
-      KeyCode  : TKey;                        --  shortcut key without Alt
-      CharCode : Wide_Wide_Character;         --  shortcut letter with Alt
-      Command  : Natural;                     --  command sent
-   end record;
-
-   --  List of status line entries.
-   package StatusItemVectors is new Ada.Containers.Vectors
-     (Positive, TStatusItem);
-
    --  The line at the bottom of the screen, with global shortcuts.
-   type TStatusLine is new TView with record
-      Items : StatusItemVectors.Vector;  --  entries, from left to right
-   end record;
+   type TStatusLine is new TView with private;
+
+   --  Reference to a status line.
+   type PStatusLine is access all TStatusLine'Class;
 
    --  Draws the entries.
    overriding procedure Draw (S : in out TStatusLine; P : TPainter);
@@ -97,5 +63,54 @@ package Menus is
                            Command : Natural; KeyCode : TKey := kbNoKey;
                            Alt : Boolean := False;
                            CharCode : Wide_Wide_Character := ' ');
+
+private
+
+   --  An entry of a menu.
+   type TMenuItem is record
+      Name    : Unbounded_Wide_Wide_String;  --  label; empty for a separator
+      Command : Natural;                     --  command sent when chosen
+      Child   : Natural := 0;                --  submenu in Nested, 0 = none
+   end record;
+
+   --  List of menu entries.
+   package MenuItemVectors is new Ada.Containers.Vectors (Positive, TMenuItem);
+
+   --  A menu and its entries.
+   type TSubMenu is record
+      Name  : Unbounded_Wide_Wide_String;  --  title
+      Items : MenuItemVectors.Vector;      --  entries
+   end record;
+
+   --  List of menus.
+   package SubMenuVectors is new Ada.Containers.Vectors (Positive, TSubMenu);
+
+   --  List of positions, one for each open menu.
+   package Index_Vectors is new Ada.Containers.Vectors (Positive, Positive);
+
+   type TMenuBar is new TView with record
+      SubMenus : SubMenuVectors.Vector;  --  menus of the bar, from left to right
+      Nested   : SubMenuVectors.Vector;  --  submenus of all the menus
+      Opened   : Natural := 0;     --  open menu, 0 = closed
+      Cursors  : Index_Vectors.Vector;  --  entry under the cursor, per level
+      Building : Index_Vectors.Vector;  --  submenus being filled
+   end record;
+
+   --  An entry of the status line.
+   type TStatusItem is record
+      Text     : Unbounded_Wide_Wide_String;  --  label, with an optional ~ mark
+      Alt      : Boolean;                     --  the shortcut uses Alt
+      KeyCode  : TKey;                        --  shortcut key without Alt
+      CharCode : Wide_Wide_Character;         --  shortcut letter with Alt
+      Command  : Natural;                     --  command sent
+   end record;
+
+   --  List of status line entries.
+   package StatusItemVectors is new Ada.Containers.Vectors
+     (Positive, TStatusItem);
+
+   type TStatusLine is new TView with record
+      Items : StatusItemVectors.Vector;  --  entries, from left to right
+   end record;
 
 end Menus;

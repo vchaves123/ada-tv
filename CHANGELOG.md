@@ -11,8 +11,27 @@
 - NetBSD VGA console: mouse through `/dev/wsmouse`, line drawing without UTF-8, Alt and
   Shift+Tab.
 - `examples/tail.adb`.
+- Windows can be resized and zoomed, with the mouse or with F5 (zoom) and F8 (move
+  and size with the keyboard); `GrowMode` makes their contents follow.
+- `SetFlags`: each window says whether it moves, grows, closes and zooms.
+- `TProgressBar` (package `Progress_Bars`), updated from any task.
+- Methods to read and change objects: `X`, `Y`, `Width`, `Height`, `GrowMode`,
+  `SetBounds`, `MoveTo`, `ChildCount`, `Child`, `Current`, `SetCurrent`, `MakeFirst`,
+  `HasFlag`, `Value`, `SetValue`, `IsExpanded` and `IsOpen`.
+- `MessageBox` and `InputBox` (package `Msg_Box`), and the commands `cmYes` and
+  `cmNo`.
+- Demo: a job with a progress bar and a log window that stretches (F4), and a
+  Window menu.
+- Input lines show the text cursor as an underline drawn by the library, the same
+  on any terminal; custom widgets can do the same with `PlaceCursor`.
 
 ### Changed
+
+- **Incompatible:** the fields of the objects are private; use the methods.
+  `Application.DeskTop`, `MenuBar` and `StatusLine` are now functions.
+- Code and examples call methods as `Object.Method (...)` (Ada 2005 notation).
+- The focused item of a list without the focus is marked by yellow text instead of a
+  gray bar.
 
 - Screen and terminal handling now use curses (ncursesw on Linux) in place of the
   library's own terminal code.  Programs build with `src/backend/curses` and link with

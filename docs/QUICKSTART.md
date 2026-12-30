@@ -57,8 +57,8 @@ procedure Hello is
    procedure HandleCommand (Application : in out TApplication'Class;
                             Command     : Natural) is null;
 begin
-   Insert (Window.all, NewStaticText (13, 3, "Hello, world!"));
-   Insert (Application, Window);
+   Window.Insert (NewStaticText (13, 3, "Hello, world!"));
+   Application.Insert (Window);
 
    Application.StatusLine.NewStatusKey ("~Alt-X~ Exit", cmQuit,
                                         Alt => True, CharCode => 'x');
@@ -92,7 +92,8 @@ a menu entry or a button), the user cannot leave it.
    they arrive at the procedure you pass to `Run`.
 3. **Ownership.**  What you `Insert` belongs to the group that receives it.  Do not free
    it yourself.
-4. **Dialogs.**  `ExecView` runs a dialog and returns `cmOK`, `cmCancel` or `cmClose`.
+4. **Dialogs.**  `ExecView` runs a dialog and returns `cmOK`, `cmCancel`, `cmClose`, `cmYes` or
+    `cmNo`; `MessageBox` and `InputBox` (package `Msg_Box`) are ready-made dialogs.
    Read the controls, **then** call `Dispose`.  Any other command is ignored while a
    dialog is open.
 5. **Coordinates** are cells, starting at 0, relative to the owner.  In a label, `~X~`
@@ -105,12 +106,12 @@ declare
    D    : PDialog := NewDialog (18, 5, 44, 10, "Input");
    Name : constant PInputLine := NewInputLine (10, 2, 28);
 begin
-   Insert (D.all, Name);
-   Insert (D.all, NewButton (10, 6, "~O~K", cmOK, IsDefault => True));
-   Insert (D.all, NewButton (24, 6, "~C~ancel", cmCancel));
+   D.Insert (Name);
+   D.Insert (NewButton (10, 6, "~O~K", cmOK, IsDefault => True));
+   D.Insert (NewButton (24, 6, "~C~ancel", cmCancel));
 
-   if ExecView (Application, D) = cmOK then
-      null;   --  use GetData (Name.all) here
+   if Application.ExecView (D) = cmOK then
+      null;   --  use Name.GetData here
    end if;
    Dispose (D);
 end;
@@ -137,8 +138,8 @@ program.
 [examples/buttons.adb](../examples/buttons.adb)
 
 ```ada
-Insert (Window.all, NewButton (6, 3, "~H~ello", cmHello));
-Insert (Window.all, NewButton (22, 3, "E~x~it", cmQuit));
+Window.Insert (NewButton (6, 3, "~H~ello", cmHello));
+Window.Insert (NewButton (22, 3, "E~x~it", cmQuit));
 ```
 
 ```
@@ -162,9 +163,9 @@ the marked letter.
 ```ada
 Name : constant PInputLine := NewInputLine (10, 2, 28, MaxLen => 40);
 ...
-SetData (Name.all, "world");        --  initial contents
+Name.SetData ("world");        --  initial contents
 ...
-GetData (Name.all)                  --  what the user typed
+Name.GetData                  --  what the user typed
 ```
 
 ```
@@ -200,7 +201,7 @@ Arrows move, Space checks.  Up to 30 items.
 ```ada
 Radios : constant PRadioButtons := NewRadioButtons (3, 2, 30, Labels);
 ...
-Selected (Radios.all)               --  index of the chosen item, from 1
+Radios.Selected               --  index of the chosen item, from 1
 ```
 
 ```
@@ -218,7 +219,7 @@ The first item starts chosen.
 One  : constant PListBox := NewListBox (3, 3, 24, 4, Items);
 Many : constant PListBox := NewListBox (32, 3, 24, 4, Items, Multiple => True);
 ...
-Items (One.Item)                    --  the chosen item
+Items.Element (One.FocusedItem)    --  the chosen item
 Many.IsSelected (I)                 --  is item I marked?
 ```
 
@@ -244,9 +245,9 @@ Red  : constant PNode := NewNode ("Red");
 ...
 AddChild (Red, NewNode ("Apple"));
 AddChild (Root, Red);
-AddRoot (View.all, Root);
+View.AddRoot (Root);
 ...
-GetText (FocusedNode (View.all))    --  read it before Dispose
+GetText (View.FocusedNode)    --  read it before Dispose
 ```
 
 ```
@@ -301,15 +302,15 @@ work.  `kbF2` is declared in `Drivers`.
 ```ada
 Log : constant PTerminal := NewTerminal (1, 1, 72, 18);
 --  from any task
-WriteLine (Log.all, "ready");
+Log.WriteLine ("ready");
 ```
 
 `OnCommand` may take as long as it needs: the screen keeps working.  A view that is already
 on screen is changed through procedures, which lock by themselves:
 
 ```ada
-SetTitle (Window.all, "Done");
-AddItem (List.all, "another line");
+Window.SetTitle ("Done");
+List.AddItem ("another line");
 ```
 
 To make several changes appear at once, put them between `Application.Lock` and

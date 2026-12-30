@@ -84,7 +84,7 @@ package body App is
             begin
                --  Run never takes what was chosen in a dialog
                if (Dialog = null and then Item.Dialog = null)
-                 or else (Item.Command in cmOK | cmCancel | cmClose
+                 or else (Item.Command in cmOK | cmCancel | cmClose | cmYes | cmNo
                           and then (Item.Posted or else Item.Dialog = Dialog))
                then
                   Command := Item.Command;
@@ -159,48 +159,65 @@ package body App is
       end if;
    end PostCommand;
 
+   function DeskTop (Self : in out TApplication'Class) return PDeskTop is
+     (Self.Desk'Unchecked_Access);
+
+   function MenuBar (Self : in out TApplication'Class) return PMenuBar is
+     (Self.Bar'Unchecked_Access);
+
+   function StatusLine (Self : in out TApplication'Class) return PStatusLine is
+     (Self.Status'Unchecked_Access);
+
    overriding procedure Draw (D : in out TDeskTop; P : TPainter) is
    begin
       FillRect (P, 0, 0, D.Width, D.Height, '░', LightGray, Blue);
-      Draw (TGroup (D), P);
+      TGroup (D).Draw (P);
    end Draw;
 
-   procedure MakeFirst (D : in out TDeskTop; F : PView) is
-   begin
-      D.Children.Delete (D.Children.Find_Index (F));
-      D.Children.Append (F);
-      D.Current := F;
-   end MakeFirst;
-
    overriding procedure HandleEvent (D : in out TDeskTop; E : in out TEvent) is
+      --  leaving a window ends its move or resize
+      procedure Leave is
+      begin
+         if D.Current /= null and then D.Current.all in TWindow'Class then
+            TWindow'Class (D.Current.all).EndResize;
+         end if;
+      end Leave;
    begin
       if E.What = evMouseDown then
          declare
             Target : PView;
          begin
-            for F of reverse D.Children loop
-               if Contains (F.all, E.X, E.Y) then
-                  Target := F;
+            for I in reverse 1 .. D.ChildCount loop
+               if Contains (D.Child (I).all, E.X, E.Y) then
+                  Target := D.Child (I);
                   exit;
                end if;
             end loop;
             --  only reorder after the list has been traversed
             if Target /= null then
-               MakeFirst (D, Target);
+               if Target /= D.Current then
+                  Leave;
+               end if;
+               D.MakeFirst (Target);
             end if;
          end;
       elsif E.What = evKeyDown and then E.KeyCode = kbF6
-        and then not D.Children.Is_Empty
+        and then D.ChildCount > 0
       then
-         MakeFirst (D, D.Children.First_Element);
+         Leave;
+         D.MakeFirst (D.Child (1));
          E.What := evNothing;
          return;
       end if;
-      HandleEvent (TGroup (D), E);
+      TGroup (D).HandleEvent (E);
       --  the title never leaves the visible area
-      for F of D.Children loop
-         F.X := Integer'Max (6 - F.Width, Integer'Min (F.X, D.Width - 6));
-         F.Y := Integer'Max (0, Integer'Min (F.Y, D.Height - 1));
+      for I in 1 .. D.ChildCount loop
+         declare
+            F : constant PView := D.Child (I);
+         begin
+            F.MoveTo (Integer'Max (6 - F.Width, Integer'Min (F.X, D.Width - 6)),
+                      Integer'Max (0, Integer'Min (F.Y, D.Height - 1)));
+         end;
       end loop;
    end HandleEvent;
 
@@ -208,16 +225,29 @@ package body App is
 
    procedure Layout (Self : in out TApplication'Class) is
    begin
-      Self.MenuBar.Width := ScreenWidth;
-      Self.MenuBar.Height := 1;
-      Self.DeskTop.X := 0;
-      Self.DeskTop.Y := 1;
-      Self.DeskTop.Width := ScreenWidth;
-      Self.DeskTop.Height := Integer'Max (0, ScreenHeight - 2);
-      Self.StatusLine.Y := ScreenHeight - 1;
-      Self.StatusLine.Width := ScreenWidth;
-      Self.StatusLine.Height := 1;
+      Self.Bar.SetBounds (0, 0, ScreenWidth, 1);
+      Self.Desk.SetBounds (0, 1, ScreenWidth,
+                           Integer'Max (0, ScreenHeight - 2));
+      Self.Status.SetBounds (0, ScreenHeight - 1, ScreenWidth, 1);
    end Layout;
+
+   --  cmZoom and cmResize, for the dialog or the current window.
+   procedure Window_Command (Self    : in out TApplication'Class;
+                             Command : Natural) is
+      V : constant PView :=
+        (if Self.Modal /= null then PView (Self.Modal)
+         else Self.Desk.Current);
+   begin
+      if V = null or else V.all not in TWindow'Class then
+         return;
+      end if;
+      if Command = cmZoom then
+         TWindow'Class (V.all).Zoom (Self.Desk.Width, Self.Desk.Height);
+      else
+         StartResize
+           (TWindow'Class (V.all), Self.Desk.Width, Self.Desk.Height);
+      end if;
+   end Window_Command;
 
    procedure Redraw (Self : in out TApplication'Class) is
       Base : constant TPainter := ScreenPainter;
@@ -226,11 +256,11 @@ package body App is
       P.Y0 := 1;
       P.Top := 1;
       P.Bottom := ScreenHeight - 1;
-      Self.DeskTop.Draw (P);
+      Self.Desk.Draw (P);
       P := Base;
-      P.Y0 := Self.StatusLine.Y;
-      Self.StatusLine.Draw (P);
-      Self.MenuBar.Draw (Base);
+      P.Y0 := Self.Status.Y;
+      Self.Status.Draw (P);
+      Self.Bar.Draw (Base);
       UpdateScreen;
    end Redraw;
 
@@ -246,10 +276,10 @@ package body App is
 
       if Self.Modal /= null then
          if Mouse then
-            E.Y := E.Y - Self.DeskTop.Y;
+            E.Y := E.Y - Self.Desk.Y;
             --  clicks outside the dialog are ignored
             if E.What in evMouseDown | evMouseWheel
-              and then not Contains (Self.Modal.all, E.X, E.Y)
+              and then not Self.Modal.Contains (E.X, E.Y)
             then
                return;
             end if;
@@ -257,30 +287,29 @@ package body App is
             E.Y := E.Y - Self.Modal.Y;
          end if;
          Self.Modal.HandleEvent (E);
-         Self.Modal.Y := Integer'Max
-           (0, Integer'Min (Self.Modal.Y, Self.DeskTop.Height - 1));
-         Self.Modal.X := Integer'Max
-           (6 - Self.Modal.Width,
-            Integer'Min (Self.Modal.X, Self.DeskTop.Width - 6));
+         Self.Modal.MoveTo
+           (Integer'Max (6 - Self.Modal.Width,
+                         Integer'Min (Self.Modal.X, Self.Desk.Width - 6)),
+            Integer'Max (0, Integer'Min (Self.Modal.Y, Self.Desk.Height - 1)));
          return;
       end if;
 
-      if Self.MenuBar.Opened > 0 or else (Mouse and then E.Y = 0)
+      if Self.Bar.IsOpen or else (Mouse and then E.Y = 0)
         or else (E.What = evKeyDown
                  and then (E.Alt or else E.KeyCode = kbF10))
       then
-         Self.MenuBar.HandleEvent (E);
+         Self.Bar.HandleEvent (E);
       end if;
-      if (E.What = evMouseDown and then E.Y = Self.StatusLine.Y)
+      if (E.What = evMouseDown and then E.Y = Self.Status.Y)
         or else E.What = evKeyDown
       then
-         Self.StatusLine.HandleEvent (E);
+         Self.Status.HandleEvent (E);
       end if;
       if E.What = evKeyDown or else Mouse then
          if Mouse then
-            E.Y := E.Y - Self.DeskTop.Y;
+            E.Y := E.Y - Self.Desk.Y;
          end if;
-         Self.DeskTop.HandleEvent (E);
+         Self.Desk.HandleEvent (E);
       end if;
    end Dispatch;
 
@@ -298,7 +327,9 @@ package body App is
          Self.Idle;
       else
          Dispatch (Self, E);
-         if E.What = evCommand and then E.Command /= 0 then
+         if E.What = evCommand and then E.Command in cmZoom | cmResize then
+            Window_Command (Self, E.Command);
+         elsif E.What = evCommand and then E.Command /= 0 then
             Commands.Put ((E.Command, Self.Modal, False));
          end if;
       end if;
@@ -313,8 +344,8 @@ package body App is
    begin
       Self.Lock;
       Previous := Self.Modal;
-      Insert (Self.DeskTop, D);
-      Self.DeskTop.Current := PView (D);
+      Self.Desk.Insert (D);
+      Self.Desk.SetCurrent (D);
       Self.Modal := D;
       if In_Interface then
          Commands.Hold;
@@ -342,7 +373,7 @@ package body App is
          Locking.Restore (Depth);
       end if;
       Self.Modal := Previous;
-      Delete (Self.DeskTop, D);
+      Self.Desk.Delete (D);
       Self.Unlock;
       return Command;
    end ExecView;
@@ -350,8 +381,8 @@ package body App is
    procedure Insert (Self : in out TApplication'Class; W : access TView'Class) is
    begin
       Self.Lock;
-      Insert (Self.DeskTop, W);
-      Self.DeskTop.Current := PView (W);
+      Self.Desk.Insert (W);
+      Self.Desk.SetCurrent (W);
       Self.Unlock;
    end Insert;
 
@@ -373,13 +404,22 @@ package body App is
       begin
          case Command is
             when cmQuit => Self.Quit := True;
+            when cmZoom | cmResize =>        --  sent with PostCommand
+               Self.Lock;
+               Window_Command (Self, Command);
+               Self.Unlock;
             when cmClose =>
                Self.Lock;
-               if Self.DeskTop.Current /= null then
+               --  a menu or status key may send it to a window without wfClose
+               if Self.Desk.Current /= null
+                 and then (Self.Desk.Current.all not in TWindow'Class
+                           or else TWindow'Class
+                                     (Self.Desk.Current.all).HasFlag (wfClose))
+               then
                   declare
-                     W : PView := Self.DeskTop.Current;
+                     W : PView := Self.Desk.Current;
                   begin
-                     Delete (Self.DeskTop, W);
+                     Self.Desk.Delete (W);
                      Dispose (W);
                   end;
                end if;
@@ -437,7 +477,7 @@ package body App is
             raise;
       end;   --  waits for the interface task
       Locking.Clear_Interface;
-      Self.DeskTop.Done;
+      Self.Desk.Done;
       DoneVideo;
    exception
       when others =>

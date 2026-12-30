@@ -3,94 +3,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menus - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Menus</h1>
 <p>TMenuBar and TStatusLine.</p><p>TApplication already has one of each; a program only adds entries to them.</p>
 <p class="meta">Source: <code>src/menus.ads</code></p>
 <h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
-<tr><td><code><a href="menus.html#TMenuItem">TMenuItem</a></code></td><td>An entry of a menu.</td></tr>
-<tr><td><code><a href="menus.html#MenuItemVectors">MenuItemVectors</a></code></td><td>List of menu entries.</td></tr>
-<tr><td><code><a href="menus.html#TSubMenu">TSubMenu</a></code></td><td>A menu and its entries.</td></tr>
-<tr><td><code><a href="menus.html#SubMenuVectors">SubMenuVectors</a></code></td><td>List of menus.</td></tr>
-<tr><td><code><a href="menus.html#Index_Vectors">Index_Vectors</a></code></td><td>List of positions, one for each open menu.</td></tr>
 <tr><td><code><a href="menus.html#TMenuBar">TMenuBar</a></code></td><td>The bar at the top of the screen.</td></tr>
+<tr><td><code><a href="menus.html#PMenuBar">PMenuBar</a></code></td><td>Reference to a menu bar.</td></tr>
+<tr><td><code><a href="menus.html#IsOpen">IsOpen</a></code></td><td>True while a menu is open.</td></tr>
 <tr><td><code><a href="menus.html#NewSubMenu">NewSubMenu</a></code></td><td>Appends a menu to the bar.</td></tr>
 <tr><td><code><a href="menus.html#NewItem">NewItem</a></code></td><td>Appends an entry to the menu being filled: the last one created by NewSubMenu or BeginSubMenu.</td></tr>
 <tr><td><code><a href="menus.html#NewSeparator">NewSeparator</a></code></td><td>Appends a horizontal line to the menu being filled.</td></tr>
 <tr><td><code><a href="menus.html#BeginSubMenu">BeginSubMenu</a></code></td><td>Appends an entry that opens a submenu.</td></tr>
 <tr><td><code><a href="menus.html#EndSubMenu">EndSubMenu</a></code></td><td>Ends the submenu being filled and goes back to the menu that holds it.</td></tr>
-<tr><td><code><a href="menus.html#TStatusItem">TStatusItem</a></code></td><td>An entry of the status line.</td></tr>
-<tr><td><code><a href="menus.html#StatusItemVectors">StatusItemVectors</a></code></td><td>List of status line entries.</td></tr>
 <tr><td><code><a href="menus.html#TStatusLine">TStatusLine</a></code></td><td>The line at the bottom of the screen, with global shortcuts.</td></tr>
+<tr><td><code><a href="menus.html#PStatusLine">PStatusLine</a></code></td><td>Reference to a status line.</td></tr>
 <tr><td><code><a href="menus.html#NewStatusKey">NewStatusKey</a></code></td><td>Appends an entry.</td></tr>
 </table>
 <h2>Simple types and instances</h2>
-<section class="item" id="MenuItemVectors">
-<h4>MenuItemVectors</h4>
-<pre>package MenuItemVectors is new Ada.Containers.Vectors (Positive, <a href="menus.html#TMenuItem">TMenuItem</a>);</pre>
-<p>List of menu entries.</p>
+<section class="item" id="PMenuBar">
+<h4>PMenuBar</h4>
+<pre>type <a href="menus.html#PMenuBar">PMenuBar</a> is access all <a href="menus.html#TMenuBar">TMenuBar</a>'Class;</pre>
+<p>Reference to a menu bar.</p>
 </section>
-<section class="item" id="SubMenuVectors">
-<h4>SubMenuVectors</h4>
-<pre>package SubMenuVectors is new Ada.Containers.Vectors (Positive, <a href="menus.html#TSubMenu">TSubMenu</a>);</pre>
-<p>List of menus.</p>
+<section class="item" id="PStatusLine">
+<h4>PStatusLine</h4>
+<pre>type <a href="menus.html#PStatusLine">PStatusLine</a> is access all <a href="menus.html#TStatusLine">TStatusLine</a>'Class;</pre>
+<p>Reference to a status line.</p>
 </section>
-<section class="item" id="Index_Vectors">
-<h4>Index_Vectors</h4>
-<pre>package Index_Vectors is new Ada.Containers.Vectors (Positive, Positive);</pre>
-<p>List of positions, one for each open menu.</p>
-</section>
-<section class="item" id="StatusItemVectors">
-<h4>StatusItemVectors</h4>
-<pre>package StatusItemVectors is new Ada.Containers.Vectors
-  (Positive, <a href="menus.html#TStatusItem">TStatusItem</a>);</pre>
-<p>List of status line entries.</p>
-</section>
-<article id="TMenuItem">
-<h2>TMenuItem</h2>
-<p>An entry of a menu.</p>
-<pre>type <a href="menus.html#TMenuItem">TMenuItem</a> is record
-   Name    : Unbounded_Wide_Wide_String;  <span class="c">--  label; empty for a separator</span>
-   Command : Natural;                     <span class="c">--  command sent when chosen</span>
-   Child   : Natural := 0;                <span class="c">--  submenu in Nested, 0 = none</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>Name</code></td><td><code>Unbounded_Wide_Wide_String</code></td><td>label; empty for a separator</td></tr>
-<tr><td><code>Command</code></td><td><code>Natural</code></td><td>command sent when chosen</td></tr>
-<tr><td><code>Child</code></td><td><code>Natural := 0</code></td><td>submenu in Nested, 0 = none</td></tr>
-</table>
-</article>
-<article id="TSubMenu">
-<h2>TSubMenu</h2>
-<p>A menu and its entries.</p>
-<pre>type <a href="menus.html#TSubMenu">TSubMenu</a> is record
-   Name  : Unbounded_Wide_Wide_String;  <span class="c">--  title</span>
-   Items : MenuItemVectors.Vector;      <span class="c">--  entries</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>Name</code></td><td><code>Unbounded_Wide_Wide_String</code></td><td>title</td></tr>
-<tr><td><code>Items</code></td><td><code>MenuItemVectors.Vector</code></td><td>entries</td></tr>
-</table>
-</article>
 <article id="TMenuBar">
 <h2>TMenuBar</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TMenuBar</b></p>
 <p>The bar at the top of the screen.  F10 or a click opens a menu and Alt+letter opens the one with that letter.  In an open menu, Enter or Right opens a submenu, and Left or Esc goes back one level.</p>
-<pre>type <a href="menus.html#TMenuBar">TMenuBar</a> is new <a href="views.html#TView">TView</a> with record
-   SubMenus : SubMenuVectors.Vector;  <span class="c">--  menus of the bar, from left to right</span>
-   Nested   : SubMenuVectors.Vector;  <span class="c">--  submenus of all the menus</span>
-   Opened   : Natural := 0;     <span class="c">--  open menu, 0 = closed</span>
-   Cursors  : Index_Vectors.Vector;  <span class="c">--  entry under the cursor, per level</span>
-   Building : Index_Vectors.Vector;  <span class="c">--  submenus being filled</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>SubMenus</code></td><td><code>SubMenuVectors.Vector</code></td><td>menus of the bar, from left to right</td></tr>
-<tr><td><code>Nested</code></td><td><code>SubMenuVectors.Vector</code></td><td>submenus of all the menus</td></tr>
-<tr><td><code>Opened</code></td><td><code>Natural := 0</code></td><td>open menu, 0 = closed</td></tr>
-<tr><td><code>Cursors</code></td><td><code>Index_Vectors.Vector</code></td><td>entry under the cursor, per level</td></tr>
-<tr><td><code>Building</code></td><td><code>Index_Vectors.Vector</code></td><td>submenus being filled</td></tr>
-</table>
+<pre>type <a href="menus.html#TMenuBar">TMenuBar</a> is new <a href="views.html#TView">TView</a> with private;</pre>
 <h3>Subprograms</h3>
+<section class="item" id="IsOpen">
+<h4>IsOpen</h4>
+<pre>function IsOpen (M : <a href="menus.html#TMenuBar">TMenuBar</a>'Class) return Boolean;</pre>
+<p>True while a menu is open.</p>
+</section>
 <section class="item" id="Draw">
 <h4>Draw</h4>
 <pre>overriding procedure Draw (M : in out <a href="menus.html#TMenuBar">TMenuBar</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
@@ -129,36 +80,13 @@ end record;</pre>
 <pre>procedure EndSubMenu (M : in out <a href="menus.html#TMenuBar">TMenuBar</a>);</pre>
 <p>Ends the submenu being filled and goes back to the menu that holds it.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
-</article>
-<article id="TStatusItem">
-<h2>TStatusItem</h2>
-<p>An entry of the status line.</p>
-<pre>type <a href="menus.html#TStatusItem">TStatusItem</a> is record
-   Text     : Unbounded_Wide_Wide_String;  <span class="c">--  label, with an optional ~ mark</span>
-   Alt      : Boolean;                     <span class="c">--  the shortcut uses Alt</span>
-   KeyCode  : <a href="drivers.html#TKey">TKey</a>;                        <span class="c">--  shortcut key without Alt</span>
-   CharCode : Wide_Wide_Character;         <span class="c">--  shortcut letter with Alt</span>
-   Command  : Natural;                     <span class="c">--  command sent</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>Text</code></td><td><code>Unbounded_Wide_Wide_String</code></td><td>label, with an optional ~ mark</td></tr>
-<tr><td><code>Alt</code></td><td><code>Boolean</code></td><td>the shortcut uses Alt</td></tr>
-<tr><td><code>KeyCode</code></td><td><code><a href="drivers.html#TKey">TKey</a></code></td><td>shortcut key without Alt</td></tr>
-<tr><td><code>CharCode</code></td><td><code>Wide_Wide_Character</code></td><td>shortcut letter with Alt</td></tr>
-<tr><td><code>Command</code></td><td><code>Natural</code></td><td>command sent</td></tr>
-</table>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TStatusLine">
 <h2>TStatusLine</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TStatusLine</b></p>
 <p>The line at the bottom of the screen, with global shortcuts.</p>
-<pre>type <a href="menus.html#TStatusLine">TStatusLine</a> is new <a href="views.html#TView">TView</a> with record
-   Items : StatusItemVectors.Vector;  <span class="c">--  entries, from left to right</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>Items</code></td><td><code>StatusItemVectors.Vector</code></td><td>entries, from left to right</td></tr>
-</table>
+<pre>type <a href="menus.html#TStatusLine">TStatusLine</a> is new <a href="views.html#TView">TView</a> with private;</pre>
 <h3>Subprograms</h3>
 <section class="item" id="Draw-2">
 <h4>Draw</h4>
@@ -180,6 +108,6 @@ end record;</pre>
                         CharCode : Wide_Wide_Character := ' ');</pre>
 <p>Appends an entry.  Give KeyCode for a key such as kbF2, or Alt and CharCode for Alt+letter.  Command 0 makes an entry that only informs.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Done">Done</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 </main></body></html>

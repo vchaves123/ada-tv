@@ -21,19 +21,19 @@ procedure Radio_Buttons is
             Radios : constant PRadioButtons :=
               NewRadioButtons (3, 2, 30, Labels);
          begin
-            Insert (D.all, Radios);
-            Insert (D.all, NewButton (8, 7, "~O~K", cmOK, IsDefault => True));
-            Insert (D.all, NewButton (22, 7, "~C~ancel", cmCancel));
+            D.Insert (Radios);
+            D.Insert (NewButton (8, 7, "~O~K", cmOK, IsDefault => True));
+            D.Insert (NewButton (22, 7, "~C~ancel", cmCancel));
 
-            if ExecView (Application, D) = cmOK then
+            if Application.ExecView (D) = cmOK then
                declare
                   W : constant PWindow := NewWindow (20, 6, 40, 6, "Result");
                begin
-                  Insert (W.all, NewStaticText
-                            (3, 2, "Chosen: " &
-                               (if Selected (Radios.all) = 1 then "DHCP"
-                                else "static")));
-                  Insert (Application, W);
+                  W.Insert (NewStaticText
+                              (3, 2, "Chosen: " &
+                                 (if Radios.Selected = 1 then "DHCP"
+                                  else "static")));
+                  Application.Insert (W);
                end;
             end if;
          end;

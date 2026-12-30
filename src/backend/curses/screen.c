@@ -76,10 +76,13 @@ static int console;             /* a wscons screen: Latin-1 and VT100 lines */
 /* NetBSD curses loses the colors when it turns bold or reverse off and the next
    cell has the same pair: it resets the terminal and does not send them again.
    So bright and normal text never share a pair, and the console pointer is
-   drawn by swapping colors, not in reverse video, with pairs of its own. */
-static short pairs[2][16][16];
+   drawn by swapping colors, not in reverse video, with pairs of its own.  So is
+   the underlined cell of the text cursor. */
+enum { PLAIN, POINTER, CURSOR };       /* the kinds of cell */
+static short pairs[3][16][16];
 static int next_pair = 1;
-static int stale_cursor;        /* see repaint_stale_cursor */
+static int cursor_x = -1, cursor_y;     /* text cursor; x < 0 is hidden */
+static int stale_cursor;        /* see park_cursor */
 
 /* What was drawn, to show the pointer over it and to take it away again. */
 #define SHADOW_W 512
@@ -243,6 +246,7 @@ int tv_start(void)
     noecho();
     nonl();
     curs_set(0);
+    cursor_x = -1;
     if (has_colors())
         start_color();
     memset(pairs, 0, sizeof pairs);
@@ -359,6 +363,8 @@ static void draw(int x, int y, int ch, int fg, int bg, int pointer)
     if (console && (ch == 0x25B2 || ch == 0x25BC) && !pointer)
         fg = bg == 7 || bg == 15 ? 0 : 15;  /* thin '^' and 'v' */
     colors(fg, bg, pointer, &attr, &pair);
+    if (pointer == CURSOR)
+        attr |= A_UNDERLINE;
     if (console) {
         chtype line = line_drawing(ch);
         if (line != 0) {
@@ -381,53 +387,80 @@ void tv_put(int x, int y, int ch, int fg, int bg)
     draw(x, y, ch, fg, bg, 0);
 }
 
-/* The cell under the console pointer, with its colors swapped or as it was. */
-static void draw_pointer(int on)
+/* The text cursor: the cell underlined, or as it was. */
+static void draw_cursor(int x, int y, int on)
+{
+    const struct shade *s;
+
+    if (x >= SHADOW_W || y >= SHADOW_H || x >= COLS || y >= LINES)
+        return;
+    s = &shadow[y][x];
+    draw(x, y, s->ch, s->fg, s->bg, on ? CURSOR : PLAIN);
+}
+
+/* The cell at x, y with its colors swapped, or as it was: the console pointer. */
+static void draw_swapped(int x, int y, int on)
 {
     const struct shade *s;
     int fg, bg;
 
-    if (pointer_x >= SHADOW_W || pointer_y >= SHADOW_H)
+    if (x >= SHADOW_W || y >= SHADOW_H || x >= COLS || y >= LINES)
         return;
-    s = &shadow[pointer_y][pointer_x];
+    s = &shadow[y][x];
     if (!on) {
-        draw(pointer_x, pointer_y, s->ch, s->fg, s->bg, 0);
+        draw(x, y, s->ch, s->fg, s->bg, PLAIN);
         return;
     }
     fg = s->bg % 8;             /* never bright: bold would need a reset */
     bg = s->fg % 8;
     if (fg == bg)
         fg = bg == 0 ? 7 : 0;
-    draw(pointer_x, pointer_y, s->ch, fg, bg, 1);
+    draw(x, y, s->ch, fg, bg, POINTER);
 }
 
-/* The first screen leaves the NetBSD console cursor painted, as an inverted
-   cell, where the first line feed took it: the start of the second line.  The
-   text there is right, so curses never writes it again.  Write something else
-   and then the right thing, which paints the pixels anew. */
-static void repaint_stale_cursor(void)
+/* The text cursor of the next refresh; x < 0 hides it. */
+void tv_cursor(int x, int y)
 {
-    const struct shade *s = &shadow[1][0];
+    cursor_x = x;
+    cursor_y = y;
+}
 
-    draw(0, 1, ' ', 7, 0, 0);
+
+/* The NetBSD console leaves inverted the cell where its cursor was when it was
+   hidden: at first, wherever the shell had it.  Show it in the bottom right
+   corner and hide it there, so that the mark ends up out of the way. */
+static void park_cursor(void)
+{
+    move(LINES - 1, COLS - 1);
     refresh();
-    draw(0, 1, s->ch, s->fg, s->bg, 0);
+    curs_set(1);
+    curs_set(0);
     refresh();
 }
 
+/* The text cursor and the console pointer are drawn as cells, not with the
+   terminal cursor, which looks different on each terminal. */
 void tv_refresh(void)
 {
-    int pointer = mouse_fd >= 0 && pointer_shown
-                  && pointer_x < COLS && pointer_y < LINES;
-    if (pointer)
-        draw_pointer(1);
-    refresh();
-    if (pointer)
-        draw_pointer(0);
+    int pointer = mouse_fd >= 0 && pointer_shown;
+    int cursor = cursor_x >= 0;
+
     if (stale_cursor) {
         stale_cursor = 0;
-        repaint_stale_cursor();
+        refresh();
+        park_cursor();
     }
+    if (cursor)
+        draw_cursor(cursor_x, cursor_y, 1);
+    if (pointer)
+        draw_swapped(pointer_x, pointer_y, 1);
+    if (console)
+        move(LINES - 1, COLS - 1);          /* after all the drawing */
+    refresh();
+    if (cursor)
+        draw_cursor(cursor_x, cursor_y, 0);
+    if (pointer)
+        draw_swapped(pointer_x, pointer_y, 0);
 }
 
 /* Callable from any thread.  A full pipe already wakes, so errors do not matter. */

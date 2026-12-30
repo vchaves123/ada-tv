@@ -7,20 +7,10 @@ with Views;   use Views;
 package Outline is
 
    --  One entry of the tree.
-   type TNode;
+   type TNode is limited private;
 
    --  Reference to a node.
    type PNode is access TNode;
-
-   --  List of nodes.
-   package NodeVectors is new Ada.Containers.Vectors (Positive, PNode);
-
-   --  One entry of the tree.
-   type TNode is record
-      Text     : Unbounded_Wide_Wide_String;  --  label
-      Children : NodeVectors.Vector;          --  nodes below this one
-      Expanded : Boolean := False;            --  the children are visible
-   end record;
 
    --  Creates a node without children.
    function NewNode (Text : Wide_Wide_String; Expanded : Boolean := False)
@@ -36,6 +26,9 @@ package Outline is
    --  Replaces the label.
    procedure SetText (Node : not null PNode; Text : Wide_Wide_String);
 
+   --  True if the children of the node are visible.
+   function IsExpanded (Node : not null PNode) return Boolean;
+
    --  True if the node has at least one child.
    function HasChildren (Node : not null PNode) return Boolean;
 
@@ -46,12 +39,7 @@ package Outline is
    --  node, Left or - closes it (Left on a closed node goes to its parent).
    --  Enter opens or closes a node with children; on a leaf it is left to the
    --  dialog.  A click on the +/- mark opens or closes the node.
-   type TOutline is new TView with record
-      Roots   : NodeVectors.Vector;  --  nodes of the first level
-      Focused : Positive := 1;     --  visible row under the cursor
-      TopItem : Positive := 1;     --  first visible row on screen
-      Dragging : Boolean := False; --  dragging the scroll bar
-   end record;
+   type TOutline is new TView with private;
 
    --  Reference to an outline.
    type POutline is access all TOutline'Class;
@@ -80,5 +68,22 @@ package Outline is
    --  destroyed with the outline, so read it before disposing the dialog.  Locks
    --  by itself.
    function FocusedNode (V : TOutline'Class) return PNode;
+
+private
+
+   package NodeVectors is new Ada.Containers.Vectors (Positive, PNode);
+
+   type TNode is limited record
+      Text     : Unbounded_Wide_Wide_String;  --  label
+      Children : NodeVectors.Vector;          --  nodes below this one
+      Expanded : Boolean := False;            --  the children are visible
+   end record;
+
+   type TOutline is new TView with record
+      Roots   : NodeVectors.Vector;  --  nodes of the first level
+      Focused : Positive := 1;     --  visible row under the cursor
+      TopItem : Positive := 1;     --  first visible row on screen
+      Dragging : Boolean := False; --  dragging the scroll bar
+   end record;
 
 end Outline;

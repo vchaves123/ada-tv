@@ -1,9 +1,18 @@
 with App;     use App;
 with Dialogs; use Dialogs;
 with Drivers; use Drivers;
+with Msg_Box; use Msg_Box;
 with Outline; use Outline;
+with Progress_Bars; use Progress_Bars;
+with Terminals; use Terminals;
 with Views;   use Views;
 with Ada.Strings.Wide_Wide_Unbounded; use Ada.Strings.Wide_Wide_Unbounded;
+with Ada.Characters.Conversions; use Ada.Characters.Conversions;
+with Ada.Command_Line;
+with Ada.Directories;
+with Ada.Environment_Variables;
+with Interfaces.C;         use Interfaces.C;
+with Interfaces.C.Strings; use Interfaces.C.Strings;
 
 procedure Demo is
    cmNewMachine : constant := cmUser;
@@ -14,17 +23,45 @@ procedure Demo is
    cmFreeBSD    : constant := cmUser + 4;
    cmAlmaLinux  : constant := cmUser + 5;
    cmDebian     : constant := cmUser + 6;
+   cmJob        : constant := cmUser + 7;
+   cmRename     : constant := cmUser + 8;
+
+   --  Shown in the status line, to tell which build a screenshot comes from.
+   --  Raise it each time a demo is handed out for testing.
+   Build : constant Wide_Wide_String := "12";
 
    Application : TApplication;
 
-   procedure About (Application : in out TApplication'Class) is
-      D : PDialog := NewDialog (18, 5, 44, 9, "About");
+   --  The device of the terminal on standard input, such as /dev/ttyE1.
+   function Terminal_Name return String is
+      function ttyname (Fd : int) return chars_ptr
+        with Import, Convention => C, External_Name => "ttyname";
+      Name : constant chars_ptr := ttyname (0);
    begin
-      Insert (D.all, NewStaticText (3, 2, "Text mode object library."));
-      Insert (D.all, NewStaticText (3, 3, "Written in Ada."));
-      Insert (D.all, NewButton (17, 5, "~O~K", cmOK, IsDefault => True));
+      return (if Name = Null_Ptr then "unknown" else Value (Name));
+   end Terminal_Name;
+
+   --  What is running, from where and on which terminal.
+   procedure About (Application : in out TApplication'Class) is
+      D : PDialog := NewDialog (6, 3, 68, 14, "About");
+
+      procedure Line (Y : Natural; Label : Wide_Wide_String; Text : String) is
+      begin
+         D.Insert (NewStaticText (3, Y, Label));
+         D.Insert (NewStaticText (15, Y, To_Wide_Wide_String (Text)));
+      end Line;
+   begin
+      D.Insert
+        (NewStaticText (3, 2, "Text mode object library in Ada."));
+      Line (4, "Build:", To_String (Build));
+      Line (5, "Program:", Ada.Command_Line.Command_Name);
+      Line (6, "Folder:", Ada.Directories.Current_Directory);
+      Line (7, "Terminal:",
+            Terminal_Name & " ("
+            & Ada.Environment_Variables.Value ("TERM", "no TERM") & ")");
+      D.Insert (NewButton (29, 10, "~O~K", cmOK, IsDefault => True));
       declare
-         ClosedWith : constant Natural := ExecView (Application, D);
+         ClosedWith : constant Natural := Application.ExecView (D);
          pragma Unreferenced (ClosedWith);
       begin
          null;
@@ -74,35 +111,35 @@ procedure Demo is
                     else To_Wide_Wide_String (Chosen));
          end ChosenSystems;
       begin
-         Insert (D.all, NewStaticText (3, 2, "Name:"));
-         Insert (D.all, Name);
-         Insert (D.all, NewStaticText (3, 4, "Password:"));
-         Insert (D.all, Password);
-         Insert (D.all, NewStaticText (3, 6, "Services"));
-         Insert (D.all, ServiceBoxes);
-         Insert (D.all, NewStaticText (3, 10, "Network"));
-         Insert (D.all, NetworkRadios);
-         Insert (D.all, NewStaticText (28, 6, "Systems"));
-         Insert (D.all, SystemList);
-         Insert (D.all, NewButton (15, 15, "~O~K", cmOK, IsDefault => True));
-         Insert (D.all, NewButton (31, 15, "~C~ancel", cmCancel));
+         D.Insert (NewStaticText (3, 2, "Name:"));
+         D.Insert (Name);
+         D.Insert (NewStaticText (3, 4, "Password:"));
+         D.Insert (Password);
+         D.Insert (NewStaticText (3, 6, "Services"));
+         D.Insert (ServiceBoxes);
+         D.Insert (NewStaticText (3, 10, "Network"));
+         D.Insert (NetworkRadios);
+         D.Insert (NewStaticText (28, 6, "Systems"));
+         D.Insert (SystemList);
+         D.Insert (NewButton (15, 15, "~O~K", cmOK, IsDefault => True));
+         D.Insert (NewButton (31, 15, "~C~ancel", cmCancel));
 
-         if ExecView (Application, D) = cmOK then
+         if Application.ExecView (D) = cmOK then
             declare
                W : constant PWindow := NewWindow (4, 3, 60, 8, "Result");
             begin
-               Insert (W.all, NewStaticText
-                         (2, 2, "Name: " & GetData (Name.all)));
-               Insert (W.all, NewStaticText
-                         (2, 3, "Systems: " & ChosenSystems));
-               Insert (W.all, NewStaticText
-                         (2, 4, "SSH: " &
-                            (if ServiceBoxes.Mark (1) then "yes" else "no")));
-               Insert (W.all, NewStaticText
-                         (2, 5, "Network: " &
-                            (if Selected (NetworkRadios.all) = 1 then "DHCP"
-                             else "static")));
-               Insert (Application, W);
+               W.Insert (NewStaticText
+                           (2, 2, "Name: " & Name.GetData));
+               W.Insert (NewStaticText
+                           (2, 3, "Systems: " & ChosenSystems));
+               W.Insert (NewStaticText
+                           (2, 4, "SSH: " &
+                              (if ServiceBoxes.Mark (1) then "yes" else "no")));
+               W.Insert (NewStaticText
+                           (2, 5, "Network: " &
+                              (if NetworkRadios.Selected = 1 then "DHCP"
+                               else "static")));
+               Application.Insert (W);
             end;
          end if;
       end;
@@ -129,20 +166,20 @@ procedure Demo is
       AddFamily ("BSD", "NetBSD", "FreeBSD", "OpenBSD");
       AddFamily ("Linux", "AlmaLinux", "Debian", "Ubuntu");
       AddFamily ("illumos", "OmniOS", "OpenIndiana");
-      AddRoot (Tree.all, Root);
+      Tree.AddRoot (Root);
 
-      Insert (D.all, Tree);
-      Insert (D.all, NewButton (12, 11, "~O~K", cmOK, IsDefault => True));
-      Insert (D.all, NewButton (27, 11, "~C~ancel", cmCancel));
+      D.Insert (Tree);
+      D.Insert (NewButton (12, 11, "~O~K", cmOK, IsDefault => True));
+      D.Insert (NewButton (27, 11, "~C~ancel", cmCancel));
 
-      if ExecView (Application, D) = cmOK then
+      if Application.ExecView (D) = cmOK then
          declare
             W : constant PWindow := NewWindow (6, 4, 40, 6, "Result");
          begin
             --  read the tree before the dialog is disposed
-            Insert (W.all, NewStaticText
-                      (2, 2, "Chosen: " & GetText (FocusedNode (Tree.all))));
-            Insert (Application, W);
+            W.Insert (NewStaticText
+                        (2, 2, "Chosen: " & GetText (Tree.FocusedNode)));
+            Application.Insert (W);
          end;
       end if;
       Dispose (D);
@@ -152,9 +189,93 @@ procedure Demo is
                          Name        : Wide_Wide_String) is
       W : constant PWindow := NewWindow (6, 4, 40, 6, "Result");
    begin
-      Insert (W.all, NewStaticText (2, 2, "Chosen: " & Name));
-      Insert (Application, W);
+      W.Insert (NewStaticText (2, 2, "Chosen: " & Name));
+      Application.Insert (W);
    end ShowChoice;
+
+   --  A long job in a task of its own: the log window can be resized while the
+   --  job runs, and after it.  The dialog only shows how far the job is.
+   procedure Job (Application : in out TApplication'Class) is
+      Steps : constant := 60;
+
+      Log : constant PWindow := NewWindow (8, 9, 60, 12, "Log");
+      Output : constant PTerminal := NewTerminal (1, 1, 58, 10);
+      D : PDialog := NewDialog (19, 1, 40, 8, "Working");
+      Bar : constant PProgressBar := NewProgressBar (3, 2, 34, Total => Steps);
+
+      protected Cancel is
+         procedure Set;
+         function Requested return Boolean;
+      private
+         Flag : Boolean := False;
+      end Cancel;
+
+      protected body Cancel is
+         procedure Set is
+         begin
+            Flag := True;
+         end Set;
+
+         function Requested return Boolean is
+         begin
+            return Flag;
+         end Requested;
+      end Cancel;
+   begin
+      Output.SetGrowMode
+        ((gfGrowHiX | gfGrowHiY => True, others => False));
+      Log.Insert (Output);
+      Application.Insert (Log);
+      D.Insert (Bar);
+      D.Insert (NewButton (15, 5, "~C~ancel", cmCancel));
+
+      declare
+         task Worker;
+
+         task body Worker is
+         begin
+            for I in 1 .. Steps loop
+               exit when Cancel.Requested;
+               delay 0.1;
+               Output.WriteLine ("Step" & Integer'Wide_Wide_Image (I));
+               Bar.SetProgress (I);
+            end loop;
+            if not Cancel.Requested then
+               Output.WriteLine ("Done.");
+               Application.PostCommand (cmOK);
+            end if;
+         end Worker;
+      begin
+         if Application.ExecView (D) /= cmOK then
+            Cancel.Set;
+         end if;
+      end;   --  waits for the worker, so it never outlives the bar
+      Dispose (D);
+   end Job;
+
+   --  InputBox asks for a name and MessageBox confirms it.
+   procedure Rename (Application : in out TApplication'Class) is
+      Name : Unbounded_Wide_Wide_String :=
+        To_Unbounded_Wide_Wide_String ("machine1");
+      Answer : Natural;
+   begin
+      if InputBox (Application, "Rename", "New name:", Name, Limit => 32)
+        /= cmOK
+      then
+         return;
+      end if;
+      Answer := MessageBox
+        (Application,
+         "Rename the machine to """ & To_Wide_Wide_String (Name) & """?",
+         mfConfirmation or mfYesNoCancel);
+      if Answer /= cmCancel then
+         Answer := MessageBox
+           (Application,
+            (if Answer = cmYes then "The machine was renamed."
+             else "Nothing was changed."),
+            mfInformation or mfOKButton);
+      end if;
+   end Rename;
 
    procedure HandleCommand (Application : in out TApplication'Class;
                             Command     : Natural) is
@@ -163,6 +284,8 @@ procedure Demo is
          when cmNewMachine => NewMachine (Application);
          when cmAbout      => About (Application);
          when cmTree       => SystemTree (Application);
+         when cmJob        => Job (Application);
+         when cmRename     => Rename (Application);
          when cmNetBSD     => ShowChoice (Application, "NetBSD");
          when cmFreeBSD    => ShowChoice (Application, "FreeBSD");
          when cmAlmaLinux  => ShowChoice (Application, "AlmaLinux");
@@ -175,6 +298,8 @@ begin
    Application.MenuBar.NewSubMenu ("~F~ile");
    Application.MenuBar.NewItem ("~N~ew machine      F2", cmNewMachine);
    Application.MenuBar.NewItem ("~T~ree             F3", cmTree);
+   Application.MenuBar.NewItem ("~J~ob              F4", cmJob);
+   Application.MenuBar.NewItem ("~R~ename...", cmRename);
    Application.MenuBar.BeginSubMenu ("~S~ystems");
    Application.MenuBar.NewItem ("~N~etBSD", cmNetBSD);
    Application.MenuBar.NewItem ("~F~reeBSD", cmFreeBSD);
@@ -186,15 +311,21 @@ begin
    Application.MenuBar.EndSubMenu;
    Application.MenuBar.NewSeparator;
    Application.MenuBar.NewItem ("E~x~it          Alt-X", cmQuit);
+   Application.MenuBar.NewSubMenu ("~W~indow");
+   Application.MenuBar.NewItem ("~Z~oom         F5", cmZoom);
+   Application.MenuBar.NewItem ("~S~ize/move    F8", cmResize);
+   Application.MenuBar.NewItem ("~C~lose", cmClose);
    Application.MenuBar.NewSubMenu ("~H~elp");
    Application.MenuBar.NewItem ("~A~bout", cmAbout);
 
    Application.StatusLine.NewStatusKey ("~F2~ New", cmNewMachine,
                                         KeyCode => kbF2);
    Application.StatusLine.NewStatusKey ("~F3~ Tree", cmTree, KeyCode => kbF3);
+   Application.StatusLine.NewStatusKey ("~F4~ Job", cmJob, KeyCode => kbF4);
    Application.StatusLine.NewStatusKey ("~F10~ Menu", 0);
    Application.StatusLine.NewStatusKey ("~Alt-X~ Exit", cmQuit,
                                         Alt => True, CharCode => 'x');
+   Application.StatusLine.NewStatusKey ("Build " & Build, 0);
 
    Application.Run (HandleCommand'Access);
 end Demo;

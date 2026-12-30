@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress_Bars - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<h1>Package Progress_Bars</h1>
+<p>TProgressBar: how much of a job is done.  Not part of Turbo Vision.</p><p>SetProgress is callable from any task; the screen follows while App.Run or a dialog waits for events, so a long job runs in a task of its own and never stops the interface.</p>
+<p class="meta">Source: <code>src/progress_bars.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="progress_bars.html#TProgressBar">TProgressBar</a></code></td><td>A bar filled in proportion to the work done, with the percentage in the middle.</td></tr>
+<tr><td><code><a href="progress_bars.html#PProgressBar">PProgressBar</a></code></td><td>Reference to a progress bar.</td></tr>
+<tr><td><code><a href="progress_bars.html#NewProgressBar">NewProgressBar</a></code></td><td>Creates an empty bar of Width cells; Total is the value that fills it.</td></tr>
+<tr><td><code><a href="progress_bars.html#SetProgress">SetProgress</a></code></td><td>Sets how much is done, up to Total.</td></tr>
+<tr><td><code><a href="progress_bars.html#GetProgress">GetProgress</a></code></td><td>The value last set.</td></tr>
+</table>
+<h2>Simple types and instances</h2>
+<section class="item" id="PProgressBar">
+<h4>PProgressBar</h4>
+<pre>type <a href="progress_bars.html#PProgressBar">PProgressBar</a> is access all <a href="progress_bars.html#TProgressBar">TProgressBar</a>'Class;</pre>
+<p>Reference to a progress bar.</p>
+</section>
+<article id="TProgressBar">
+<h2>TProgressBar</h2>
+<p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TProgressBar</b></p>
+<p>A bar filled in proportion to the work done, with the percentage in the middle.  It does not take the focus.</p>
+<pre>type <a href="progress_bars.html#TProgressBar">TProgressBar</a> is new <a href="views.html#TView">TView</a> with null record;</pre>
+<h3>Constructors</h3>
+<section class="item" id="NewProgressBar">
+<h4>NewProgressBar</h4>
+<pre>function NewProgressBar (X, Y : Integer; Width : Positive;
+                         Total : Positive := 100) return <a href="progress_bars.html#PProgressBar">PProgressBar</a>;</pre>
+<p>Creates an empty bar of Width cells; Total is the value that fills it.</p>
+</section>
+<h3>Subprograms</h3>
+<section class="item" id="SetProgress">
+<h4>SetProgress</h4>
+<pre>procedure SetProgress (B : in out <a href="progress_bars.html#TProgressBar">TProgressBar</a>'Class; Value : Natural);</pre>
+<p>Sets how much is done, up to Total.  Updating a disposed bar does nothing, but stop the task when its dialog closes: a bar created later may take the same place in memory and would then receive the old values.</p>
+</section>
+<section class="item" id="GetProgress">
+<h4>GetProgress</h4>
+<pre>function GetProgress (B : <a href="progress_bars.html#TProgressBar">TProgressBar</a>'Class) return Natural;</pre>
+<p>The value last set.</p>
+</section>
+<section class="item" id="Draw">
+<h4>Draw</h4>
+<pre>overriding procedure Draw (B : in out <a href="progress_bars.html#TProgressBar">TProgressBar</a>; P : <a href="views.html#TPainter">TPainter</a>);</pre>
+<p>Draws the bar.</p>
+<p class="meta">Overrides <a href="views.html#Draw">Draw</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<section class="item" id="Done">
+<h4>Done</h4>
+<pre>overriding procedure Done (B : in out <a href="progress_bars.html#TProgressBar">TProgressBar</a>);</pre>
+<p>Releases the value.</p>
+<p class="meta">Overrides <a href="views.html#Done">Done</a> of <a href="views.html#TView">TView</a>.</p>
+</section>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#HandleEvent">HandleEvent</a>, <a href="views.html#Selectable">Selectable</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+</article>
+</main></body></html>

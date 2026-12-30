@@ -15,20 +15,20 @@ procedure Input_Line is
       Name : constant PInputLine := NewInputLine (10, 2, 28, MaxLen => 40);
    begin
       if Command = cmAsk then
-         SetData (Name.all, "world");
-         Insert (D.all, NewStaticText (3, 2, "Name:"));
-         Insert (D.all, Name);
-         Insert (D.all, NewButton (10, 6, "~O~K", cmOK, IsDefault => True));
-         Insert (D.all, NewButton (24, 6, "~C~ancel", cmCancel));
+         Name.SetData ("world");
+         D.Insert (NewStaticText (3, 2, "Name:"));
+         D.Insert (Name);
+         D.Insert (NewButton (10, 6, "~O~K", cmOK, IsDefault => True));
+         D.Insert (NewButton (24, 6, "~C~ancel", cmCancel));
 
-         if ExecView (Application, D) = cmOK then
+         if Application.ExecView (D) = cmOK then
             declare
                W : constant PWindow := NewWindow (20, 6, 40, 6, "Result");
             begin
                --  read the controls before disposing the dialog
-               Insert (W.all, NewStaticText
-                         (3, 2, "Hello, " & GetData (Name.all) & "!"));
-               Insert (Application, W);
+               W.Insert (NewStaticText
+                           (3, 2, "Hello, " & Name.GetData & "!"));
+               Application.Insert (W);
             end;
          end if;
       end if;

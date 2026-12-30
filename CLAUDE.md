@@ -6,6 +6,8 @@ A text mode UI library in Ada, written from scratch on the Turbo Vision model.
 Everything in the repository is in English: code, comments, on-screen text and docs.
 Names follow the original Turbo Vision API; where there is no original equivalent, use a
 descriptive English name.
+Call the operations of objects as `Object.Method (...)`, never `Method (Object, ...)`,
+and keep object fields private, with methods to read and change them.
 
 `CONTEXT.md` keeps the goal, decisions and next step between sessions; read it before
 proposing features and update it when the state changes. `README.md` lists the keys, where
@@ -39,15 +41,18 @@ Layers, bottom up:
   The library is text mode only; there is no graphical mode planned.
 - `screen.c` works around NetBSD curses and wscons: it reads the keyboard itself (curses
   holds a lone Esc), keeps bright and normal text in different color pairs and draws the
-  console pointer by swapping colors (turning bold or reverse off loses the colors), and on
+  console pointer by swapping colors (turning bold or reverse off loses the colors), leaves
+  the mark of the hidden console cursor in the bottom right corner, and on
   the console uses Latin-1 and VT100 lines, `/dev/wsmouse` and keyboard map changes.
 - `Views`: `TView`, `TGroup`, `TWindow`, clipped drawing (`TPainter`) and event routing.
-- `Dialogs` (`TDialog` and its controls), `Outline` (`TOutline`, a tree of `TNode`), `Terminals` and
-  `Menus`.
+- `Dialogs` (`TDialog` and its controls), `Outline` (`TOutline`, a tree of `TNode`), `Terminals`,
+  `Progress_Bars`, `Msg_Box` (`MessageBox`, `InputBox`) and `Menus`.
 - `App`: `TDeskTop` and `TApplication`, the interface loop (redraw everything, read one event,
   dispatch) and modal dialogs.
 
-`demo/demo.adb` is the usage example and the project's main program.
+`demo/demo.adb` is the usage example and the project's main program.  Its status line shows
+`Build N`: raise `Build` whenever a demo is handed to the user to test, and tell them the
+number.
 
 ### Events
 
@@ -63,7 +68,7 @@ Layers, bottom up:
   lists share `DrawScrollBar`, `ScrollBarTarget` and `WheelScroll` from `Views`.
 - Outside modal dialogs, the order is menu bar, status line, desktop.
 - With a modal dialog, menu and status get nothing, and `ExecView` only returns with
-  `cmOK`, `cmCancel` or `cmClose`; any other command is dropped.
+  `cmOK`, `cmCancel`, `cmClose`, `cmYes` or `cmNo`; any other command is dropped.
 
 ### Tasks
 

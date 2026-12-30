@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drivers - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Drivers</h1>
 <p>Contract between the objects and the backend.  Coordinates are in cells, starting at 0.</p><p>Programs normally use only the types declared here; the subprograms are called by App.</p>
 <p class="meta">Source: <code>src/drivers.ads</code></p>
@@ -12,11 +12,12 @@
 <tr><td><code><a href="drivers.html#TEventKind">TEventKind</a></code></td><td>Kind of an event.</td></tr>
 <tr><td><code><a href="drivers.html#TKey">TKey</a></code></td><td>Key of an evKeyDown event.</td></tr>
 <tr><td><code><a href="drivers.html#TEvent">TEvent</a></code></td><td>An input event or a command.</td></tr>
-<tr><td><code><a href="drivers.html#InitVideo">InitVideo</a></code></td><td>Takes over the terminal: alternate screen, no cursor and mouse reports.</td></tr>
+<tr><td><code><a href="drivers.html#InitVideo">InitVideo</a></code></td><td>Takes over the terminal: alternate screen, hidden cursor and mouse reports.</td></tr>
 <tr><td><code><a href="drivers.html#DoneVideo">DoneVideo</a></code></td><td>Gives the terminal back as it was.</td></tr>
 <tr><td><code><a href="drivers.html#ScreenWidth">ScreenWidth</a></code></td><td>Number of columns of the screen.</td></tr>
 <tr><td><code><a href="drivers.html#ScreenHeight">ScreenHeight</a></code></td><td>Number of rows of the screen.</td></tr>
 <tr><td><code><a href="drivers.html#PutChar">PutChar</a></code></td><td>Puts one character in the screen buffer.</td></tr>
+<tr><td><code><a href="drivers.html#SetCursor">SetCursor</a></code></td><td>Puts the text cursor at X, Y for the next UpdateScreen; without a call it stays hidden.</td></tr>
 <tr><td><code><a href="drivers.html#UpdateScreen">UpdateScreen</a></code></td><td>Sends to the terminal the cells that changed since the last call.</td></tr>
 <tr><td><code><a href="drivers.html#GetEvent">GetEvent</a></code></td><td>Waits for the next event.</td></tr>
 <tr><td><code><a href="drivers.html#Wake">Wake</a></code></td><td>Callable from any task: makes GetEvent return now.</td></tr>
@@ -78,7 +79,7 @@ end record;</pre>
 <section class="item" id="InitVideo">
 <h4>InitVideo</h4>
 <pre>procedure InitVideo;</pre>
-<p>Takes over the terminal: alternate screen, no cursor and mouse reports. Raises Program_Error if input and output are not a terminal.</p>
+<p>Takes over the terminal: alternate screen, hidden cursor and mouse reports. Raises Program_Error if input and output are not a terminal.</p>
 </section>
 <section class="item" id="DoneVideo">
 <h4>DoneVideo</h4>
@@ -100,6 +101,11 @@ end record;</pre>
 <pre>procedure PutChar (X, Y : Integer; Ch : Wide_Wide_Character;
                    Fg, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
 <p>Puts one character in the screen buffer.  Positions outside the screen are ignored and control characters become '?'.</p>
+</section>
+<section class="item" id="SetCursor">
+<h4>SetCursor</h4>
+<pre>procedure SetCursor (X, Y : Integer);</pre>
+<p>Puts the text cursor at X, Y for the next UpdateScreen; without a call it stays hidden.  A later PutChar at the same place hides it.</p>
 </section>
 <section class="item" id="UpdateScreen">
 <h4>UpdateScreen</h4>

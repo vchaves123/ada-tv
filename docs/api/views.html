@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Views - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package Views</h1>
 <p>Base of the visual objects: TView, TGroup and TWindow.</p><p>Every object on screen is a TView.  A TGroup is a view that owns other views, and a TWindow is a framed group.</p>
 <p class="meta">Source: <code>src/views.ads</code></p>
@@ -12,10 +12,15 @@
 <tr><td><code><a href="views.html#cmOK">cmOK</a></code></td><td>Accepts a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmCancel">cmCancel</a></code></td><td>Cancels a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmClose">cmClose</a></code></td><td>Closes a window.</td></tr>
+<tr><td><code><a href="views.html#cmZoom">cmZoom</a></code></td><td>Makes the current window fill the desktop, or restores it.</td></tr>
+<tr><td><code><a href="views.html#cmResize">cmResize</a></code></td><td>Starts moving and resizing the current window with the keyboard.</td></tr>
+<tr><td><code><a href="views.html#cmYes">cmYes</a></code></td><td>Answers Yes in a modal dialog.</td></tr>
+<tr><td><code><a href="views.html#cmNo">cmNo</a></code></td><td>Answers No in a modal dialog.</td></tr>
 <tr><td><code><a href="views.html#cmUser">cmUser</a></code></td><td>First command free for applications.</td></tr>
 <tr><td><code><a href="views.html#TPainter">TPainter</a></code></td><td>Where to draw: view origin on screen, clipping and whether it has focus.</td></tr>
 <tr><td><code><a href="views.html#ScreenPainter">ScreenPainter</a></code></td><td>Painter covering the whole screen.</td></tr>
 <tr><td><code><a href="views.html#WriteStr">WriteStr</a></code></td><td>Writes Str at X, Y of the view, clipped to the painter.</td></tr>
+<tr><td><code><a href="views.html#PlaceCursor">PlaceCursor</a></code></td><td>Shows the text cursor at X, Y of the view, if the painter covers it.</td></tr>
 <tr><td><code><a href="views.html#FillRect">FillRect</a></code></td><td>Fills a rectangle with the character Ch.</td></tr>
 <tr><td><code><a href="views.html#WriteCStr">WriteCStr</a></code></td><td>Writes &quot;E~x~it&quot;: the part between ~ uses the highlight color.</td></tr>
 <tr><td><code><a href="views.html#CStrLen">CStrLen</a></code></td><td>Width on screen of a string with ~ marks; the marks do not count.</td></tr>
@@ -23,22 +28,44 @@
 <tr><td><code><a href="views.html#DrawScrollBar">DrawScrollBar</a></code></td><td>Vertical scroll bar of lists, in column X.</td></tr>
 <tr><td><code><a href="views.html#ScrollBarTarget">ScrollBarTarget</a></code></td><td>New position for a click or drag on row Y of the bar.</td></tr>
 <tr><td><code><a href="views.html#WheelScroll">WheelScroll</a></code></td><td>Scrolls Top by one wheel notch, keeping Position visible.</td></tr>
+<tr><td><code><a href="views.html#TGrowFlag">TGrowFlag</a></code></td><td>How a view follows a change of size of its window, as in Turbo Vision: its left, top, right (gfGrowHiX) or bottom (gfGrowHiY) side moves along.</td></tr>
+<tr><td><code><a href="views.html#TGrowMode">TGrowMode</a></code></td><td>The grow flags of one view.</td></tr>
 <tr><td><code><a href="views.html#TView">TView</a></code></td><td>Base of every visual object: a rectangle that draws itself and receives events.</td></tr>
 <tr><td><code><a href="views.html#PView">PView</a></code></td><td>Reference to a view of any kind.</td></tr>
+<tr><td><code><a href="views.html#X">X</a></code></td><td>Column of the left side, relative to the owner.</td></tr>
+<tr><td><code><a href="views.html#Y">Y</a></code></td><td>Row of the top, relative to the owner.</td></tr>
+<tr><td><code><a href="views.html#Width">Width</a></code></td><td>Columns taken by the view.</td></tr>
+<tr><td><code><a href="views.html#Height">Height</a></code></td><td>Rows taken by the view.</td></tr>
+<tr><td><code><a href="views.html#GrowMode">GrowMode</a></code></td><td>How the view follows a change of size of its window.</td></tr>
+<tr><td><code><a href="views.html#SetGrowMode">SetGrowMode</a></code></td><td>Sets how the view follows its window.</td></tr>
+<tr><td><code><a href="views.html#SetBounds">SetBounds</a></code></td><td>Places and sizes the view; the children of a group stay as they are (see Locate for windows).</td></tr>
+<tr><td><code><a href="views.html#MoveTo">MoveTo</a></code></td><td>Moves the view.</td></tr>
 <tr><td><code><a href="views.html#Draw">Draw</a></code></td><td>Draws the view.</td></tr>
 <tr><td><code><a href="views.html#HandleEvent">HandleEvent</a></code></td><td>Handles an event.</td></tr>
 <tr><td><code><a href="views.html#Selectable">Selectable</a></code></td><td>True if the view can receive the focus.</td></tr>
 <tr><td><code><a href="views.html#Done">Done</a></code></td><td>Releases what the view owns.</td></tr>
 <tr><td><code><a href="views.html#Contains">Contains</a></code></td><td>True if the point, in the owner's coordinates, is inside the view.</td></tr>
 <tr><td><code><a href="views.html#Dispose">Dispose</a></code></td><td>Calls Done, frees the view and sets V to null.</td></tr>
-<tr><td><code><a href="views.html#ViewVectors">ViewVectors</a></code></td><td>List of views.</td></tr>
 <tr><td><code><a href="views.html#TGroup">TGroup</a></code></td><td>A view that contains other views and routes events to them.</td></tr>
 <tr><td><code><a href="views.html#Insert">Insert</a></code></td><td>Adds a child on top.</td></tr>
 <tr><td><code><a href="views.html#Delete">Delete</a></code></td><td>Removes a child without destroying it.</td></tr>
 <tr><td><code><a href="views.html#SelectNext">SelectNext</a></code></td><td>Moves the focus to the next selectable child (Step = 1) or to the previous one (Step = -1).</td></tr>
+<tr><td><code><a href="views.html#ChildCount">ChildCount</a></code></td><td>Number of children.</td></tr>
+<tr><td><code><a href="views.html#Child">Child</a></code></td><td>Child from 1, at the bottom, to ChildCount, on top.</td></tr>
+<tr><td><code><a href="views.html#Current">Current</a></code></td><td>The focused child, or null.</td></tr>
+<tr><td><code><a href="views.html#SetCurrent">SetCurrent</a></code></td><td>Gives the focus to a child.</td></tr>
+<tr><td><code><a href="views.html#MakeFirst">MakeFirst</a></code></td><td>Puts a child on top of the others and gives it the focus.</td></tr>
 <tr><td><code><a href="views.html#DrawChild">DrawChild</a></code></td><td>Draws one child, clipped to the group.</td></tr>
-<tr><td><code><a href="views.html#TWindow">TWindow</a></code></td><td>A group with a frame, a title and a close box.</td></tr>
+<tr><td><code><a href="views.html#TWindowFlag">TWindowFlag</a></code></td><td>What the user may do to a window, as in Turbo Vision: drag it by the title row (wfMove), resize it by the bottom right corner (wfGrow), close it (wfClose) and make it fill the desktop (wfZoom).</td></tr>
+<tr><td><code><a href="views.html#TWindowFlags">TWindowFlags</a></code></td><td>The flags of one window.</td></tr>
+<tr><td><code><a href="views.html#TWindow">TWindow</a></code></td><td>A group with a frame and a title.</td></tr>
 <tr><td><code><a href="views.html#PWindow">PWindow</a></code></td><td>Reference to a window.</td></tr>
+<tr><td><code><a href="views.html#SetFlags">SetFlags</a></code></td><td>Sets what the user may do to the window.</td></tr>
+<tr><td><code><a href="views.html#HasFlag">HasFlag</a></code></td><td>True if the user may do that to the window.</td></tr>
+<tr><td><code><a href="views.html#Locate">Locate</a></code></td><td>Moves and resizes the window; the children with a GrowMode follow.</td></tr>
+<tr><td><code><a href="views.html#Zoom">Zoom</a></code></td><td>Fills a desktop of that size, or goes back.</td></tr>
+<tr><td><code><a href="views.html#StartResize">StartResize</a></code></td><td>Starts moving and resizing with the keyboard, within that desktop size: arrows change, Tab swaps move and size, Enter keeps and Esc undoes.</td></tr>
+<tr><td><code><a href="views.html#EndResize">EndResize</a></code></td><td>Ends it, keeping the new bounds or not.</td></tr>
 <tr><td><code><a href="views.html#SetTitle">SetTitle</a></code></td><td>Replaces the title.</td></tr>
 <tr><td><code><a href="views.html#GetTitle">GetTitle</a></code></td><td>Text on the top frame.</td></tr>
 <tr><td><code><a href="views.html#NewWindow">NewWindow</a></code></td><td>Creates a window at X, Y of the desktop.</td></tr>
@@ -64,21 +91,56 @@
 <pre>cmClose  : constant := 4;</pre>
 <p>Closes a window.  Sent by its close box.</p>
 </section>
+<section class="item" id="cmZoom">
+<h4>cmZoom</h4>
+<pre>cmZoom   : constant := 5;</pre>
+<p>Makes the current window fill the desktop, or restores it.  F5.</p>
+</section>
+<section class="item" id="cmResize">
+<h4>cmResize</h4>
+<pre>cmResize : constant := 6;</pre>
+<p>Starts moving and resizing the current window with the keyboard.  F8.</p>
+</section>
+<section class="item" id="cmYes">
+<h4>cmYes</h4>
+<pre>cmYes    : constant := 7;</pre>
+<p>Answers Yes in a modal dialog.</p>
+</section>
+<section class="item" id="cmNo">
+<h4>cmNo</h4>
+<pre>cmNo     : constant := 8;</pre>
+<p>Answers No in a modal dialog.</p>
+</section>
 <section class="item" id="cmUser">
 <h4>cmUser</h4>
 <pre>cmUser   : constant := 100;</pre>
 <p>First command free for applications.</p>
 </section>
 <h2>Simple types and instances</h2>
+<section class="item" id="TGrowFlag">
+<h4>TGrowFlag</h4>
+<pre>type <a href="views.html#TGrowFlag">TGrowFlag</a> is (gfGrowLoX, gfGrowLoY, gfGrowHiX, gfGrowHiY);</pre>
+<p>How a view follows a change of size of its window, as in Turbo Vision: its left, top, right (gfGrowHiX) or bottom (gfGrowHiY) side moves along.</p>
+</section>
+<section class="item" id="TGrowMode">
+<h4>TGrowMode</h4>
+<pre>type <a href="views.html#TGrowMode">TGrowMode</a> is array (<a href="views.html#TGrowFlag">TGrowFlag</a>) of Boolean;</pre>
+<p>The grow flags of one view.</p>
+</section>
 <section class="item" id="PView">
 <h4>PView</h4>
 <pre>type <a href="views.html#PView">PView</a> is access all <a href="views.html#TView">TView</a>'Class;</pre>
 <p>Reference to a view of any kind.</p>
 </section>
-<section class="item" id="ViewVectors">
-<h4>ViewVectors</h4>
-<pre>package ViewVectors is new Ada.Containers.Vectors (Positive, <a href="views.html#PView">PView</a>);</pre>
-<p>List of views.</p>
+<section class="item" id="TWindowFlag">
+<h4>TWindowFlag</h4>
+<pre>type <a href="views.html#TWindowFlag">TWindowFlag</a> is (wfMove, wfGrow, wfClose, wfZoom);</pre>
+<p>What the user may do to a window, as in Turbo Vision: drag it by the title row (wfMove), resize it by the bottom right corner (wfGrow), close it (wfClose) and make it fill the desktop (wfZoom).</p>
+</section>
+<section class="item" id="TWindowFlags">
+<h4>TWindowFlags</h4>
+<pre>type <a href="views.html#TWindowFlags">TWindowFlags</a> is array (<a href="views.html#TWindowFlag">TWindowFlag</a>) of Boolean;</pre>
+<p>The flags of one window.</p>
 </section>
 <section class="item" id="PWindow">
 <h4>PWindow</h4>
@@ -105,6 +167,11 @@ end record;</pre>
                     Fg, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
 <p>Writes Str at X, Y of the view, clipped to the painter.</p>
 </section>
+<section class="item" id="PlaceCursor">
+<h4>PlaceCursor</h4>
+<pre>procedure PlaceCursor (P : <a href="views.html#TPainter">TPainter</a>; X, Y : Integer);</pre>
+<p>Shows the text cursor at X, Y of the view, if the painter covers it. Draw it after the cell: whatever is drawn there later hides it.</p>
+</section>
 <section class="item" id="FillRect">
 <h4>FillRect</h4>
 <pre>procedure FillRect (P : <a href="views.html#TPainter">TPainter</a>; X, Y, Width, Height : Integer;
@@ -125,17 +192,51 @@ end record;</pre>
 </article>
 <article id="TView">
 <h2>TView</h2>
-<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="terminals.html#TTerminal">TTerminal</a>, <a href="views.html#TGroup">TGroup</a></p>
+<p class="meta">Direct subclasses: <a href="dialogs.html#TStaticText">TStaticText</a>, <a href="dialogs.html#TButton">TButton</a>, <a href="dialogs.html#TInputLine">TInputLine</a>, <a href="dialogs.html#TCluster">TCluster</a>, <a href="dialogs.html#TListBox">TListBox</a>, <a href="menus.html#TMenuBar">TMenuBar</a>, <a href="menus.html#TStatusLine">TStatusLine</a>, <a href="outline.html#TOutline">TOutline</a>, <a href="progress_bars.html#TProgressBar">TProgressBar</a>, <a href="terminals.html#TTerminal">TTerminal</a>, <a href="views.html#TGroup">TGroup</a></p>
 <p>Base of every visual object: a rectangle that draws itself and receives events.</p>
-<pre>type <a href="views.html#TView">TView</a> is tagged record
-   X, Y          : Integer := 0;     <span class="c">--  relative to the owner</span>
-   Width, Height : Natural := 0;     <span class="c">--  size in cells</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>X, Y</code></td><td><code>Integer := 0</code></td><td>relative to the owner</td></tr>
-<tr><td><code>Width, Height</code></td><td><code>Natural := 0</code></td><td>size in cells</td></tr>
-</table>
+<pre>type <a href="views.html#TView">TView</a> is tagged private;</pre>
 <h3>Subprograms</h3>
+<section class="item" id="X">
+<h4>X</h4>
+<pre>function X (V : <a href="views.html#TView">TView</a>'Class) return Integer;</pre>
+<p>Column of the left side, relative to the owner.</p>
+</section>
+<section class="item" id="Y">
+<h4>Y</h4>
+<pre>function Y (V : <a href="views.html#TView">TView</a>'Class) return Integer;</pre>
+<p>Row of the top, relative to the owner.</p>
+</section>
+<section class="item" id="Width">
+<h4>Width</h4>
+<pre>function Width (V : <a href="views.html#TView">TView</a>'Class) return Natural;</pre>
+<p>Columns taken by the view.</p>
+</section>
+<section class="item" id="Height">
+<h4>Height</h4>
+<pre>function Height (V : <a href="views.html#TView">TView</a>'Class) return Natural;</pre>
+<p>Rows taken by the view.</p>
+</section>
+<section class="item" id="GrowMode">
+<h4>GrowMode</h4>
+<pre>function GrowMode (V : <a href="views.html#TView">TView</a>'Class) return <a href="views.html#TGrowMode">TGrowMode</a>;</pre>
+<p>How the view follows a change of size of its window.</p>
+</section>
+<section class="item" id="SetGrowMode">
+<h4>SetGrowMode</h4>
+<pre>procedure SetGrowMode (V : in out <a href="views.html#TView">TView</a>'Class; Mode : <a href="views.html#TGrowMode">TGrowMode</a>);</pre>
+<p>Sets how the view follows its window.  Locks by itself.</p>
+</section>
+<section class="item" id="SetBounds">
+<h4>SetBounds</h4>
+<pre>procedure SetBounds (V : in out <a href="views.html#TView">TView</a>'Class; X, Y : Integer;
+                     Width, Height : Natural);</pre>
+<p>Places and sizes the view; the children of a group stay as they are (see Locate for windows).  Locks by itself.</p>
+</section>
+<section class="item" id="MoveTo">
+<h4>MoveTo</h4>
+<pre>procedure MoveTo (V : in out <a href="views.html#TView">TView</a>'Class; X, Y : Integer);</pre>
+<p>Moves the view.  Locks by itself.</p>
+</section>
 <section class="item" id="Draw">
 <h4>Draw</h4>
 <pre>procedure Draw (V : in out <a href="views.html#TView">TView</a>; P : <a href="views.html#TPainter">TPainter</a>) is null;</pre>
@@ -172,16 +273,7 @@ end record;</pre>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <b>TGroup</b></p>
 <p class="meta">Direct subclasses: <a href="app.html#TDeskTop">TDeskTop</a>, <a href="views.html#TWindow">TWindow</a></p>
 <p>A view that contains other views and routes events to them.</p>
-<pre>type <a href="views.html#TGroup">TGroup</a> is new <a href="views.html#TView">TView</a> with record
-   Children : ViewVectors.Vector;    <span class="c">--  the last one is on top</span>
-   Current  : <a href="views.html#PView">PView</a>;                 <span class="c">--  focused child</span>
-   Capture  : <a href="views.html#PView">PView</a>;                 <span class="c">--  child receiving the drag</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>Children</code></td><td><code>ViewVectors.Vector</code></td><td>the last one is on top</td></tr>
-<tr><td><code>Current</code></td><td><code><a href="views.html#PView">PView</a></code></td><td>focused child</td></tr>
-<tr><td><code>Capture</code></td><td><code><a href="views.html#PView">PView</a></code></td><td>child receiving the drag</td></tr>
-</table>
+<pre>type <a href="views.html#TGroup">TGroup</a> is new <a href="views.html#TView">TView</a> with private;</pre>
 <h3>Subprograms</h3>
 <section class="item" id="Draw-2">
 <h4>Draw</h4>
@@ -222,30 +314,44 @@ end record;</pre>
 <pre>procedure SelectNext (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Step : Integer);</pre>
 <p>Moves the focus to the next selectable child (Step = 1) or to the previous one (Step = -1).</p>
 </section>
+<section class="item" id="ChildCount">
+<h4>ChildCount</h4>
+<pre>function ChildCount (G : <a href="views.html#TGroup">TGroup</a>'Class) return Natural;</pre>
+<p>Number of children.</p>
+</section>
+<section class="item" id="Child">
+<h4>Child</h4>
+<pre>function Child (G : <a href="views.html#TGroup">TGroup</a>'Class; Index : Positive) return <a href="views.html#PView">PView</a>;</pre>
+<p>Child from 1, at the bottom, to ChildCount, on top.</p>
+</section>
+<section class="item" id="Current">
+<h4>Current</h4>
+<pre>function Current (G : <a href="views.html#TGroup">TGroup</a>'Class) return <a href="views.html#PView">PView</a>;</pre>
+<p>The focused child, or null.</p>
+</section>
+<section class="item" id="SetCurrent">
+<h4>SetCurrent</h4>
+<pre>procedure SetCurrent (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Child : access <a href="views.html#TView">TView</a>'Class);</pre>
+<p>Gives the focus to a child.  Locks by itself.</p>
+</section>
+<section class="item" id="MakeFirst">
+<h4>MakeFirst</h4>
+<pre>procedure MakeFirst (G : in out <a href="views.html#TGroup">TGroup</a>'Class; Child : access <a href="views.html#TView">TView</a>'Class);</pre>
+<p>Puts a child on top of the others and gives it the focus.  Locks by itself.</p>
+</section>
 <section class="item" id="DrawChild">
 <h4>DrawChild</h4>
 <pre>procedure DrawChild (G : <a href="views.html#TGroup">TGroup</a>'Class; P : <a href="views.html#TPainter">TPainter</a>; Child : <a href="views.html#PView">PView</a>);</pre>
 <p>Draws one child, clipped to the group.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TWindow">
 <h2>TWindow</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <b>TWindow</b></p>
 <p class="meta">Direct subclasses: <a href="dialogs.html#TDialog">TDialog</a></p>
-<p>A group with a frame, a title and a close box.  It can be dragged by the title row.</p>
-<pre>type <a href="views.html#TWindow">TWindow</a> is new <a href="views.html#TGroup">TGroup</a> with record
-   Title    : Unbounded_Wide_Wide_String;  <span class="c">--  text on the top frame</span>
-   Dragging : Boolean := False;            <span class="c">--  being dragged</span>
-   Grab_X   : Integer := 0;                <span class="c">--  column where the drag started</span>
-   Grab_Y   : Integer := 0;                <span class="c">--  row where the drag started</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>Title</code></td><td><code>Unbounded_Wide_Wide_String</code></td><td>text on the top frame</td></tr>
-<tr><td><code>Dragging</code></td><td><code>Boolean := False</code></td><td>being dragged</td></tr>
-<tr><td><code>Grab_X</code></td><td><code>Integer := 0</code></td><td>column where the drag started</td></tr>
-<tr><td><code>Grab_Y</code></td><td><code>Integer := 0</code></td><td>row where the drag started</td></tr>
-</table>
+<p>A group with a frame and a title.  Its flags say what the user may do.</p>
+<pre>type <a href="views.html#TWindow">TWindow</a> is new <a href="views.html#TGroup">TGroup</a> with private;</pre>
 <h3>Constructors</h3>
 <section class="item" id="NewWindow">
 <h4>NewWindow</h4>
@@ -254,6 +360,36 @@ end record;</pre>
 <p>Creates a window at X, Y of the desktop.</p>
 </section>
 <h3>Subprograms</h3>
+<section class="item" id="SetFlags">
+<h4>SetFlags</h4>
+<pre>procedure SetFlags (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Flags : <a href="views.html#TWindowFlags">TWindowFlags</a>);</pre>
+<p>Sets what the user may do to the window.  Locks by itself.</p>
+</section>
+<section class="item" id="HasFlag">
+<h4>HasFlag</h4>
+<pre>function HasFlag (W : <a href="views.html#TWindow">TWindow</a>'Class; Flag : <a href="views.html#TWindowFlag">TWindowFlag</a>) return Boolean;</pre>
+<p>True if the user may do that to the window.</p>
+</section>
+<section class="item" id="Locate">
+<h4>Locate</h4>
+<pre>procedure Locate (W : in out <a href="views.html#TWindow">TWindow</a>'Class; X, Y, Width, Height : Integer);</pre>
+<p>Moves and resizes the window; the children with a GrowMode follow.  The size is kept large enough for the frame and for them.  Locks by itself.</p>
+</section>
+<section class="item" id="Zoom">
+<h4>Zoom</h4>
+<pre>procedure Zoom (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Width, Height : Natural);</pre>
+<p>Fills a desktop of that size, or goes back.  Locks by itself.</p>
+</section>
+<section class="item" id="StartResize">
+<h4>StartResize</h4>
+<pre>procedure StartResize (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Width, Height : Natural);</pre>
+<p>Starts moving and resizing with the keyboard, within that desktop size: arrows change, Tab swaps move and size, Enter keeps and Esc undoes.</p>
+</section>
+<section class="item" id="EndResize">
+<h4>EndResize</h4>
+<pre>procedure EndResize (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Keep : Boolean := True);</pre>
+<p>Ends it, keeping the new bounds or not.</p>
+</section>
 <section class="item" id="SetTitle">
 <h4>SetTitle</h4>
 <pre>procedure SetTitle (W : in out <a href="views.html#TWindow">TWindow</a>'Class; Title : Wide_Wide_String);</pre>
@@ -282,8 +418,8 @@ end record;</pre>
 <p>Always True: a window can have the focus even without controls.</p>
 <p class="meta">Overrides <a href="views.html#Selectable-2">Selectable</a> of <a href="views.html#TGroup">TGroup</a>.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#DrawChild">DrawChild</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <h2>Other subprograms</h2>
 <section class="item" id="ScreenPainter">

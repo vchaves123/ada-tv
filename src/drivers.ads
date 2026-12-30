@@ -41,7 +41,7 @@ package Drivers is
       Wheel    : Integer := 0;    --  evMouseWheel: -1 up, 1 down
    end record;
 
-   --  Takes over the terminal: alternate screen, no cursor and mouse reports.
+   --  Takes over the terminal: alternate screen, hidden cursor and mouse reports.
    --  Raises Program_Error if input and output are not a terminal.
    procedure InitVideo;
 
@@ -58,6 +58,10 @@ package Drivers is
    --  are ignored and control characters become '?'.
    procedure PutChar (X, Y : Integer; Ch : Wide_Wide_Character;
                       Fg, Bg : TColor);
+
+   --  Puts the text cursor at X, Y for the next UpdateScreen; without a call
+   --  it stays hidden.  A later PutChar at the same place hides it.
+   procedure SetCursor (X, Y : Integer);
 
    --  Sends to the terminal the cells that changed since the last call.
    procedure UpdateScreen;

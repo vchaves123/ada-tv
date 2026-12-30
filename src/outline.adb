@@ -64,9 +64,10 @@ package body Outline is
    function NewNode (Text : Wide_Wide_String; Expanded : Boolean := False)
      return PNode is
    begin
-      return new TNode'(Text => To_Unbounded_Wide_Wide_String (Text),
-                        Children => NodeVectors.Empty_Vector,
-                        Expanded => Expanded);
+      return N : constant PNode := new TNode do
+         N.Text := To_Unbounded_Wide_Wide_String (Text);
+         N.Expanded := Expanded;
+      end return;
    end NewNode;
 
    procedure AddChild (Parent, Child : not null PNode) is
@@ -92,6 +93,12 @@ package body Outline is
    begin
       return not Node.Children.Is_Empty;
    end HasChildren;
+
+   function IsExpanded (Node : not null PNode) return Boolean is
+      Hold : Locking.Guard (Changes => False);
+   begin
+      return Node.Expanded;
+   end IsExpanded;
 
    procedure Expand (Node : not null PNode; Expanded : Boolean := True) is
       Hold : Locking.Guard (Changes => True);
@@ -247,9 +254,12 @@ package body Outline is
    function NewOutline (X, Y : Integer; Width, Height : Positive)
      return POutline is
    begin
-      return new TOutline'(X => X, Y => Y, Width => Width, Height => Height,
-                           Roots => NodeVectors.Empty_Vector,
-                           Focused => 1, TopItem => 1, Dragging => False);
+      return V : constant POutline := new TOutline'
+        (TView with Roots => NodeVectors.Empty_Vector,
+         Focused => 1, TopItem => 1, Dragging => False)
+      do
+         V.SetBounds (X, Y, Width, Height);
+      end return;
    end NewOutline;
 
    procedure AddRoot (V : in out TOutline'Class; Node : not null PNode) is

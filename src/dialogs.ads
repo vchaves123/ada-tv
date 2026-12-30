@@ -30,9 +30,7 @@ package Dialogs is
                        Title : Wide_Wide_String) return PDialog;
 
    --  A line of text that cannot be edited or focused.
-   type TStaticText is new TView with record
-      Text : Unbounded_Wide_Wide_String;   --  text shown
-   end record;
+   type TStaticText is new TView with private;
 
    --  Reference to a static text.
    type PStaticText is access all TStaticText'Class;
@@ -52,12 +50,7 @@ package Dialogs is
 
    --  A button that sends a command.  It is pressed by a click, by Enter or
    --  Space when focused, or by Alt and its marked letter.
-   type TButton is new TView with record
-      Title     : Unbounded_Wide_Wide_String;  --  label, with an optional ~ mark
-      Command   : Natural := 0;       --  command sent when pressed
-      IsDefault : Boolean := False;   --  pressed by Enter in the dialog
-      Pressed   : Boolean := False;   --  the mouse is holding it down
-   end record;
+   type TButton is new TView with private;
 
    --  Reference to a button.
    type PButton is access all TButton'Class;
@@ -81,13 +74,7 @@ package Dialogs is
      return PButton;
 
    --  A one line text field.
-   type TInputLine is new TView with record
-      Data     : Unbounded_Wide_Wide_String;  --  contents
-      CurPos   : Natural := 0;          --  cursor position, 0 is before the text
-      FirstPos : Natural := 0;          --  horizontal scroll
-      MaxLen   : Positive := 255;       --  maximum length of the contents
-      Password : Boolean := False;      --  shows * instead of the characters
-   end record;
+   type TInputLine is new TView with private;
 
    --  Reference to an input line.
    type PInputLine is access all TInputLine'Class;
@@ -115,11 +102,13 @@ package Dialogs is
    procedure SetData (V : in out TInputLine'Class; Data : Wide_Wide_String);
 
    --  Base of TCheckBoxes and TRadioButtons: a column of items, one per row.
-   type TCluster is abstract new TView with record
-      Strings : StringVectors.Vector;  --  labels, with optional ~ marks
-      Sel     : Positive := 1;         --  item under the cursor
-      Value   : Natural := 0;          --  bits (boxes) or index (radio)
-   end record;
+   type TCluster is abstract new TView with private;
+
+   --  One bit per item for check boxes, the chosen index for radio buttons.
+   function Value (V : TCluster'Class) return Natural;
+
+   --  Replaces it.  Locks by itself.
+   procedure SetValue (V : in out TCluster'Class; Value : Natural);
 
    --  True if the item is marked.
    function Mark (V : TCluster; Item : Positive) return Boolean is abstract;
@@ -147,7 +136,7 @@ package Dialogs is
                       Value : Boolean);
 
    --  Independent options, up to 30 items.  Value has one bit per item.
-   type TCheckBoxes is new TCluster with null record;
+   type TCheckBoxes is new TCluster with private;
 
    --  Reference to check boxes.
    type PCheckBoxes is access all TCheckBoxes'Class;
@@ -167,7 +156,7 @@ package Dialogs is
                            Strings : StringVectors.Vector) return PCheckBoxes;
 
    --  Options where exactly one is chosen.  Value is its index.
-   type TRadioButtons is new TCluster with null record;
+   type TRadioButtons is new TCluster with private;
 
    --  Reference to radio buttons.
    type PRadioButtons is access all TRadioButtons'Class;
@@ -195,14 +184,7 @@ package Dialogs is
 
    --  A list with a scroll bar.  Keys: Up, Down, PgUp, PgDn, Home, End, and
    --  Space to mark in a multiple selection list.
-   type TListBox is new TView with record
-      List     : StringVectors.Vector;  --  items
-      Item     : Positive := 1;        --  item under the cursor
-      TopItem  : Positive := 1;        --  first item on screen
-      Multiple : Boolean := False;     --  Space or click marks several items
-      Marks    : ItemSets.Set;         --  marked items, when Multiple
-      Dragging : Boolean := False;     --  dragging the scroll bar
-   end record;
+   type TListBox is new TView with private;
 
    --  Reference to a list box.
    type PListBox is access all TListBox'Class;
@@ -247,5 +229,45 @@ package Dialogs is
    --  Marks or unmarks an item.  Items out of range are ignored.
    procedure SetSelected (V : in out TListBox'Class; Item : Positive;
                           Value : Boolean);
+
+private
+
+   type TStaticText is new TView with record
+      Text : Unbounded_Wide_Wide_String;   --  text shown
+   end record;
+
+   type TButton is new TView with record
+      Title     : Unbounded_Wide_Wide_String;  --  label, with an optional ~ mark
+      Command   : Natural := 0;       --  command sent when pressed
+      IsDefault : Boolean := False;   --  pressed by Enter in the dialog
+      Pressed   : Boolean := False;   --  the mouse is holding it down
+   end record;
+
+   type TInputLine is new TView with record
+      Data     : Unbounded_Wide_Wide_String;  --  contents
+      CurPos   : Natural := 0;          --  cursor position, 0 is before the text
+      FirstPos : Natural := 0;          --  horizontal scroll
+      MaxLen   : Positive := 255;       --  maximum length of the contents
+      Password : Boolean := False;      --  shows * instead of the characters
+   end record;
+
+   type TCluster is abstract new TView with record
+      Strings : StringVectors.Vector;  --  labels, with optional ~ marks
+      Sel     : Positive := 1;         --  item under the cursor
+      Bits    : Natural := 0;          --  boxes: one each; radio: index
+   end record;
+
+   type TListBox is new TView with record
+      List     : StringVectors.Vector;  --  items
+      Item     : Positive := 1;        --  item under the cursor
+      TopItem  : Positive := 1;        --  first item on screen
+      Multiple : Boolean := False;     --  Space or click marks several items
+      Marks    : ItemSets.Set;         --  marked items, when Multiple
+      Dragging : Boolean := False;     --  dragging the scroll bar
+   end record;
+
+   type TCheckBoxes is new TCluster with null record;
+
+   type TRadioButtons is new TCluster with null record;
 
 end Dialogs;

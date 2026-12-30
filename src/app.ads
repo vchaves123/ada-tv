@@ -23,20 +23,23 @@ package App is
    overriding procedure HandleEvent (D : in out TDeskTop; E : in out TEvent);
 
    --  The whole program: desktop, menu bar and status line.
-   type TApplication is tagged limited record
-      DeskTop    : aliased TDeskTop;     --  where windows are inserted
-      MenuBar    : TMenuBar;             --  menu at the top
-      StatusLine : TStatusLine;          --  shortcuts at the bottom
-      Modal      : PDialog;              --  dialog running now, or null
-      Quit       : Boolean := False;     --  set to end Run
-   end record;
+   type TApplication is tagged limited private;
+
+   --  Where windows are inserted.
+   function DeskTop (Self : in out TApplication'Class) return PDeskTop;
+
+   --  The menu at the top.
+   function MenuBar (Self : in out TApplication'Class) return PMenuBar;
+
+   --  The shortcuts at the bottom.
+   function StatusLine (Self : in out TApplication'Class) return PStatusLine;
 
    --  Called by the interface task when there is no event, and about every 100 ms
    --  while nothing happens.  Override it for periodic work; keep it short.
    procedure Idle (Self : in out TApplication) is null;
 
    --  Callable from any task: Run receives Command.  While a dialog is open,
-   --  cmOK, cmCancel and cmClose close it and other commands wait.
+   --  cmOK, cmCancel, cmClose, cmYes and cmNo close it; others wait.
    procedure PostCommand (Self : in out TApplication; Command : Natural);
 
    --  The interface runs in a task of its own and OnCommand in the caller of Run,
@@ -55,7 +58,8 @@ package App is
       OnCommand : not null access procedure
                     (Self : in out TApplication'Class; Command : Natural));
 
-   --  Opens the dialog as modal and returns cmOK, cmCancel or cmClose.  The
+   --  Opens the dialog as modal and returns the command that
+   --  closed it: cmOK, cmCancel, cmClose, cmYes or cmNo.  The
    --  dialog still exists afterwards, so its fields can be read; then, Dispose.
    function ExecView (Self : in out TApplication'Class;
                       D    : not null PDialog) return Natural;
@@ -66,5 +70,15 @@ package App is
 
    --  Destroys a dialog and its controls and sets D to null.
    procedure Dispose (D : in out PDialog);
+
+private
+
+   type TApplication is tagged limited record
+      Desk   : aliased TDeskTop;     --  where windows are inserted
+      Bar    : aliased TMenuBar;     --  menu at the top
+      Status : aliased TStatusLine;  --  shortcuts at the bottom
+      Modal      : PDialog;              --  dialog running now, or null
+      Quit       : Boolean := False;     --  set to end Run
+   end record;
 
 end App;

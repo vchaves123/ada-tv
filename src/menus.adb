@@ -159,6 +159,8 @@ package body Menus is
       end loop;
    end DrawBox;
 
+   function IsOpen (M : TMenuBar'Class) return Boolean is (M.Opened > 0);
+
    overriding procedure Draw (M : in out TMenuBar; P : TPainter) is
    begin
       FillRect (P, 0, 0, M.Width, 1, ' ', Black, LightGray);
@@ -384,7 +386,7 @@ package body Menus is
 
    procedure NewSeparator (M : in out TMenuBar) is
    begin
-      NewItem (M, "", 0);
+      M.NewItem ("", 0);
    end NewSeparator;
 
    procedure BeginSubMenu (M : in out TMenuBar; Name : Wide_Wide_String) is

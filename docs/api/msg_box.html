@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Msg_Box - ada-tv</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<h1>Package Msg_Box</h1>
+<p>MessageBox and InputBox, after the Turbo Vision MsgBox unit.</p><p>Both open a modal dialog in the middle of the desktop, like ExecView: call them from OnCommand or from any task while App.Run is on.</p>
+<p class="meta">Source: <code>src/msg_box.ads</code></p>
+<h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
+<tr><td><code><a href="msg_box.html#TMessageFlag">TMessageFlag</a></code></td><td>One choice in the options of MessageBox: the kind, which names the box, or a button.</td></tr>
+<tr><td><code><a href="msg_box.html#TMessageOptions">TMessageOptions</a></code></td><td>The options of one box; join the constants below with &quot;or&quot;.</td></tr>
+<tr><td><code><a href="msg_box.html#mfWarning">mfWarning</a></code></td><td>Titled &quot;Warning&quot;.</td></tr>
+<tr><td><code><a href="msg_box.html#mfError">mfError</a></code></td><td>Titled &quot;Error&quot;.</td></tr>
+<tr><td><code><a href="msg_box.html#mfInformation">mfInformation</a></code></td><td>Titled &quot;Information&quot;; also the title when no kind is given.</td></tr>
+<tr><td><code><a href="msg_box.html#mfConfirmation">mfConfirmation</a></code></td><td>Titled &quot;Confirm&quot;.</td></tr>
+<tr><td><code><a href="msg_box.html#mfYesButton">mfYesButton</a></code></td><td>A Yes button, which returns cmYes.</td></tr>
+<tr><td><code><a href="msg_box.html#mfNoButton">mfNoButton</a></code></td><td>A No button, which returns cmNo.</td></tr>
+<tr><td><code><a href="msg_box.html#mfOKButton">mfOKButton</a></code></td><td>An OK button, which returns cmOK.</td></tr>
+<tr><td><code><a href="msg_box.html#mfCancelButton">mfCancelButton</a></code></td><td>A Cancel button, which returns cmCancel.</td></tr>
+<tr><td><code><a href="msg_box.html#mfYesNoCancel">mfYesNoCancel</a></code></td><td>Yes, No and Cancel buttons.</td></tr>
+<tr><td><code><a href="msg_box.html#mfOKCancel">mfOKCancel</a></code></td><td>OK and Cancel buttons.</td></tr>
+<tr><td><code><a href="msg_box.html#MessageBox">MessageBox</a></code></td><td>Shows Msg, wrapped to fit, and returns the command of the button chosen.</td></tr>
+<tr><td><code><a href="msg_box.html#InputBox">InputBox</a></code></td><td>Asks for one line of text, starting with Value and at most Limit characters long.</td></tr>
+</table>
+<h2>Constants</h2>
+<section class="item" id="mfWarning">
+<h4>mfWarning</h4>
+<pre>mfWarning      : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbWarning =&gt; True, others =&gt; False);</pre>
+<p>Titled &quot;Warning&quot;.</p>
+</section>
+<section class="item" id="mfError">
+<h4>mfError</h4>
+<pre>mfError        : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbError =&gt; True, others =&gt; False);</pre>
+<p>Titled &quot;Error&quot;.</p>
+</section>
+<section class="item" id="mfInformation">
+<h4>mfInformation</h4>
+<pre>mfInformation  : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbInformation =&gt; True, others =&gt; False);</pre>
+<p>Titled &quot;Information&quot;; also the title when no kind is given.</p>
+</section>
+<section class="item" id="mfConfirmation">
+<h4>mfConfirmation</h4>
+<pre>mfConfirmation : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbConfirmation =&gt; True, others =&gt; False);</pre>
+<p>Titled &quot;Confirm&quot;.</p>
+</section>
+<section class="item" id="mfYesButton">
+<h4>mfYesButton</h4>
+<pre>mfYesButton    : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbYesButton =&gt; True, others =&gt; False);</pre>
+<p>A Yes button, which returns cmYes.</p>
+</section>
+<section class="item" id="mfNoButton">
+<h4>mfNoButton</h4>
+<pre>mfNoButton     : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbNoButton =&gt; True, others =&gt; False);</pre>
+<p>A No button, which returns cmNo.</p>
+</section>
+<section class="item" id="mfOKButton">
+<h4>mfOKButton</h4>
+<pre>mfOKButton     : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbOKButton =&gt; True, others =&gt; False);</pre>
+<p>An OK button, which returns cmOK.</p>
+</section>
+<section class="item" id="mfCancelButton">
+<h4>mfCancelButton</h4>
+<pre>mfCancelButton : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbCancelButton =&gt; True, others =&gt; False);</pre>
+<p>A Cancel button, which returns cmCancel.</p>
+</section>
+<section class="item" id="mfYesNoCancel">
+<h4>mfYesNoCancel</h4>
+<pre>mfYesNoCancel  : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbYesButton | mbNoButton | mbCancelButton =&gt; True, others =&gt; False);</pre>
+<p>Yes, No and Cancel buttons.</p>
+</section>
+<section class="item" id="mfOKCancel">
+<h4>mfOKCancel</h4>
+<pre>mfOKCancel     : constant <a href="msg_box.html#TMessageOptions">TMessageOptions</a> :=
+  (mbOKButton | mbCancelButton =&gt; True, others =&gt; False);</pre>
+<p>OK and Cancel buttons.</p>
+</section>
+<h2>Simple types and instances</h2>
+<section class="item" id="TMessageFlag">
+<h4>TMessageFlag</h4>
+<pre>type <a href="msg_box.html#TMessageFlag">TMessageFlag</a> is
+  (mbWarning, mbError, mbInformation, mbConfirmation,
+   mbYesButton, mbNoButton, mbOKButton, mbCancelButton);</pre>
+<p>One choice in the options of MessageBox: the kind, which names the box, or a button.</p>
+</section>
+<section class="item" id="TMessageOptions">
+<h4>TMessageOptions</h4>
+<pre>type <a href="msg_box.html#TMessageOptions">TMessageOptions</a> is array (<a href="msg_box.html#TMessageFlag">TMessageFlag</a>) of Boolean;</pre>
+<p>The options of one box; join the constants below with &quot;or&quot;.</p>
+</section>
+<h2>Other subprograms</h2>
+<section class="item" id="MessageBox">
+<h4>MessageBox</h4>
+<pre>function MessageBox (Application : in out <a href="app.html#TApplication">TApplication</a>'Class;
+                     Msg         : Wide_Wide_String;
+                     Options     : <a href="msg_box.html#TMessageOptions">TMessageOptions</a> := mfOKButton)
+                     return Natural;</pre>
+<p>Shows Msg, wrapped to fit, and returns the command of the button chosen. Line feeds start new lines.  Esc and the close box return cmCancel.  With no button in Options there is an OK button.</p>
+</section>
+<section class="item" id="InputBox">
+<h4>InputBox</h4>
+<pre>function InputBox (Application : in out <a href="app.html#TApplication">TApplication</a>'Class;
+                   Title       : Wide_Wide_String;
+                   Field       : Wide_Wide_String;
+                   Value       : in out Unbounded_Wide_Wide_String;
+                   Limit       : Positive := 255) return Natural;</pre>
+<p>Asks for one line of text, starting with Value and at most Limit characters long.  Returns cmOK, with the text in Value, or cmCancel, with Value unchanged.</p>
+</section>
+</main></body></html>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App - ada-tv</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="outline.html">Outline</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
+<nav><a href="index.html"><b>ada-tv</b></a><a href="app.html">App</a><a href="dialogs.html">Dialogs</a><a href="drivers.html">Drivers</a><a href="locking.html">Locking</a><a href="menus.html">Menus</a><a href="msg_box.html">Msg_Box</a><a href="outline.html">Outline</a><a href="progress_bars.html">Progress_Bars</a><a href="terminals.html">Terminals</a><a href="views.html">Views</a></nav><main>
 <h1>Package App</h1>
 <p>TDeskTop and TApplication: screen, event loop and modal dialogs.</p><p>A program declares a TApplication, fills its menu bar and status line and calls Run.</p>
 <p class="meta">Source: <code>src/app.ads</code></p>
@@ -11,12 +11,15 @@
 <tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>The area between the menu bar and the status line, where windows live.</td></tr>
 <tr><td><code><a href="app.html#PDeskTop">PDeskTop</a></code></td><td>Reference to a desktop.</td></tr>
 <tr><td><code><a href="app.html#TApplication">TApplication</a></code></td><td>The whole program: desktop, menu bar and status line.</td></tr>
+<tr><td><code><a href="app.html#DeskTop">DeskTop</a></code></td><td>Where windows are inserted.</td></tr>
+<tr><td><code><a href="app.html#MenuBar">MenuBar</a></code></td><td>The menu at the top.</td></tr>
+<tr><td><code><a href="app.html#StatusLine">StatusLine</a></code></td><td>The shortcuts at the bottom.</td></tr>
 <tr><td><code><a href="app.html#Idle">Idle</a></code></td><td>Called by the interface task when there is no event, and about every 100 ms while nothing happens.</td></tr>
 <tr><td><code><a href="app.html#PostCommand">PostCommand</a></code></td><td>Callable from any task: Run receives Command.</td></tr>
 <tr><td><code><a href="app.html#Lock">Lock</a></code></td><td>The interface runs in a task of its own and OnCommand in the caller of Run, so the screen keeps working while OnCommand is busy.</td></tr>
 <tr><td><code><a href="app.html#Unlock">Unlock</a></code></td><td>Ends a Lock and shows the changes.</td></tr>
 <tr><td><code><a href="app.html#Run">Run</a></code></td><td>Takes over the terminal and runs until cmQuit.</td></tr>
-<tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.</td></tr>
+<tr><td><code><a href="app.html#ExecView">ExecView</a></code></td><td>Opens the dialog as modal and returns the command that closed it: cmOK, cmCancel, cmClose, cmYes or cmNo.</td></tr>
 <tr><td><code><a href="app.html#Insert">Insert</a></code></td><td>Puts a window on the desktop and gives it the focus.</td></tr>
 <tr><td><code><a href="app.html#Dispose">Dispose</a></code></td><td>Destroys a dialog and its controls and sets D to null.</td></tr>
 </table>
@@ -44,27 +47,29 @@
 <p>Brings the clicked window to the front, cycles windows with F6 and keeps their titles reachable.</p>
 <p class="meta">Overrides <a href="views.html#HandleEvent-2">HandleEvent</a> of <a href="views.html#TGroup">TGroup</a>.</p>
 </section>
-<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Selectable-2">Selectable</a>, <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#DrawChild">DrawChild</a></p>
-<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
+<p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Selectable-2">Selectable</a>, <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
+<p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
 </article>
 <article id="TApplication">
 <h2>TApplication</h2>
 <p>The whole program: desktop, menu bar and status line.</p>
-<pre>type <a href="app.html#TApplication">TApplication</a> is tagged limited record
-   DeskTop    : aliased <a href="app.html#TDeskTop">TDeskTop</a>;     <span class="c">--  where windows are inserted</span>
-   MenuBar    : <a href="menus.html#TMenuBar">TMenuBar</a>;             <span class="c">--  menu at the top</span>
-   StatusLine : <a href="menus.html#TStatusLine">TStatusLine</a>;          <span class="c">--  shortcuts at the bottom</span>
-   Modal      : <a href="dialogs.html#PDialog">PDialog</a>;              <span class="c">--  dialog running now, or null</span>
-   Quit       : Boolean := False;     <span class="c">--  set to end Run</span>
-end record;</pre>
-<h4>Components</h4><table><tr><th>Name</th><th>Type and default</th><th>Description</th></tr>
-<tr><td><code>DeskTop</code></td><td><code>aliased <a href="app.html#TDeskTop">TDeskTop</a></code></td><td>where windows are inserted</td></tr>
-<tr><td><code>MenuBar</code></td><td><code><a href="menus.html#TMenuBar">TMenuBar</a></code></td><td>menu at the top</td></tr>
-<tr><td><code>StatusLine</code></td><td><code><a href="menus.html#TStatusLine">TStatusLine</a></code></td><td>shortcuts at the bottom</td></tr>
-<tr><td><code>Modal</code></td><td><code><a href="dialogs.html#PDialog">PDialog</a></code></td><td>dialog running now, or null</td></tr>
-<tr><td><code>Quit</code></td><td><code>Boolean := False</code></td><td>set to end Run</td></tr>
-</table>
+<pre>type <a href="app.html#TApplication">TApplication</a> is tagged limited private;</pre>
 <h3>Subprograms</h3>
+<section class="item" id="DeskTop">
+<h4>DeskTop</h4>
+<pre>function DeskTop (Self : in out <a href="app.html#TApplication">TApplication</a>'Class) return <a href="app.html#PDeskTop">PDeskTop</a>;</pre>
+<p>Where windows are inserted.</p>
+</section>
+<section class="item" id="MenuBar">
+<h4>MenuBar</h4>
+<pre>function MenuBar (Self : in out <a href="app.html#TApplication">TApplication</a>'Class) return <a href="menus.html#PMenuBar">PMenuBar</a>;</pre>
+<p>The menu at the top.</p>
+</section>
+<section class="item" id="StatusLine">
+<h4>StatusLine</h4>
+<pre>function StatusLine (Self : in out <a href="app.html#TApplication">TApplication</a>'Class) return <a href="menus.html#PStatusLine">PStatusLine</a>;</pre>
+<p>The shortcuts at the bottom.</p>
+</section>
 <section class="item" id="Idle">
 <h4>Idle</h4>
 <pre>procedure Idle (Self : in out <a href="app.html#TApplication">TApplication</a>) is null;</pre>
@@ -73,7 +78,7 @@ end record;</pre>
 <section class="item" id="PostCommand">
 <h4>PostCommand</h4>
 <pre>procedure PostCommand (Self : in out <a href="app.html#TApplication">TApplication</a>; Command : Natural);</pre>
-<p>Callable from any task: Run receives Command.  While a dialog is open, cmOK, cmCancel and cmClose close it and other commands wait.</p>
+<p>Callable from any task: Run receives Command.  While a dialog is open, cmOK, cmCancel, cmClose, cmYes and cmNo close it; others wait.</p>
 </section>
 <section class="item" id="Lock">
 <h4>Lock</h4>
@@ -97,7 +102,7 @@ end record;</pre>
 <h4>ExecView</h4>
 <pre>function ExecView (Self : in out <a href="app.html#TApplication">TApplication</a>'Class;
                    D    : not null <a href="dialogs.html#PDialog">PDialog</a>) return Natural;</pre>
-<p>Opens the dialog as modal and returns cmOK, cmCancel or cmClose.  The dialog still exists afterwards, so its fields can be read; then, Dispose.</p>
+<p>Opens the dialog as modal and returns the command that closed it: cmOK, cmCancel, cmClose, cmYes or cmNo.  The dialog still exists afterwards, so its fields can be read; then, Dispose.</p>
 </section>
 <section class="item" id="Insert">
 <h4>Insert</h4>

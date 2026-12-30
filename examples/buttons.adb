@@ -16,15 +16,15 @@ procedure Buttons is
          declare
             Box : constant PWindow := NewWindow (25, 14, 30, 5, "Message");
          begin
-            Insert (Box.all, NewStaticText (3, 2, "You pressed Hello."));
-            Insert (Application, Box);
+            Box.Insert (NewStaticText (3, 2, "You pressed Hello."));
+            Application.Insert (Box);
          end;
       end if;
    end HandleCommand;
 begin
-   Insert (Window.all, NewButton (6, 3, "~H~ello", cmHello));
-   Insert (Window.all, NewButton (22, 3, "E~x~it", cmQuit));
-   Insert (Application, Window);
+   Window.Insert (NewButton (6, 3, "~H~ello", cmHello));
+   Window.Insert (NewButton (22, 3, "E~x~it", cmQuit));
+   Application.Insert (Window);
 
    Application.Run (HandleCommand'Access);
 end Buttons;

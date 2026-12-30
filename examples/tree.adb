@@ -22,18 +22,18 @@ procedure Tree is
       AddChild (Red, NewNode ("Cherry"));
       AddChild (Root, Red);
       AddChild (Root, NewNode ("Banana"));
-      AddRoot (View.all, Root);
-      Insert (D.all, View);
-      Insert (D.all, NewButton (12, 11, "~O~K", cmOK, IsDefault => True));
-      Insert (D.all, NewButton (27, 11, "~C~ancel", cmCancel));
+      View.AddRoot (Root);
+      D.Insert (View);
+      D.Insert (NewButton (12, 11, "~O~K", cmOK, IsDefault => True));
+      D.Insert (NewButton (27, 11, "~C~ancel", cmCancel));
 
-      if Command = cmChoose and then ExecView (Application, D) = cmOK then
+      if Command = cmChoose and then Application.ExecView (D) = cmOK then
          declare
             W : constant PWindow := NewWindow (20, 6, 40, 6, "Result");
          begin
-            Insert (W.all, NewStaticText
-                      (3, 2, "Chosen: " & GetText (FocusedNode (View.all))));
-            Insert (Application, W);
+            W.Insert (NewStaticText
+                        (3, 2, "Chosen: " & GetText (View.FocusedNode)));
+            Application.Insert (W);
          end;
       end if;
       Dispose (D);   --  destroys the tree too

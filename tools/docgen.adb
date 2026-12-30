@@ -186,7 +186,8 @@ procedure Docgen is
       if Starts (S, "type ") then
          D.Kind := K_Type;
          D.Name := +Word_At (S, S'First + 5);
-         D.Is_Record := Index (S, " record") > 0;
+         D.Is_Record := Index (S, " record") > 0
+           or else Index (S, " private;") > 0;
          if Index (S, " new ") > 0 then
             D.Parent := +Word_At (S, Index (S, " new ") + 5);
          elsif Index (S, " is access ") > 0 then
@@ -242,8 +243,10 @@ procedure Docgen is
                   Pending := Null_Unbounded_String;
                   In_Spec := True;
                end if;
-            elsif Length (Code) = 0 and then Starts (Part, "end ") then
-               exit;
+            elsif Length (Code) = 0
+              and then (Starts (Part, "end ") or else Part = "private")
+            then
+               exit;    --  the private part is not part of the API
             elsif Length (Code) = 0 and then Starts (Part, "pragma ") then
                Pending := Null_Unbounded_String;   --  not a declaration
             else

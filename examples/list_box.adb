@@ -26,29 +26,29 @@ procedure List_Box is
             Many : constant PListBox :=
               NewListBox (32, 3, 24, 4, Items, Multiple => True);
          begin
-            Insert (D.all, NewStaticText (3, 2, "One"));
-            Insert (D.all, One);
-            Insert (D.all, NewStaticText (32, 2, "Many (Space marks)"));
-            Insert (D.all, Many);
-            Insert (D.all, NewButton (16, 10, "~O~K", cmOK, IsDefault => True));
-            Insert (D.all, NewButton (32, 10, "~C~ancel", cmCancel));
+            D.Insert (NewStaticText (3, 2, "One"));
+            D.Insert (One);
+            D.Insert (NewStaticText (32, 2, "Many (Space marks)"));
+            D.Insert (Many);
+            D.Insert (NewButton (16, 10, "~O~K", cmOK, IsDefault => True));
+            D.Insert (NewButton (32, 10, "~C~ancel", cmCancel));
 
-            if ExecView (Application, D) = cmOK then
+            if Application.ExecView (D) = cmOK then
                declare
                   W     : constant PWindow :=
                     NewWindow (20, 5, 40, 12, "Result");
                   Row   : Positive := 3;
                begin
-                  Insert (W.all, NewStaticText
-                            (3, 2, "One: " & Items (One.Item)));
+                  W.Insert (NewStaticText
+                              (3, 2, "One: " & Items.Element (One.FocusedItem)));
                   for I in 1 .. Natural (Items.Length) loop
                      if Many.IsSelected (I) then
-                        Insert (W.all, NewStaticText
-                                  (3, Row, "Many: " & Items (I)));
+                        W.Insert (NewStaticText
+                                    (3, Row, "Many: " & Items.Element (I)));
                         Row := Row + 1;
                      end if;
                   end loop;
-                  Insert (Application, W);
+                  Application.Insert (W);
                end;
             end if;
          end;

@@ -35,6 +35,8 @@ without it, frames are drawn with `+`, `-` and `|`.  The console needs no settin
 
 On a wscons screen the program adapts by itself:
 
+- **Console cursor:** the kernel leaves a cell inverted where its hidden cursor was.  The
+  program moves it to the bottom right corner, where one dark cell shows.
 - **Mouse:** read from `/dev/wsmouse`, which needs root.  If the device is in use, as when
   the X server runs (`xdm`), the program goes on with the keyboard only.
 - **Characters:** the console takes no UTF-8.  Frames are single lines, the close box is
@@ -55,11 +57,15 @@ changing a specification, run:
 
 ## Keys
 
-F2 new machine, F3 tree, F10 menu, F6 next window, Tab/Shift-Tab change field,
+F2 new machine, F3 tree, F4 job with a progress bar and a log, F10 menu, F6 next window, Tab/Shift-Tab change field,
 Alt+letter triggers a shortcut, Enter/Esc confirm or cancel the dialog, Alt-X exits.
 
 Tab moves between controls; inside check boxes and radio buttons the arrows move and
 Space marks.  The focused item or button is highlighted.
+
+A window zooms with F5 or its `[▲]` box, and is resized by dragging its bottom right
+corner.  F8 moves and resizes it with the keyboard: arrows change, Tab swaps move and
+size, Enter keeps and Esc undoes.  Dialogs only move and close.
 
 In a menu, the arrows move, Enter or Right opens a submenu, Left or Esc goes back one
 level and F10 closes it.  With the mouse, a click opens or chooses and a click outside
@@ -104,12 +110,13 @@ own, and `OnCommand` runs in the caller.  So:
 | TOutline, TNode          | Outline                                |
 | TMenuBar, TStatusLine    | Menus                                  |
 | TTerminal                | Terminals                              |
+| TProgressBar (our own)   | Progress_Bars                          |
+| MessageBox, InputBox     | Msg_Box                                |
 | TDeskTop, TApplication   | App                                    |
 
 ## Not there yet
 
-Separate TScrollBar and TScroller, editor/memo, THistory, progress bar,
-window resizing, right mouse button, combo box.  The full comparison
+Separate TScrollBar and TScroller, editor/memo, THistory, right mouse button, combo box.  The full comparison
 with Turbo Vision and the order of work are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Tested
