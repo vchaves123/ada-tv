@@ -50,13 +50,13 @@ An Ada library modeled on Turbo Vision, text mode only.
   and rejected).  On the NetBSD console the hidden cursor leaves one dark cell, parked in
   the bottom right corner and accepted by the author (checked on the VGA, demo build 8).
 
-## Added after that (demo build 15)
+## Added after that (demo build 17)
 Labels, parametric text, sorted and multi state lists, history, validators, scroll bar and
 scroller, editor, memo, edit window, file and directory dialogs, popup menu, help, colors,
-command enabling, window numbers, tile and cascade.  Checked in tmux only; not tried by hand: the
+command enabling, window numbers, tile and cascade.  Partly checked on the VGA (builds 15 to 17); not tried by hand: the
 right button and Ctrl keys on the NetBSD VGA console.
 
 ## Next step
-The author's check of demo build 15 on the VGA, then push (only when asked).  Open, left
+The author's check of demo build 17 on the VGA, then push (only when asked).  Open, left
 for later: on the NetBSD VGA console some window frame cells show a black background after
 a job or a move, now and then.  Sending the same bytes again drew them correctly.

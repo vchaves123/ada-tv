@@ -63,6 +63,8 @@ package body Views is
          end loop;
       end loop;
       Result (ShadowColor, LightGray) := (Black, LightGray);
+      Result (FillColor, Green) := (White, Green);
+      Result (FillColor, Blue) := (White, Blue);
       return Result;
    end ClassicPalette;
 

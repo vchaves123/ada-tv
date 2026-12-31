@@ -40,7 +40,7 @@ procedure Demo is
 
    --  Shown in the status line, to tell which build a screenshot comes from.
    --  Raise it each time a demo is handed out for testing.
-   Build : constant Wide_Wide_String := "15";
+   Build : constant Wide_Wide_String := "17";
 
    Application : TApplication;
 

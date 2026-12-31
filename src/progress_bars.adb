@@ -120,7 +120,7 @@ package body Progress_Bars is
                then (1 => Label (Label'First + I - Start))
                else " ");
          begin
-            WriteStr (P, I, 0, Char, White,
+            WriteStr (P, I, 0, Char, FillColor,
                       (if I < Filled then Green else Blue));
          end;
       end loop;

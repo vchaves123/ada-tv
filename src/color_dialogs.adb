@@ -23,7 +23,10 @@ package body Color_Dialogs is
                elsif Fg = Back then (if Back = Black then LightGray else Black)
                else Fg);
          begin
-            if Fg = ShadowColor and then Area = LightGray then
+            if Fg = FillColor and then Area in Green | Blue then
+               Palette (Fg, Area) :=
+                 ((if Back = LightGray then Black else White), Back);
+            elsif Fg = ShadowColor and then Area = LightGray then
                Palette (Fg, Area) :=
                  ((if Back = Black then DarkGray else Black), Back);
             else
@@ -51,11 +54,19 @@ package body Color_Dialogs is
             for Fg in TColor loop
                for Bg in TColor loop
                   Result (Fg, Bg) :=
-                    --  shortcut letters stand out in reverse
+                    --  Consoles have no bright backgrounds, so what stands out
+                    --  is in reverse: the selection, and shortcut letters in
+                    --  reverse of what is around them.
                     (if Fg in Red | LightRed | Yellow
-                       and then Bg in LightGray | Cyan | Green
+                       and then Bg in LightGray | Cyan
                      then (White, Black)
-                     elsif Bg = Green then (Black, White)
+                     elsif Fg in Red | LightRed | Yellow and then Bg = Green
+                     then (Black, LightGray)
+                     elsif Fg = FillColor and then Bg = Blue
+                     then (Black, LightGray)
+                     elsif Bg = Green then (White, Black)
+                     elsif Bg = LightGray and then Fg in White | DarkGray
+                     then (Fg, LightGray)
                      elsif Bg in LightGray | Cyan | White
                      then (Black, LightGray)
                      elsif Fg in White | Yellow | LightGreen | LightCyan

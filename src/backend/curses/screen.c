@@ -314,7 +314,7 @@ static int plain(int c)
     case 0x2502: case 0x2551: return '|';
     case 0x250C: case 0x2510: case 0x2514: case 0x2518: case 0x251C: case 0x2524:
     case 0x2554: case 0x2557: case 0x255A: case 0x255D: return '+';
-    case 0x2591: case 0x2580: case 0x2584: return ' ';
+    case 0x2591: case 0x2580: case 0x2584: case 0x258C: case 0x2590: return ' ';
     case 0x25A0: return '#';
     case 0x25B2: return '^';
     case 0x25BC: return 'v';

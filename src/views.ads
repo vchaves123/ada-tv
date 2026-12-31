@@ -47,6 +47,10 @@ package Views is
    --  classic colors, and a theme can change it apart from black text.
    ShadowColor : constant TColor := Brown;
 
+   --  Text color reserved for progress bars, on Green (filled) and on Blue: it
+   --  shows white in the classic colors, apart from selections and fields.
+   FillColor : constant TColor := Brown;
+
    --  The colors as the views ask them.
    function ClassicPalette return TPalette;
 
