@@ -49,6 +49,7 @@ package body App is
       procedure Stop;
       procedure Fail (Error : Exception_Occurrence);
       procedure Reset;
+      procedure Clear;
       function Stopping return Boolean;
       function Failed return Boolean;
       procedure Raise_Failure;
@@ -133,9 +134,14 @@ package body App is
          Broken := True;
       end Fail;
 
-      procedure Reset is
+      procedure Clear is
       begin
          Queue.Clear;
+      end Clear;
+
+      --  keeps what was posted before Run
+      procedure Reset is
+      begin
          News := False;
          Stopped := False;
          Broken := False;
@@ -171,9 +177,18 @@ package body App is
 
    overriding procedure Draw (D : in out TDeskTop; P : TPainter) is
    begin
-      FillRect (P, 0, 0, D.Width, D.Height, '░', LightGray, Blue);
+      FillRect (P, 0, 0, D.Width, D.Height, D.Pattern, D.Ink, D.Paper);
       TGroup (D).Draw (P);
    end Draw;
+
+   procedure SetBackground (D : in out TDeskTop'Class;
+                            Pattern : Wide_Wide_Character; Fg, Bg : TColor) is
+      Hold : Locking.Guard (Changes => True);
+   begin
+      D.Pattern := Pattern;
+      D.Ink := Fg;
+      D.Paper := Bg;
+   end SetBackground;
 
    --  A window of the desktop that takes a number and can be arranged.
    function Is_Plain_Window (V : PView) return Boolean is
@@ -256,10 +271,43 @@ package body App is
    procedure Layout (Self : in out TApplication'Class) is
    begin
       Self.Bar.SetBounds (0, 0, ScreenWidth, 1);
-      Self.Desk.SetBounds (0, 1, ScreenWidth,
-                           Integer'Max (0, ScreenHeight - 2));
+      Self.Desk.SetBounds
+        (0, Self.Above, ScreenWidth,
+         Integer'Max (0, ScreenHeight - Self.Above - Self.Below));
       Self.Status.SetBounds (0, ScreenHeight - 1, ScreenWidth, 1);
    end Layout;
+
+   --  Places the three areas again after one of them changed.
+   procedure Rearrange (Self : in out TApplication'Class) is
+   begin
+      if Self.Running then
+         Layout (Self);
+      end if;
+   end Rearrange;
+
+   procedure ShowMenuBar (Self : in out TApplication; Shown : Boolean) is
+   begin
+      Self.Lock;
+      Self.Has_Bar := Shown;
+      Self.Unlock;
+   end ShowMenuBar;
+
+   procedure ShowStatusLine (Self : in out TApplication; Shown : Boolean) is
+   begin
+      Self.Lock;
+      Self.Has_Status := Shown;
+      Self.Unlock;
+   end ShowStatusLine;
+
+   procedure SetDeskTopRows (Self : in out TApplication;
+                             Above, Below : Natural) is
+   begin
+      Self.Lock;
+      Self.Above := Above;
+      Self.Below := Below;
+      Rearrange (Self);
+      Self.Unlock;
+   end SetDeskTopRows;
 
    --  Gives the lowest free number to each window that has none.
    procedure Number_Windows (Desk : in out TDeskTop) is
@@ -383,14 +431,28 @@ package body App is
       P    : TPainter := Base;
    begin
       Number_Windows (Self.Desk);
-      P.Y0 := 1;
-      P.Top := 1;
-      P.Bottom := ScreenHeight - 1;
+      --  rows that nothing covers are left black
+      if Self.Above > 0 and then not (Self.Above = 1 and then Self.Has_Bar)
+      then
+         FillRect (Base, 0, 0, ScreenWidth, Self.Above, ' ', LightGray, Black);
+      end if;
+      if Self.Below > 0 and then not (Self.Below = 1 and then Self.Has_Status)
+      then
+         FillRect (Base, 0, ScreenHeight - Self.Below, ScreenWidth, Self.Below,
+                   ' ', LightGray, Black);
+      end if;
+      P.Y0 := Self.Desk.Y;
+      P.Top := Self.Desk.Y;
+      P.Bottom := Self.Desk.Y + Self.Desk.Height;
       Self.Desk.Draw (P);
-      P := Base;
-      P.Y0 := Self.Status.Y;
-      Self.Status.Draw (P);
-      Self.Bar.Draw (Base);
+      if Self.Has_Status then
+         P := Base;
+         P.Y0 := Self.Status.Y;
+         Self.Status.Draw (P);
+      end if;
+      if Self.Has_Bar then
+         Self.Bar.Draw (Base);
+      end if;
       UpdateScreen;
    end Redraw;
 
@@ -471,14 +533,16 @@ package body App is
          return;
       end if;
 
-      if Self.Bar.IsOpen or else (Mouse and then E.Y = 0)
-        or else (E.What = evKeyDown
-                 and then (E.Alt or else E.KeyCode = kbF10))
+      if Self.Has_Bar
+        and then (Self.Bar.IsOpen or else (Mouse and then E.Y = 0)
+                  or else (E.What = evKeyDown
+                           and then (E.Alt or else E.KeyCode = kbF10)))
       then
          Self.Bar.HandleEvent (E);
       end if;
-      if (E.What = evMouseDown and then E.Y = Self.Status.Y)
-        or else E.What = evKeyDown
+      if Self.Has_Status
+        and then ((E.What = evMouseDown and then E.Y = Self.Status.Y)
+                  or else E.What = evKeyDown)
       then
          Self.Status.HandleEvent (E);
       end if;
@@ -664,6 +728,7 @@ package body App is
 
    begin
       InitVideo;
+      Self.Running := True;
       Layout (Self);
       Commands.Reset;
       declare
@@ -708,10 +773,14 @@ package body App is
             raise;
       end;   --  waits for the interface task
       Locking.Clear_Interface;
+      Commands.Clear;
+      Self.Running := False;
       Self.Desk.Done;
       DoneVideo;
    exception
       when others =>
+         Commands.Clear;
+         Self.Running := False;
          Locking.Clear_Interface;
          DoneVideo;
          raise;

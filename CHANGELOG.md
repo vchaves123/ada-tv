@@ -11,6 +11,10 @@
 - F1 help (package `Help`); color themes and `TColorDialog`.
 - `DisableCommand` and `EnableCommand`; numbered windows, `cmTile` and `cmCascade`.
 - Ctrl and letter keys (`kbCtrl`).
+- Menu bar and status line are optional (`ShowMenuBar`, `ShowStatusLine`), the desktop area
+  can be changed (`SetDeskTopRows`) and so can its background (`SetBackground`).
+- Commands posted before `Run` are kept; a splash screen in the demo.
+- Examples for every widget, and how-tos on tasks, on writing a widget and on testing.
 - Examples `form` and `editor`; a Widgets menu in the demo.
 - The interface runs in its own task, so the screen never waits for the program:
   `Idle`, `PostCommand`, `Lock`/`Unlock` and `TTerminal`.

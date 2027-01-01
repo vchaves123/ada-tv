@@ -37,10 +37,11 @@ procedure Demo is
    cmOpen       : constant := cmUser + 16;
    cmChDir      : constant := cmUser + 17;
    cmColors     : constant := cmUser + 18;
+   cmSplash     : constant := cmUser + 19;
 
    --  Shown in the status line, to tell which build a screenshot comes from.
    --  Raise it each time a demo is handed out for testing.
-   Build : constant Wide_Wide_String := "17";
+   Build : constant Wide_Wide_String := "18";
 
    Application : TApplication;
 
@@ -317,6 +318,7 @@ procedure Demo is
          when cmOpen       => Gallery.Open (Application);
          when cmChDir      => Gallery.Change_Directory (Application);
          when cmColors     => Gallery.Colors (Application);
+         when cmSplash     => Gallery.Splash (Application);
          when cmContext    =>
             Gallery.Context
               (Application, Application.ContextX, Application.ContextY);
@@ -362,6 +364,7 @@ begin
    Application.MenuBar.NewItem ("~C~olors...", cmColors);
    Application.MenuBar.NewSubMenu ("~H~elp");
    Application.MenuBar.NewItem ("~H~elp          F1", cmHelp);
+   Application.MenuBar.NewItem ("~S~plash screen", cmSplash);
    Application.MenuBar.NewItem ("~A~bout", cmAbout);
    Gallery.Register_Help;
 
@@ -374,5 +377,11 @@ begin
                                         Alt => True, CharCode => 'x');
    Application.StatusLine.NewStatusKey ("Build " & Build, 0);
 
+   --  nothing but the splash screen on the first picture
+   Application.ShowMenuBar (False);
+   Application.ShowStatusLine (False);
+   Application.SetDeskTopRows (0, 0);
+   Application.DeskTop.SetBackground (' ', LightGray, Blue);
+   Application.PostCommand (cmSplash);
    Application.Run (HandleCommand'Access);
 end Demo;

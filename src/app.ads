@@ -10,8 +10,9 @@ with Views;   use Views;
 
 package App is
 
-   --  The area between the menu bar and the status line, where windows live.
-   type TDeskTop is new TGroup with null record;
+   --  The area where windows live, by default between the menu bar and the
+   --  status line.
+   type TDeskTop is new TGroup with private;
 
    --  Reference to a desktop.
    type PDeskTop is access all TDeskTop'Class;
@@ -22,6 +23,11 @@ package App is
    --  Brings the clicked window to the front, cycles windows with F6 and keeps
    --  their titles reachable.
    overriding procedure HandleEvent (D : in out TDeskTop; E : in out TEvent);
+
+   --  TBackground: the character repeated behind the windows and its colors.
+   --  A space gives a plain color.  Locks by itself.
+   procedure SetBackground (D : in out TDeskTop'Class;
+                            Pattern : Wide_Wide_Character; Fg, Bg : TColor);
 
    --  The whole program: desktop, menu bar and status line.
    type TApplication is tagged limited private;
@@ -34,6 +40,20 @@ package App is
 
    --  The shortcuts at the bottom.
    function StatusLine (Self : in out TApplication'Class) return PStatusLine;
+
+   --  As in Turbo Vision, a program may do without the menu bar.  It is then
+   --  neither drawn nor given events, so F10 and Alt+letter do not open it.
+   --  Locks by itself, as the two procedures below.
+   procedure ShowMenuBar (Self : in out TApplication; Shown : Boolean);
+
+   --  The same for the status line; its keys stop working while it is absent.
+   procedure ShowStatusLine (Self : in out TApplication; Shown : Boolean);
+
+   --  Rows of the screen left free above and below the desktop, one each by
+   --  default, even without menu bar and status line (InitDeskTop in Turbo
+   --  Vision).  Give 0, 0 for the whole screen.
+   procedure SetDeskTopRows (Self : in out TApplication;
+                             Above, Below : Natural);
 
    --  Called by the interface task when there is no event, and about every 100 ms
    --  while nothing happens.  Override it for periodic work; keep it short.
@@ -53,7 +73,9 @@ package App is
    procedure Unlock (Self : in out TApplication);
 
    --  Takes over the terminal and runs until cmQuit.  cmQuit and cmClose are
-   --  handled here; the other commands are delivered to OnCommand.
+   --  handled here; the other commands are delivered to OnCommand.  Commands
+   --  posted before Run are delivered first, so a program can start with a
+   --  splash screen.
    procedure Run
      (Self      : in out TApplication;
       OnCommand : not null access procedure
@@ -85,7 +107,18 @@ package App is
 
 private
 
+   type TDeskTop is new TGroup with record
+      Pattern : Wide_Wide_Character := '░';
+      Ink     : TColor := LightGray;
+      Paper   : TColor := Blue;
+   end record;
+
    type TApplication is tagged limited record
+      Has_Bar    : Boolean := True;
+      Has_Status : Boolean := True;
+      Above      : Natural := 1;         --  rows outside the desktop
+      Below      : Natural := 1;
+      Running    : Boolean := False;     --  the screen is in use
       Desk   : aliased TDeskTop;     --  where windows are inserted
       Bar    : aliased TMenuBar;     --  menu at the top
       Status : aliased TStatusLine;  --  shortcuts at the bottom

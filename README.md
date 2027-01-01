@@ -88,6 +88,20 @@ its `+`/`-`.  The wheel scrolls the list or tree under the pointer.  On the scro
 `▲`/`▼` move one item, a click on the track jumps, and `■` can be dragged.  The right button
 opens the context menu of programs that have one.
 
+## Screen without menu or status line
+
+As in Turbo Vision, both are optional and the desktop area is chosen by the program:
+
+    Application.ShowMenuBar (False);
+    Application.ShowStatusLine (False);
+    Application.SetDeskTopRows (0, 0);                      --  whole screen
+    Application.DeskTop.SetBackground (' ', LightGray, Blue);  --  plain color
+
+Without the menu bar F10 and Alt+letter open nothing, and without the status line its keys
+(Alt-X among them) do nothing.  The splash screen of the demo is made this way: see
+`Splash` in `demo/gallery.adb`.  Commands posted before `Run` are delivered first, so a
+program can start with one.
+
 ## Work in the background
 
 The screen never waits for the program: `Run` draws and reads the keyboard in a task of its
@@ -101,7 +115,8 @@ own, and `OnCommand` runs in the caller.  So:
   the end until you scroll up (arrows, PgUp, PgDn, Home, End, wheel and scroll bar);
 - `Idle` can be overridden for periodic work.
 
-`examples/tail.adb` follows a file.  Details in
+`examples/progress.adb` runs a job with a progress bar and Cancel, and `examples/tail.adb`
+follows a file.  The how-to is in [Tasks](docs/QUICKSTART.md#5-tasks) and the design in
 [docs/design/background-work.md](docs/design/background-work.md).
 
 ## Objects

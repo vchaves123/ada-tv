@@ -2,6 +2,7 @@ with Ada.Directories;
 with Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
 with Color_Dialogs; use Color_Dialogs;
 with Dialogs;    use Dialogs;
+with Drivers;    use Drivers;
 with File_Dialogs; use File_Dialogs;
 with Help;
 with Editors;    use Editors;
@@ -11,6 +12,84 @@ with Validators; use Validators;
 with Views;      use Views;
 
 package body Gallery is
+
+   --  A box without frame controls that any key or click dismisses.
+   type TSplash is new TDialog with null record;
+
+   overriding procedure Draw (D : in out TSplash; P : TPainter);
+   overriding procedure HandleEvent (D : in out TSplash; E : in out TEvent);
+   overriding function ClosesOutside (D : TSplash) return Boolean;
+
+   overriding procedure Draw (D : in out TSplash; P : TPainter) is
+      W : constant Natural := D.Width;
+      H : constant Natural := D.Height;
+
+      procedure Centered (Y : Natural; Text : Wide_Wide_String; Fg : TColor) is
+      begin
+         WriteStr (P, (W - Text'Length) / 2, Y, Text, Fg, LightGray);
+      end Centered;
+   begin
+      FillRect (P, 0, 0, W, H, ' ', Black, LightGray);
+      FillRect (P, 1, 0, W - 2, 1, '═', White, LightGray);
+      FillRect (P, 1, H - 1, W - 2, 1, '═', White, LightGray);
+      FillRect (P, 0, 1, 1, H - 2, '║', White, LightGray);
+      FillRect (P, W - 1, 1, 1, H - 2, '║', White, LightGray);
+      WriteStr (P, 0, 0, "╔", White, LightGray);
+      WriteStr (P, W - 1, 0, "╗", White, LightGray);
+      WriteStr (P, 0, H - 1, "╚", White, LightGray);
+      WriteStr (P, W - 1, H - 1, "╝", White, LightGray);
+      Centered (2, "Welcome", White);
+      Centered (4, "Text mode object library in Ada", Black);
+      Centered (6, "Press any key", Blue);
+   end Draw;
+
+   overriding procedure HandleEvent (D : in out TSplash; E : in out TEvent) is
+   begin
+      if E.What in evKeyDown | evMouseDown then
+         E := (What => evCommand, Command => cmOK, others => <>);
+      end if;
+   end HandleEvent;
+
+   overriding function ClosesOutside (D : TSplash) return Boolean is (True);
+
+   procedure Splash (Application : in out TApplication'Class) is
+      D : PDialog := new TSplash;
+
+      --  closes the box by itself after a while
+      task Timer is
+         entry Stop;
+      end Timer;
+
+      task body Timer is
+      begin
+         select
+            accept Stop;
+         or
+            delay 5.0;
+            Application.PostCommand (cmOK);
+            accept Stop;
+         end select;
+      end Timer;
+   begin
+      Application.ShowMenuBar (False);
+      Application.ShowStatusLine (False);
+      Application.SetDeskTopRows (0, 0);
+      Application.DeskTop.SetBackground (' ', LightGray, Blue);
+      D.SetBounds ((Application.DeskTop.Width - 44) / 2,
+                   (Application.DeskTop.Height - 9) / 2, 44, 9);
+      D.SetFlags ((others => False));
+      declare
+         Answer : constant Natural := Application.ExecView (D);
+         pragma Unreferenced (Answer);
+      begin
+         Timer.Stop;
+         Dispose (D);
+      end;
+      Application.DeskTop.SetBackground ('░', LightGray, Blue);
+      Application.SetDeskTopRows (1, 1);
+      Application.ShowMenuBar (True);
+      Application.ShowStatusLine (True);
+   end Splash;
 
    Name_History : constant := 1;
 

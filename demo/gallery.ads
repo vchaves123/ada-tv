@@ -33,6 +33,10 @@ package Gallery is
    --  The color dialog.
    procedure Colors (Application : in out TApplication'Class);
 
+   --  Fills the screen with a welcome box until a key, a click or a few
+   --  seconds pass; then brings back the menu bar and the status line.
+   procedure Splash (Application : in out TApplication'Class);
+
    --  Registers the help topics of the demo.
    procedure Register_Help;
 

@@ -295,34 +295,346 @@ submenu opens to the left when there is no room on the right.
 The text `F2` in a menu entry is only a label: the status line is what makes the key
 work.  `kbF2` is declared in `Drivers`.
 
-### Terminal and background work: `TTerminal`
+### Labels and text: `TStaticText`, `TLabel`, `TParamText`
+
+[examples/lists.adb](../examples/lists.adb)
+
+```ada
+D.Insert (NewLabel (3, 2, "~T~ype to search", List));   --  Alt-T focuses the list
+Total : constant PParamText := NewParamText (3, 9, 50, "{1} fruits, {2} toppings.");
+...
+Total.SetParam (1, "4");       --  fills {1}; {1} to {9} are allowed
+```
+
+`NewStaticText` is a fixed text; `SetText` changes it.
+
+### Sorted list: `TSortedListBox`
+
+[examples/lists.adb](../examples/lists.adb)
+
+```ada
+List : constant PSortedListBox := NewSortedListBox (3, 3, 22, 5, Fruits);
+```
+
+The items are shown in order, and typing the first letters moves to the item.
+
+### Check boxes with several states: `TMultiCheckBoxes`
+
+[examples/lists.adb](../examples/lists.adb)
+
+```ada
+--  one character for each state
+Boxes : constant PMultiCheckBoxes := NewMultiCheckBoxes (30, 3, 22, Toppings, " X?");
+...
+Boxes.State (1)                --  0, 1 or 2
+```
+
+### Validators and history: `TValidator`, `THistory`
+
+[examples/form.adb](../examples/form.adb)
+
+```ada
+Port.SetValidator (NewRangeValidator (1, 65535));
+Date.SetValidator (NewPXPictureValidator ("##/##/####"));
+D.Insert (NewHistory (45, 2, Name, Id => 1));     --  button with earlier values of Name
+```
+
+A dialog does not close with OK while a field is not valid.  There are also
+`NewFilterValidator` (allowed characters) and `NewStringLookupValidator` (allowed words).
+
+### Scrolling text: `TScroller`, `TScrollBar`
+
+[examples/scroller.adb](../examples/scroller.adb)
+
+```ada
+Text : constant PScroller := NewScroller (1, 1, 57, 13);
+Down : constant PScrollBar := NewScrollBar (58, 1, 13);
+Side : constant PScrollBar := NewScrollBar (1, 14, 57, Vertical => False);
+...
+Window.Insert (Text);          --  then the bars
+Window.Insert (Down);
+Window.Insert (Side);
+Text.SetScrollBars (Side, Down);
+Text.AddLine ("...");
+```
+
+### Several lines of text: `TMemo`
+
+[examples/memo.adb](../examples/memo.adb)
+
+```ada
+Field : constant PMemo := NewMemo (3, 3, 49, 8);
+...
+Field.SetText (Old);
+...
+Field.GetText                  --  lines separated by line feeds
+```
+
+`Field.SetScrollBar (Bar)` links a scroll bar.
+
+### Editor: `TFileEditor`, `TEditWindow`
+
+[examples/editor.adb](../examples/editor.adb)
+
+```ada
+Application.Insert (NewEditWindow (2, 1, 74, 20, "notes.txt"));
+```
+
+Ctrl+S saves, Ctrl+Z undoes, Ctrl+B starts and ends a selection, Ctrl+C copies, Ctrl+X
+cuts and Ctrl+V pastes.
+
+### Message boxes: `MessageBox`, `InputBox`
+
+[examples/message_box.adb](../examples/message_box.adb)
+
+```ada
+if InputBox (Application, "Name", "Your name:", Name) = cmOK then
+   Answer := MessageBox (Application, "Sure?", mfConfirmation or mfYesNoCancel);
+end if;                        --  Answer is cmYes, cmNo or cmCancel
+```
+
+`Name` is an `Unbounded_Wide_Wide_String`.
+
+### Files and directories: `TFileDialog`, `TChDirDialog`
+
+[examples/files.adb](../examples/files.adb)
+
+```ada
+D := PDialog (NewFileDialog ("Open a file"));
+if Application.ExecView (D) = cmOK then
+   Tell (Application, PFileDialog (D).FileName);
+end if;
+Dispose (D);
+```
+
+`NewChDirDialog` works the same way; read `Directory`.
+
+### Popup menu: `TMenuPopup`
+
+[examples/editor.adb](../examples/editor.adb) opens one with the right button:
+
+```ada
+when cmContext =>
+   Menu := NewMenuPopup;
+   Menu.NewItem ("~O~pen...", cmOpen);
+   Application.Popup (Menu, Application.ContextX, Application.ContextY);
+```
+
+`Popup` destroys the menu.
+
+### Help: `THelpWindow`
+
+[examples/editor.adb](../examples/editor.adb)
+
+```ada
+Help.Register (1, "Editor", "Ctrl+S saves.");
+Application.StatusLine.NewStatusKey ("~F1~ Help", cmHelp, KeyCode => kbF1);
+```
+
+`SetHelpCtx (Topic)` on a view makes F1 open that topic while it has the focus.
+
+### Colors: `TColorDialog` and themes
+
+[examples/colors.adb](../examples/colors.adb)
+
+```ada
+D := PDialog (NewColorDialog);          --  the user chooses
+SetPalette (MakePalette (thDark));      --  the program chooses
+```
+
+### Progress bar: `TProgressBar`
+
+[examples/progress.adb](../examples/progress.adb), explained in [Tasks](#5-tasks).
+
+```ada
+Bar : constant PProgressBar := NewProgressBar (3, 2, 34, Total => 50);
+...
+Bar.SetProgress (I);           --  from any task
+```
+
+### Windows: tile, cascade, commands
+
+[examples/windows.adb](../examples/windows.adb)
+
+```ada
+Application.MenuBar.NewItem ("~T~ile", cmTile);
+Application.MenuBar.NewItem ("C~a~scade", cmCascade);
+DisableCommand (cmNew);        --  menu and status line dim it
+```
+
+Alt+1 to Alt+9 go to a window, F5 zooms.  `SetFlags` chooses whether a window moves,
+resizes, zooms or closes.
+
+### Terminal: `TTerminal`
 
 [examples/tail.adb](../examples/tail.adb) follows a file: `./bin/examples/tail FILE`.
 
-## Forms, editing and help
-
-[examples/form.adb](../examples/form.adb) shows labels, validators (a range and a picture) and
-the history of a field.  [examples/editor.adb](../examples/editor.adb) is a small editor with
-edit windows, the file dialog, a popup menu on the right button and F1 help.
-
 ```ada
 Log : constant PTerminal := NewTerminal (1, 1, 72, 18);
---  from any task
-Log.WriteLine ("ready");
+...
+Log.WriteLine ("ready");       --  from any task
 ```
 
-`OnCommand` may take as long as it needs: the screen keeps working.  A view that is already
-on screen is changed through procedures, which lock by themselves:
+### Screen areas and splash screen
+
+[examples/splash.adb](../examples/splash.adb)
+
+As in Turbo Vision, the menu bar and the status line are optional and the program chooses
+the desktop area:
 
 ```ada
-Window.SetTitle ("Done");
-List.AddItem ("another line");
+Application.ShowMenuBar (False);
+Application.ShowStatusLine (False);
+Application.SetDeskTopRows (0, 0);                         --  whole screen
+Application.DeskTop.SetBackground (' ', LightGray, Blue);  --  plain color
+...
+Application.PostCommand (cmSplash);    --  delivered when Run starts
+Application.Run (HandleCommand'Access);
 ```
 
-To make several changes appear at once, put them between `Application.Lock` and
-`Application.Unlock`.  A task sends a command to `Run` with `PostCommand`.  A task that
-changes views must end before they are disposed of; only `TTerminal` may be written to
-after that.
+The splash box stays until a key or a click.  How long it stays is up to your program, not
+the library: the splash of the demo also closes after 5 seconds, with a task that posts
+`cmOK` (`Splash` in [demo/gallery.adb](../demo/gallery.adb)).
+
+## 5. Tasks
+
+An Ada `task` is a piece of the program that runs at the same time as the rest.  You need
+one only for work that must go on while the user keeps using the screen, such as filling a
+progress bar.
+
+### Who runs what
+
+- `Run` draws the screen and reads keyboard and mouse in a task of its own.
+- `OnCommand` runs in the task that called `Run`.  It may take long: the screen keeps
+  working, but the next command waits until it returns.
+- `ExecView` stops the handler until the dialog closes.  So a job that runs while its
+  dialog is open needs **another task**.
+
+### A job with a progress bar and Cancel
+
+The complete program is [examples/progress.adb](../examples/progress.adb).  The heart of it:
+
+```ada
+declare
+   task Worker;                          --  starts at the "begin" below
+
+   task body Worker is
+   begin
+      for I in 1 .. Steps loop
+         exit when Cancel.Requested;     --  the task stops by its own will
+         delay 0.1;                      --  one step of your work
+         Output.WriteLine ("Step" & Integer'Wide_Wide_Image (I));
+         Bar.SetProgress (I);
+      end loop;
+      if not Cancel.Requested then
+         Application.PostCommand (cmOK); --  closes the dialog
+      end if;
+   end Worker;
+begin
+   if Application.ExecView (D) /= cmOK then
+      Cancel.Set;                        --  Cancel, Esc or the close box
+   end if;
+end;                                     --  waits here until Worker ends
+Dispose (D);                             --  only now the bar may go
+```
+
+- **The task is declared in a block** around `ExecView`.  Ada does not leave the block
+  while the task runs, so `Dispose` never takes the bar from under it.
+- **Cancel is a request**, not a kill.  `Cancel` is a `protected` object, the Ada way for
+  two tasks to share a value.  Check it between steps: a step that takes a minute makes
+  Cancel take a minute.
+- **`PostCommand`** is how a task talks to the program.  While a dialog is open, `cmOK`,
+  `cmCancel`, `cmClose`, `cmYes` and `cmNo` close it; other commands wait for `OnCommand`.
+
+### Changing the screen from a task
+
+`SetProgress`, `WriteLine`, `SetText`, `SetData`, `AddItem` and the other procedures that
+change views lock by themselves: call them from any task.  To make several changes appear
+at once:
+
+```ada
+Application.Lock;
+Status.SetText ("Done");
+Window.SetTitle ("Finished");
+Application.Unlock;
+```
+
+Do not wait for a task between `Lock` and `Unlock`: if it needs the lock, both wait
+forever.  A task must end before the views it changes are disposed of; only `TTerminal`
+may be written to after that.  More in [the design notes](design/background-work.md).
+
+For small periodic work, such as a clock, override `Idle` instead of writing a task.
+
+## 6. Write your own widget
+
+A widget is a type derived from `TView` (or from `TDialog`, to run it with `ExecView`).
+It overrides what it needs:
+
+| Operation | What it does |
+|-----------|--------------|
+| `Draw (V, P)` | draws the widget; coordinates start at its own corner |
+| `HandleEvent (V, E)` | reacts to keys and mouse |
+| `Selectable (V)` | `True` if it can take the focus |
+| `Done (V)` | releases what the widget allocated |
+
+[examples/counter_view.ads](../examples/counter_view.ads) and
+[its body](../examples/counter_view.adb) are a small control, used by
+[examples/counter.adb](../examples/counter.adb).
+
+```ada
+overriding procedure Draw (C : in out TCounter; P : TPainter) is
+   Back : constant TColor := (if P.Focused then Green else Cyan);
+begin
+   FillRect (P, 0, 0, C.Width, 1, ' ', Black, Back);
+   WriteStr (P, 1, 0, Integer'Wide_Wide_Image (C.Count), Black, Back);
+end Draw;
+```
+
+The rules:
+
+1. **Put the type in a package specification**, not inside your main procedure: otherwise
+   the overriding operations are not called and it cannot be inserted.
+2. **Keep the fields private** and offer procedures and functions.
+3. **A procedure that changes the widget locks**, so that any task may call it:
+
+   ```ada
+   procedure SetValue (C : in out TCounter'Class; Value : Integer) is
+      Hold : Locking.Guard (Changes => True);   --  released at the end of the scope
+   begin
+      C.Count := Value;
+   end SetValue;
+   ```
+4. **Mark the event as used** (`E.What := evNothing`) only if it was yours; what you leave
+   goes to the others.  To send a command, set
+   `E := (What => evCommand, Command => cmMine, others => <>)`.
+5. **Draw only through the painter** (`FillRect`, `WriteStr`, `WriteCStr`); it clips to
+   the widget's place on the screen.
+6. **Create it with a function** that calls `SetBounds`, and give it to `Insert`, which
+   becomes its owner.
+
+A box that is shown on its own, such as the splash, derives from `TDialog`: see
+[examples/splash_box.ads](../examples/splash_box.ads).
+
+## 7. Build and test
+
+```sh
+gprbuild -p -P tv.gpr                      # library and demo
+gprbuild -p -P examples/examples.gpr       # all the examples
+```
+
+The project has no automated tests.  A change is checked by building without warnings and
+by using the programs.  `tmux` allows doing that from a script:
+
+```sh
+tmux new-session -d -s t -x 80 -y 25 ./bin/examples/progress
+tmux send-keys -t t F2                     # press a key
+sleep 1
+tmux capture-pane -t t -p                  # print what is on the screen
+tmux send-keys -t t Escape M-x             # M-x is Alt-X
+```
+
+`-e` in `capture-pane` keeps the colors.  The NetBSD console cannot be tested this way:
+run the program on a real `wscons` screen.
 
 ## Without gprbuild
 

@@ -8,12 +8,16 @@
 <p>TDeskTop and TApplication: screen, event loop and modal dialogs.</p><p>A program declares a TApplication, fills its menu bar and status line and calls Run.</p>
 <p class="meta">Source: <code>src/app.ads</code></p>
 <h2>Summary</h2><table><tr><th>Name</th><th>Description</th></tr>
-<tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>The area between the menu bar and the status line, where windows live.</td></tr>
+<tr><td><code><a href="app.html#TDeskTop">TDeskTop</a></code></td><td>The area where windows live, by default between the menu bar and the status line.</td></tr>
 <tr><td><code><a href="app.html#PDeskTop">PDeskTop</a></code></td><td>Reference to a desktop.</td></tr>
+<tr><td><code><a href="app.html#SetBackground">SetBackground</a></code></td><td>TBackground: the character repeated behind the windows and its colors.</td></tr>
 <tr><td><code><a href="app.html#TApplication">TApplication</a></code></td><td>The whole program: desktop, menu bar and status line.</td></tr>
 <tr><td><code><a href="app.html#DeskTop">DeskTop</a></code></td><td>Where windows are inserted.</td></tr>
 <tr><td><code><a href="app.html#MenuBar">MenuBar</a></code></td><td>The menu at the top.</td></tr>
 <tr><td><code><a href="app.html#StatusLine">StatusLine</a></code></td><td>The shortcuts at the bottom.</td></tr>
+<tr><td><code><a href="app.html#ShowMenuBar">ShowMenuBar</a></code></td><td>As in Turbo Vision, a program may do without the menu bar.</td></tr>
+<tr><td><code><a href="app.html#ShowStatusLine">ShowStatusLine</a></code></td><td>The same for the status line; its keys stop working while it is absent.</td></tr>
+<tr><td><code><a href="app.html#SetDeskTopRows">SetDeskTopRows</a></code></td><td>Rows of the screen left free above and below the desktop, one each by default, even without menu bar and status line (InitDeskTop in Turbo Vision).</td></tr>
 <tr><td><code><a href="app.html#Idle">Idle</a></code></td><td>Called by the interface task when there is no event, and about every 100 ms while nothing happens.</td></tr>
 <tr><td><code><a href="app.html#PostCommand">PostCommand</a></code></td><td>Callable from any task: Run receives Command.</td></tr>
 <tr><td><code><a href="app.html#Lock">Lock</a></code></td><td>The interface runs in a task of its own and OnCommand in the caller of Run, so the screen keeps working while OnCommand is busy.</td></tr>
@@ -35,8 +39,8 @@
 <article id="TDeskTop">
 <h2>TDeskTop</h2>
 <p class="meta">Inheritance: <a href="views.html#TView">TView</a> &rsaquo; <a href="views.html#TGroup">TGroup</a> &rsaquo; <b>TDeskTop</b></p>
-<p>The area between the menu bar and the status line, where windows live.</p>
-<pre>type <a href="app.html#TDeskTop">TDeskTop</a> is new <a href="views.html#TGroup">TGroup</a> with null record;</pre>
+<p>The area where windows live, by default between the menu bar and the status line.</p>
+<pre>type <a href="app.html#TDeskTop">TDeskTop</a> is new <a href="views.html#TGroup">TGroup</a> with private;</pre>
 <h3>Subprograms</h3>
 <section class="item" id="Draw">
 <h4>Draw</h4>
@@ -49,6 +53,12 @@
 <pre>overriding procedure HandleEvent (D : in out <a href="app.html#TDeskTop">TDeskTop</a>; E : in out <a href="drivers.html#TEvent">TEvent</a>);</pre>
 <p>Brings the clicked window to the front, cycles windows with F6 and keeps their titles reachable.</p>
 <p class="meta">Overrides <a href="views.html#HandleEvent-2">HandleEvent</a> of <a href="views.html#TGroup">TGroup</a>.</p>
+</section>
+<section class="item" id="SetBackground">
+<h4>SetBackground</h4>
+<pre>procedure SetBackground (D : in out <a href="app.html#TDeskTop">TDeskTop</a>'Class;
+                         Pattern : Wide_Wide_Character; Fg, Bg : <a href="drivers.html#TColor">TColor</a>);</pre>
+<p>TBackground: the character repeated behind the windows and its colors. A space gives a plain color.  Locks by itself.</p>
 </section>
 <p class="meta">Inherited from <a href="views.html#TGroup">TGroup</a>: <a href="views.html#Selectable-2">Selectable</a>, <a href="views.html#Done-2">Done</a>, <a href="views.html#Insert">Insert</a>, <a href="views.html#Delete">Delete</a>, <a href="views.html#SelectNext">SelectNext</a>, <a href="views.html#ChildCount">ChildCount</a>, <a href="views.html#Child">Child</a>, <a href="views.html#Current">Current</a>, <a href="views.html#SetCurrent">SetCurrent</a>, <a href="views.html#MakeFirst">MakeFirst</a>, <a href="views.html#DrawChild">DrawChild</a></p>
 <p class="meta">Inherited from <a href="views.html#TView">TView</a>: <a href="views.html#X">X</a>, <a href="views.html#Y">Y</a>, <a href="views.html#Width">Width</a>, <a href="views.html#Height">Height</a>, <a href="views.html#GrowMode">GrowMode</a>, <a href="views.html#SetGrowMode">SetGrowMode</a>, <a href="views.html#SetBounds">SetBounds</a>, <a href="views.html#MoveTo">MoveTo</a>, <a href="views.html#ScreenX">ScreenX</a>, <a href="views.html#ScreenY">ScreenY</a>, <a href="views.html#HelpCtx">HelpCtx</a>, <a href="views.html#SetHelpCtx">SetHelpCtx</a>, <a href="views.html#LinkedView">LinkedView</a>, <a href="views.html#Contains">Contains</a>, <a href="views.html#Dispose">Dispose</a></p>
@@ -72,6 +82,22 @@
 <h4>StatusLine</h4>
 <pre>function StatusLine (Self : in out <a href="app.html#TApplication">TApplication</a>'Class) return <a href="menus.html#PStatusLine">PStatusLine</a>;</pre>
 <p>The shortcuts at the bottom.</p>
+</section>
+<section class="item" id="ShowMenuBar">
+<h4>ShowMenuBar</h4>
+<pre>procedure ShowMenuBar (Self : in out <a href="app.html#TApplication">TApplication</a>; Shown : Boolean);</pre>
+<p>As in Turbo Vision, a program may do without the menu bar.  It is then neither drawn nor given events, so F10 and Alt+letter do not open it. Locks by itself, as the two procedures below.</p>
+</section>
+<section class="item" id="ShowStatusLine">
+<h4>ShowStatusLine</h4>
+<pre>procedure ShowStatusLine (Self : in out <a href="app.html#TApplication">TApplication</a>; Shown : Boolean);</pre>
+<p>The same for the status line; its keys stop working while it is absent.</p>
+</section>
+<section class="item" id="SetDeskTopRows">
+<h4>SetDeskTopRows</h4>
+<pre>procedure SetDeskTopRows (Self : in out <a href="app.html#TApplication">TApplication</a>;
+                          Above, Below : Natural);</pre>
+<p>Rows of the screen left free above and below the desktop, one each by default, even without menu bar and status line (InitDeskTop in Turbo Vision).  Give 0, 0 for the whole screen.</p>
 </section>
 <section class="item" id="Idle">
 <h4>Idle</h4>
@@ -99,7 +125,7 @@
   (Self      : in out <a href="app.html#TApplication">TApplication</a>;
    OnCommand : not null access procedure
                  (Self : in out <a href="app.html#TApplication">TApplication</a>'Class; Command : Natural));</pre>
-<p>Takes over the terminal and runs until cmQuit.  cmQuit and cmClose are handled here; the other commands are delivered to OnCommand.</p>
+<p>Takes over the terminal and runs until cmQuit.  cmQuit and cmClose are handled here; the other commands are delivered to OnCommand.  Commands posted before Run are delivered first, so a program can start with a splash screen.</p>
 </section>
 <section class="item" id="ExecView">
 <h4>ExecView</h4>
